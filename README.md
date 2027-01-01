@@ -49,3 +49,7 @@ Largely written by Claude (Anthropic), from a human's brief, testing and feedbac
 ## Disclaimer
 
 This is an unofficial, free, non-commercial fan project. It isn't affiliated with, endorsed by or connected to Warner Bros., J.K. Rowling or their licensees. Harry Potter names belong to their respective owners. The questions, scoring and result text are original. The wand woods draw on the series' lore, in this project's own words.
+
+## Licence
+
+The code and original text are under the [MIT licence](LICENSE). That doesn't cover Harry Potter names, characters or lore, which aren't this project's to license.
