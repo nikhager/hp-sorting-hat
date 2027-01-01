@@ -11,7 +11,7 @@ Most sorting quizzes offer four answers for four houses, so it's easy to see whi
 - **House**, with the answers that weighed most. A near-tie triggers one extra question, and your choice settles it.
 - **Wand**, from 38 woods and three cores, with length and flexibility, drawn to scale.
 - **Everything else:** Patronus, Boggart, Amortentia, predicted grades, Quidditch position, pet and career.
-- **Percentage fits** for every category, behind a toggle.
+- **Percentage fits** for houses, traits, woods, cores, Patronuses, careers, subjects, Quidditch positions and pets, behind toggles.
 
 ## How the scoring works
 
@@ -22,12 +22,13 @@ Most sorting quizzes offer four answers for four houses, so it's easy to see whi
 
 The trait weights are judgment calls and haven't been validated as a personality test.
 
-## Check the balance
+## Tests and balance
 
 Needs Node, with nothing to install.
 
 ```
-node scripts/balance.js      # random runs, with pass/fail checks
+node --test tests/*.test.js  # scoring and saved-progress tests
+node scripts/balance.js      # random runs, with pass/fail checks (about a minute)
 node scripts/calibrate.js    # recompute the wood offsets after changing questions
 ```
 
@@ -47,4 +48,4 @@ Largely written by Claude (Anthropic), from a human's brief, testing and feedbac
 
 ## Disclaimer
 
-This is an unofficial, free, non-commercial fan project. It isn't affiliated with, endorsed by or connected to Warner Bros., J.K. Rowling or their licensees. Harry Potter names belong to their respective owners. The questions and scoring are original, and the wand lore is reworded from Ollivander's published notes.
+This is an unofficial, free, non-commercial fan project. It isn't affiliated with, endorsed by or connected to Warner Bros., J.K. Rowling or their licensees. Harry Potter names belong to their respective owners. The questions, scoring and result text are original. The wand woods draw on the series' lore, in this project's own words.

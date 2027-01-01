@@ -5,7 +5,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const core = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 const M = new Function(
     core +
-        ";return {Q,V,HOUSES,WOODS,CORES,PAT,JOBS,POS,PETS,BIAS,FLEX,z,rank,houses,wand,setSeconds:r=>{RU=r}}",
+        ";return {Q,V,HOUSES,WOODS,CORES,PAT,JOBS,POS,PETS,BIAS,TR,z,fit,rank,houses,wand,cleanState,setSeconds:r=>{RU=r}}",
 )();
 
 // A random set of answers. `seconds` is the chance of adding a close second to a single-answer question.

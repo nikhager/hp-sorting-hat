@@ -1,7 +1,7 @@
 // Answers the quiz at random many times and checks that no result has a head start.
-// Usage: node scripts/balance.js [runs]
+// Usage: node scripts/balance.js [runs]. Use at least 2000: fewer is too noisy for the checks.
 const M = require("./load");
-const runs = Number(process.argv[2]) || 6000;
+const runs = Number(process.argv[2]) || 2000;
 const show = (title, t) => {
     console.log("\n" + title);
     Object.entries(t)

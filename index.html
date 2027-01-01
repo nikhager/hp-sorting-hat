@@ -14,6 +14,10 @@
             content="46 questions for your house, your wand and everything after. An unofficial fan quiz."
         />
         <meta property="og:type" content="website" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'"
+        />
         <meta name="theme-color" content="#3a0e1b" />
         <link
             rel="stylesheet"
@@ -26,6 +30,7 @@
                 --ink: #fbeee6;
                 --soft: #e3bfb9;
                 --line: #7a3a48;
+                --edge: #b47886;
                 --acc: #a9d5e3;
                 --field: #4c1626;
             }
@@ -61,8 +66,19 @@
             h2 {
                 font-size: clamp(30px, 6vw, 42px);
             }
-            h3 {
+            h3,
+            .h3 {
                 font-size: 25px;
+            }
+            #q {
+                font-size: clamp(30px, 6vw, 42px);
+            }
+            .vh {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
             }
             p {
                 margin: 0.6em 0;
@@ -194,9 +210,9 @@
                         with, endorsed by or connected to Warner Bros., J.K.
                         Rowling or their licensees. Harry Potter names belong to
                         their respective owners. The questions and scoring are
-                        original. The wand lore is reworded from Ollivander's
-                        published notes. Your answers stay in this browser and
-                        are never sent anywhere.
+                        original. The wand woods draw on the series' lore, in
+                        this project's own words. Your answers stay in this
+                        browser and are never sent anywhere.
                     </p>
                 </div>
             </div>
@@ -229,7 +245,7 @@
                 }
                 .o {
                     background: var(--field);
-                    border: 1px solid var(--line);
+                    border: 1px solid var(--edge);
                     border-radius: 4px;
                     text-align: start;
                     padding: 13px 16px;
@@ -296,9 +312,9 @@
                     <span class="small" id="where"></span
                     ><button class="quiet" id="exit">Save and leave</button>
                 </div>
-                <h2 id="q" tabindex="-1"></h2>
-                <p id="hint" class="small"></p>
-                <div id="opts"></div>
+                <h1 id="q" tabindex="-1"></h1>
+                <p id="hint" class="small" role="status"></p>
+                <div id="opts" role="group" aria-labelledby="q"></div>
                 <div class="row">
                     <button class="quiet" id="back">Back</button
                     ><button class="quiet" id="skip">Skip this one</button
@@ -1427,91 +1443,91 @@
                     "Acacia",
                     "S1.3 O.8 I.7 F-.9",
                     "#b98a4e",
-                    "A touchy wood that often refuses to perform for anyone but its owner, and holds back from all but the gifted. It suits subtlety and is wasted on bangs and smells.",
+                    "Moody and private. It may sulk for anyone who isn't its owner, and it saves its best for people with real finesse. Ask it for fireworks and it'll refuse.",
                     "subtle, precise work",
                 ],
                 [
                     "Alder",
                     "W1.2 R.5 O.5 S.3 I-.4",
                     "#a8673c",
-                    "An unyielding wood that oddly prefers someone helpful and considerate. Most woods look for their own likeness. This one seems to want its opposite.",
+                    "A stiff wood with a soft spot for helpers. It goes looking for the considerate person in the room, which is odd, because nothing about alder itself is accommodating.",
                     "non-verbal spells",
                 ],
                 [
                     "Apple",
                     "W1.1 F.5 A.3 R.7 D-1",
                     "#b5774a",
-                    "Few are made. It wants high aims and real charm, and sits badly with Dark magic. Owners are often well liked, and some get on unusually well with magical creatures.",
+                    "Rarely made and never short of friends. It wants someone with charm and good intentions, and it goes limp around Dark magic.",
                     "charms, and talking to what others can't",
                 ],
                 [
                     "Ash",
                     "N.8 P.9 L.6 H-.9",
                     "#d3b98c",
-                    "It clings to its one true owner and fades if it's passed on. Ash people don't shift easily from what they believe, though arrogance spoils the match.",
+                    "A one-person wood. Hand it on and it loses heart. It likes people who settle on a belief and stay there, as long as they don't get smug about it.",
                     "anything that needs steady conviction",
                 ],
                 [
                     "Aspen",
                     "N1.2 A.6 R.5 S.3",
                     "#e2d3b0",
-                    "Pale, fine and made for martial magic. It likes strong minds with a cause, and its owners tend to be found near revolutions.",
+                    "Pale, sharp and built for a fight. It tends to turn up in the hand of somebody with a cause.",
                     "duelling",
                 ],
                 [
                     "Beech",
                     "C.6 W.7 P.7 H.5 O.3",
                     "#c79a68",
-                    "It wants someone wise beyond their years, or simply experienced, and it performs feebly for the narrow-minded. Rightly matched, it has an artistry few woods can equal.",
+                    "It prefers an old head, on shoulders of any age. Narrow minds get very little from it. Open ones get magic that looks like art.",
                     "elegant, artistic magic",
                 ],
                 [
                     "Blackthorn",
                     "N1 D1.3 P.3 W-.2",
                     "#3c2a26",
-                    "A warrior's wood. The bush keeps its sweetest berries until after the hardest frost, and the wand needs to go through trouble with its owner before the two are truly bonded.",
+                    "It trusts you after the trouble, not before. Go through something hard together and you won't find a steadier wand.",
                     "combat, and loyalty under fire",
                 ],
                 [
                     "Black walnut",
                     "O.9 R.8 C.6 K-.4",
                     "#4a3328",
-                    "Handsome and hard to master. It senses inner conflict and loses power if its owner practises any kind of self-deception. Be honest with yourself and it's superb.",
+                    "A lie detector with a handle. Fool yourself about what you want and the spell fizzles. Own up to it and the magic is superb.",
                     "charmwork",
                 ],
                 [
                     "Cedar",
                     "L1.1 K.7 S.6 O.5",
                     "#a5623d",
-                    "It looks for perception as well as loyalty. Cedar people are hard to fool, and frightening on behalf of those they care about.",
+                    "It picks people who notice things. They're very hard to lie to, and it's unwise to threaten anybody they love.",
                     "seeing through things, and defending people",
                 ],
                 [
                     "Cherry",
                     "S1.3 N.6 D.5 A.3",
                     "#9b4a3a",
-                    "Prized in Japan, and mistaken elsewhere for something pretty. It can hold truly lethal power, so it should go to someone with exceptional self-control.",
+                    "People call it pretty and then get a shock. There's alarming force in it, so it belongs with someone who can hold a lot back.",
                     "great force, kept in check",
                 ],
                 [
                     "Chestnut",
                     "H.6 W.6 N.5 C.4 A-.2",
                     "#8a5030",
-                    "A curious wood that takes its colour from its core and its owner. It's drawn to tamers of beasts, growers of plants and natural fliers.",
+                    "A shape-shifter among woods: the core and the owner decide what it becomes. It has a fondness for animals, gardens and heights.",
                     "creatures, plants and brooms",
                 ],
                 [
                     "Cypress",
                     "N.9 R.8 D.7 L.5",
                     "#b88f5d",
-                    "Long associated with nobility. It finds the brave and the self-sacrificing: people willing to face the shadows in themselves and others.",
+                    "A wood for people who'd step in front of someone else. It likes those who've looked at their own dark corners and carried on.",
                     "standing your ground when it matters most",
                 ],
                 [
                     "Dogwood",
                     "F1.4 K.5 H.4 S-.6",
                     "#c08a63",
-                    "Quirky, mischievous and fond of a joke. Don't think it frivolous: it can do dazzling work in hard conditions. It just refuses to do it quietly.",
+                    "It thinks magic should be fun, and loud. Try to cast silently and it'll pretend it didn't hear. In a tight spot it's cleverer than it looks.",
                     "showy, inventive magic, spoken aloud",
                 ],
                 [
@@ -1525,91 +1541,91 @@
                     "Elder",
                     "A1 D1.1 I.9 N.6 W-.5",
                     "#5a4636",
-                    "The rarest, and by reputation the unluckiest. It scorns any owner who isn't the superior of their company, so few keep one for long. Elder people often feel a kinship with those chosen by rowan.",
+                    "The rarest wood on the shelf, with the worst stories attached. It wants to belong to whoever is the most formidable person present, and it checks often.",
                     "nearly anything, if you can keep it",
                 ],
                 [
                     "Elm",
                     "S.9 A.7 P.4 F.2 K.2",
                     "#8d6a45",
-                    "It likes presence, dexterity and a certain native dignity. The old idea that it only works for pure-bloods is nonsense. It makes the fewest accidents and the neatest charms.",
+                    "Composed and exact. It suits people with natural poise and good hands, and it rarely puts a spell wrong.",
                     "advanced, error-free spellwork",
                 ],
                 [
                     "English oak",
                     "L1 N.7 O.6 P.5",
                     "#9a7344",
-                    "A wand for good times and bad. It demands strength, courage and fidelity. Less known is that its owners have sharp intuition and a feel for the natural world.",
+                    "A friend for the long haul. It asks for backbone and loyalty, and gives back steady magic and a feeling for the living world.",
                     "nature magic, and lasting the course",
                 ],
                 [
                     "Fir",
                     "S1 P.8 N.6 H-1",
                     "#c49a62",
-                    "Cut from the most resilient of trees. It wants focus and strong-mindedness, and is a poor tool for the changeable. Its makers have called it the survivor's wand.",
+                    "It's been through worse. Fir wants a settled, determined mind and has no time for ditherers.",
                     "Transfiguration",
                 ],
                 [
                     "Hawthorn",
                     "D1.1 O.6 H.6 P-.5",
                     "#7b4a35",
-                    "Full of contradiction, like the tree whose leaves heal and whose cut branches smell of death. It suits a conflicted nature, or someone going through a time of turmoil. Its spells can backfire if it's mishandled.",
+                    "Two natures in one branch: it can mend and it can harm. It's drawn to people who are pulled both ways, and careless handling comes back at you.",
                     "healing, and curses",
                 ],
                 [
                     "Hazel",
                     "S.9 O1 W.5 K-.2",
                     "#b07d4d",
-                    "So sensitive that it mirrors its owner's mood, and can discharge energy when you've lost your temper. It's best with people who understand their own feelings. It can also find water underground.",
+                    "It feels what you feel, for better or worse. Lose your temper and it may spark by itself. Steady people get extraordinary work from it.",
                     "formidable magic in calm hands",
                 ],
                 [
                     "Holly",
                     "N.8 D.4 R.6 S-1 L.4",
                     "#e6dcc4",
-                    "One of the rarer woods, traditionally protective. It often picks people who need help with anger or impetuosity, and those on some dangerous quest.",
+                    "A guardian. It often finds people with a temper to master or something dangerous ahead of them, and it stands by them through both.",
                     "protection, and staying the course",
                 ],
                 [
                     "Hornbeam",
                     "P1 R.9 I.5 A.4 H-.7",
                     "#cbb089",
-                    "It chooses talent with one pure passion, or obsession if you prefer, which is almost always realised. It learns your code of honour quickly and then won't act against it.",
+                    "It wants someone with one great obsession. It learns what you will and won't do, and then holds you to it.",
                     "mastery of a single craft",
                 ],
                 [
                     "Larch",
                     "O.7 N-.6 P.6 W.4 C.3",
                     "#b9763f",
-                    "Warm-coloured and strong, with a reputation for giving courage. It tends to choose people whose talents are hidden, often from themselves. It's harder to handle than people expect.",
+                    "It sees talent before its owner does. Expect it to be awkward at first, then to show you something you didn't know you could do.",
                     "bringing out what you didn't know you had",
                 ],
                 [
                     "Laurel",
                     "R.9 A1 P.4 K-.3",
                     "#9d8a55",
-                    "It can't abide laziness, and may leave a lazy owner at the first opportunity. Otherwise it's devoted, and has been known to throw lightning at anyone trying to steal it.",
+                    "It has standards. Idle owners get left behind, and thieves get a nasty jolt. Work honestly and it's yours for good.",
                     "powerful magic in pursuit of honour",
                 ],
                 [
                     "Maple",
                     "C.6 H1 A.8 P-.2",
                     "#d09a5c",
-                    "A born traveller that dislikes the mantelpiece. It wants new ground, and burns brighter as you grow. Left at home it goes dull.",
+                    "It gets bored on a shelf. Take it somewhere new and it brightens, and it grows more capable as you do.",
                     "exploration, and constant change",
                 ],
                 [
                     "Pear",
                     "W1.3 R.4 L.3 P.4 D-.6",
                     "#c9976f",
-                    "Golden, warm and among the most hard-wearing of all. It goes to the generous and the wise, and there's no known case of a Dark wizard owning one.",
+                    "Warm, sturdy and good-hearted. It goes to generous people, and you won't find one in a villain's pocket.",
                     "splendid magic for good purposes",
                 ],
                 [
                     "Pine",
                     "I1.1 O.9 C.3 L-.2 S.3",
                     "#cfa667",
-                    "It picks the independent: people who may look like loners, or a little mysterious. It enjoys being used creatively and is said to favour the long-lived.",
+                    "It likes people who keep their own company and their own counsel. It's happiest being used in a way nobody has tried.",
                     "inventive and non-verbal magic",
                 ],
                 [
@@ -1623,56 +1639,56 @@
                     "Red oak",
                     "H1 N.7 K.4 F.5 P-.6",
                     "#8f3f2c",
-                    "It's often said to mean a hot temper. In truth it wants fast reactions: someone light of touch, quick-witted and adaptable, who has a few signature spells of their own.",
+                    "Fast hands, quick wits. People assume it means a short fuse, but what it really likes is somebody who can change plan in mid-air.",
                     "duelling",
                 ],
                 [
                     "Redwood",
                     "H.9 K.9 N.4 D-.4 F.2",
                     "#9c3f2e",
-                    "Reputed to bring luck, which is the wrong way round. It's drawn to people who already land on their feet and can pull advantage out of a catastrophe.",
+                    "People say it brings luck. More likely it just recognises those who always seem to land the right way up.",
                     "getting out of it, somehow",
                 ],
                 [
                     "Rowan",
                     "S.7 R.8 W.5 L.5 D-.9",
                     "#b8683f",
-                    "The most protective of woods, and a maker of defensive charms that are very hard to break. It likes the clear-headed and the pure-hearted, but don't take that for weakness: it often wins duels.",
+                    "A shield in wand form. It wants a clear head and a good heart, and it's much tougher in a duel than its reputation suggests.",
                     "shields and defence",
                 ],
                 [
                     "Silver lime",
                     "O1.4 D.4 I.3 F.2",
                     "#d9cfc0",
-                    "Rare, pale and once wildly fashionable. It does best for Seers and for those skilled in Legilimency, both mysterious arts, which gives its owners a certain status.",
+                    "Pale, fashionable and a little eerie. It comes into its own with people who sense what hasn't been said, or hasn't happened yet.",
                     "reading minds and futures",
                 ],
                 [
                     "Spruce",
                     "N.9 F1 S.5 W.3",
                     "#d8b27c",
-                    "Makers complain that it's hard to work. It needs a firm hand and has wayward ideas of its own if you're nervous. Give it boldness and a sense of humour and it becomes a superb, fiercely loyal partner.",
+                    "It can tell when you're nervous, and it takes advantage. Be bold, laugh at it a little, and it'll throw itself into anything with you.",
                     "flamboyant, dramatic spells",
                 ],
                 [
                     "Sycamore",
                     "C1.1 H.8 N.5 F.3 P-.9",
                     "#d6b282",
-                    "A questing wand. It wants new experience and loses its shine on the mundane. Bored for long enough, it may simply burst into flames.",
+                    "An adventurer. Routine makes it dull, and real boredom has been known to make it smoke.",
                     "learning, adapting, adventure",
                 ],
                 [
                     "Vine",
                     "O.9 D.6 A.5 C.5 K.3",
                     "#7c5a3c",
-                    "Among the less common. It seeks someone with a hidden depth who's after a greater purpose, and often surprises those who think they know them. It can react the moment the right person walks in.",
+                    "It goes for hidden depths. It'll often stir for the right person before they've even picked it up.",
                     "magic with a vision behind it",
                 ],
                 [
                     "Walnut",
                     "C1.2 K.8 I.3 A.3 R-.6",
                     "#6b4630",
-                    "Try this one first on the very clever. Innovators and inventors often pair with it. Once subdued it will do anything you ask, which is exactly the trouble if you have no conscience.",
+                    "A clever wood for clever people. Once it's yours it'll do whatever you think of, so it helps to have a conscience.",
                     "invention, and sheer versatility",
                 ],
                 [
@@ -2160,13 +2176,13 @@
                 return s;
             };
             const picks = (q, a) => [].concat(a).map((i) => q.o[i][1]);
-            function z(vec, ans, only) {
+            function z(vec, ans) {
                 let s = 0,
                     va = 0;
                 const by = [];
                 for (const id in ans) {
                     const q = QI[id];
-                    if (!q || (only && !only(q))) continue;
+                    if (!q) continue;
                     const d = q.o.map((o) => dot(o[1], vec)),
                         n = d.length,
                         m = d.reduce((a, b) => a + b) / n;
@@ -2183,11 +2199,9 @@
                         q.k * m;
                     s += x;
                     va +=
-                        ((((q.k * d.reduce((t, y) => t + (y - m) ** 2, 0)) /
-                            n) *
+                        (((q.k * d.reduce((t, y) => t + (y - m) ** 2, 0)) / n) *
                             (n - q.k)) /
-                            (n - 1 || 1)) *
-                        (q.k > 1 ? 1 : (n - 1) / (n - 1));
+                        (n - 1);
                     by.push([q, x]);
                 }
                 const sd = Math.sqrt(va) || 1;
@@ -2195,23 +2209,66 @@
             }
             const rank = (list, ans, f = (x) => V(x[1]), bias = () => 0) =>
                 list
-                    .map((x, i) => ({ x, i, z: z(f(x), ans).z + bias(x) }))
+                    .map((x, i) => {
+                        const raw = z(f(x), ans).z;
+                        return { x, i, raw, z: raw + bias(x) };
+                    })
                     .sort((a, b) => b.z - a.z);
+            // Two houses closer than this are a near-tie: the quiz asks one more question and the choice decides.
+            const TIE_GAP = 0.4;
             function houses(ans, tie) {
                 const r = rank(Object.keys(HOUSES), ans, (h) => HOUSES[h].v);
                 const key = [r[0].x, r[1].x].sort().join("|"),
-                    gap = r[0].z - r[1].z;
-                let used = false;
-                if (tie && tie.key === key && tie.pick) {
-                    r.find((h) => h.x === tie.pick).z += 0.5;
-                    used = true;
-                    r.sort((a, b) => b.z - a.z);
+                    near = r[0].z - r[1].z < TIE_GAP;
+                const used = !!(near && tie && tie.key === key && tie.pick);
+                if (used && tie.pick === r[1].x) {
+                    const [a, b] = r;
+                    [a.z, b.z] = [b.z, a.z];
+                    [a.raw, b.raw] = [b.raw, a.raw];
+                    r[0] = b;
+                    r[1] = a;
                 }
                 const t = r.reduce((s, h) => s + Math.exp(h.z * 1.1), 0);
                 r.forEach(
                     (h) => (h.p = Math.round((Math.exp(h.z * 1.1) / t) * 100)),
                 );
-                return { r, key, gap, used };
+                return { r, key, near, used };
+            }
+            // Saved progress comes from the browser, so keep only what still makes sense for this version of the quiz.
+            function cleanState(s, fresh) {
+                const o = { ...fresh };
+                if (!s || typeof s !== "object") return o;
+                const obj = (x) => (x && typeof x === "object" ? x : {});
+                const ok = (q, i) =>
+                    Number.isInteger(i) && i >= 0 && i < q.o.length;
+                for (const q of Q) {
+                    const a = obj(s.a)[q.id];
+                    if (q.k > 1) {
+                        if (
+                            Array.isArray(a) &&
+                            a.length === q.k &&
+                            new Set(a).size === q.k &&
+                            a.every((i) => ok(q, i))
+                        )
+                            o.a[q.id] = a;
+                    } else if (ok(q, a)) {
+                        o.a[q.id] = a;
+                        const b = obj(s.r)[q.id];
+                        if (q.t === "one" && ok(q, b) && b !== a) o.r[q.id] = b;
+                    }
+                    if (o.a[q.id] === undefined && obj(s.skip)[q.id])
+                        o.skip[q.id] = 1;
+                }
+                const t = s.tie;
+                if (
+                    t &&
+                    Object.hasOwn(TIES, t.key) &&
+                    (t.pick === null || t.key.split("|").includes(t.pick))
+                )
+                    o.tie = { key: t.key, pick: t.pick };
+                o.two = s.two === true;
+                if (Number.isInteger(s.seed)) o.seed = s.seed;
+                return o;
             }
             WOODS.forEach((w) => (w.v = V(w[1])));
             // Fit: 50% is no particular match, and it rises or falls with the z-score. Kept within 1 to 99.
@@ -2277,10 +2334,12 @@
                     two: false,
                     rev: false,
                     tie: null,
+                    part: null,
                     at: "home",
                     seed: (Math.random() * 1e9) | 0,
                 });
-                let S = fresh();
+                let S = fresh(),
+                    busy = 0;
                 const sync = () => {
                     S.r ??= {};
                     RU = S.r;
@@ -2288,7 +2347,7 @@
                 const save = () => {
                     try {
                         localStorage.setItem(KEY, JSON.stringify(S));
-                    } catch (e) {}
+                    } catch {}
                 };
                 const done = (q) => S.a[q.id] !== undefined || S.skip[q.id];
                 const chDone = (i) => CH[i].q.every(done),
@@ -2342,7 +2401,17 @@
                     $("wall").innerHTML = h;
                 }
 
+                let timer = 0;
+                const later = (f, ms) => {
+                    busy = 1;
+                    timer = setTimeout(() => {
+                        busy = 0;
+                        f();
+                    }, ms);
+                };
                 function show(v) {
+                    clearTimeout(timer);
+                    busy = 0;
                     for (const i of ["home", "quiz", "res"])
                         $(i).hidden = i !== v;
                     scrollTo(0, 0);
@@ -2351,33 +2420,41 @@
                     S.at = "home";
                     S.rev = false;
                     save();
-                    const any = Object.keys(S.a).length;
-                    $("go").textContent = Q.every(done)
-                        ? "See my results"
-                        : any
-                          ? "Carry on"
-                          : "Begin";
+                    const any = Object.keys(S.a).length,
+                        some = any || Object.keys(S.skip).length;
+                    $("go").textContent =
+                        any && Q.every(done)
+                            ? "See my results"
+                            : any
+                              ? "Carry on"
+                              : "Begin";
                     $("see").hidden = !any || Q.every(done);
-                    $("wipe").hidden = !any;
+                    $("wipe").hidden = !some;
                     $("rv").hidden = !rv().length;
                     $("chs").innerHTML = CH.map((c, i) => {
                         const n = c.q.filter(done).length;
-                        return `<div><h3>${c.n}</h3><p>${c.d}</p><button class="quiet" data-c="${i}">${n === c.q.length ? "Retake this chapter" : n ? `Carry on, ${n} of ${c.q.length}` : "Start here"}</button></div>`;
+                        return `<div><h2 class="h3">${c.n}</h2><p>${c.d}</p><button class="quiet" data-c="${i}">${n === c.q.length ? "Retake this chapter" : n ? `Carry on, ${n} of ${c.q.length}` : "Start here"}</button></div>`;
                     }).join("");
                     show("home");
                 }
                 const rv = () =>
                     Q.filter((q) => q.t === "one" && S.a[q.id] !== undefined);
                 const next = () => Q.find((q) => !done(q));
-                function needTie() {
-                    if (!chDone(0) || !has(0)) return null;
-                    const own = Object.fromEntries(
-                            Object.entries(S.a).filter(([k]) => k[0] === "s"),
-                        ),
-                        h = houses(own);
-                    return h.gap < 0.4 && (!S.tie || S.tie.key !== h.key)
-                        ? h.key
-                        : null;
+                const needTie = () => {
+                    if (!has(0) || !chDone(0)) return null;
+                    const H = houses(S.a, S.tie);
+                    return H.near && S.tie?.key !== H.key ? H.key : null;
+                };
+                // Every route to the results goes through here, so a near-tie is always settled first, using all the answers.
+                function finish() {
+                    S.rev = false;
+                    if (!Object.keys(S.a).length) return home();
+                    const k = needTie();
+                    if (k) {
+                        S.tk = k;
+                        return ask("tie");
+                    }
+                    results();
                 }
                 function ask(id) {
                     S.at = id;
@@ -2411,8 +2488,14 @@
                         $("q").textContent = q.q;
                         $("skip").textContent = "Skip this one";
                         const a = S.a[id],
-                            on = (i) =>
-                                a !== undefined && [].concat(a).includes(i);
+                            picked =
+                                q.k > 1
+                                    ? (a ??
+                                      (S.part?.id === q.id ? S.part.picks : []))
+                                    : a === undefined
+                                      ? []
+                                      : [a],
+                            on = (i) => picked.includes(i);
                         if (q.t === "scale") {
                             box.className = "sc";
                             box.innerHTML = `<p>${q.ends[0]}</p><div>${q.o.map((_, i) => `<button class="o" style="--s:${[30, 21, 13, 21, 30][i]}px" data-i="${i}" aria-pressed="${on(i)}" aria-label="${["Strongly the first", "Somewhat the first", "In between", "Somewhat the second", "Strongly the second"][i]}"></button>`).join("")}</div><p>${q.ends[1]}</p>`;
@@ -2435,7 +2518,7 @@
                     $("second").hidden = !one || S.rev;
                     $("second").setAttribute("aria-pressed", !!S.two);
                     $("skip").hidden = !!S.rev;
-                    $("nextq").hidden = !(two && m !== undefined);
+                    $("nextq").hidden = !q || m === undefined;
                     if (two)
                         $("hint").textContent =
                             m === undefined
@@ -2453,52 +2536,31 @@
                             );
                         }
                 }
+                // After a new answer: on to the next unanswered question, this chapter first.
                 function onward(from) {
-                    if (S.rev && from !== "tie") {
-                        const l = rv(),
-                            n = l[l.findIndex((q) => q.id === from) + 1];
-                        if (n) return ask(n.id);
-                        S.rev = false;
-                        const k = needTie();
-                        if (k) {
-                            S.tk = k;
-                            return ask("tie");
-                        }
-                        return results();
-                    }
-                    const k =
-                        (from && from[0] === "s") || from === "tie"
-                            ? needTie()
-                            : null;
-                    if (k && from !== "tie") {
-                        S.tk = k;
-                        return ask("tie");
-                    }
+                    if (S.rev) return step(from);
                     const i = Q.findIndex((q) => q.id === from),
-                        ci = from === "tie" ? 0 : QI[from].c;
-                    if (
-                        from !== "tie" &&
-                        Q[i + 1] &&
-                        Q[i + 1].c === ci &&
-                        !chDone(ci)
-                    )
-                        return ask(
-                            (
-                                Q.slice(i + 1).find(
-                                    (q) => q.c === ci && !done(q),
-                                ) || CH[ci].q.find((q) => !done(q))
-                            ).id,
-                        );
-                    const n = next();
-                    n ? ask(n.id) : results();
+                        c = Q[i].c,
+                        n =
+                            Q.slice(i + 1).find((q) => q.c === c && !done(q)) ||
+                            CH[c].q.find((q) => !done(q)) ||
+                            next();
+                    n ? ask(n.id) : finish();
                 }
-                let busy = 0;
+                // The Next button: one question forward, answered or not.
+                function step(from) {
+                    const l = S.rev ? rv() : Q,
+                        n = l[l.findIndex((q) => q.id === from) + 1];
+                    if (n) return ask(n.id);
+                    const u = S.rev ? null : next();
+                    u ? ask(u.id) : finish();
+                }
                 $("opts").onclick = (e) => {
                     const b = e.target.closest("button");
                     if (!b || busy) return;
                     if (b.dataset.t) {
                         S.tie = { key: S.tk, pick: b.dataset.t };
-                        return onward("tie");
+                        return results();
                     }
                     const q = QI[S.at],
                         i = +b.dataset.i;
@@ -2516,47 +2578,49 @@
                             S.r[q.id] = i;
                             save();
                             paint(q);
-                            busy = 1;
-                            return setTimeout(() => {
-                                busy = 0;
-                                onward(q.id);
-                            }, 320);
+                            return later(() => onward(q.id), 320);
                         }
                         save();
                         return paint(q);
                     }
                     if (S.r[q.id] === i) delete S.r[q.id];
                     if (q.k > 1) {
-                        const cur = [].concat(S.a[q.id] ?? S.part ?? []);
+                        const full = S.a[q.id],
+                            cur =
+                                full ??
+                                (S.part?.id === q.id ? S.part.picks : []);
                         a = cur.includes(i)
                             ? cur.filter((x) => x !== i)
-                            : [...cur, i];
-                        b.setAttribute("aria-pressed", a.includes(i));
+                            : [...cur, i].slice(-q.k);
+                        for (const x of $("opts").querySelectorAll("button"))
+                            x.setAttribute(
+                                "aria-pressed",
+                                a.includes(+x.dataset.i),
+                            );
                         if (a.length < q.k) {
-                            S.part = a;
+                            S.part = { id: q.id, picks: a };
                             delete S.a[q.id];
                             save();
-                            return;
+                            return paint(q);
                         }
-                        delete S.part;
+                        S.part = null;
+                        S.a[q.id] = a;
+                        delete S.skip[q.id];
+                        save();
+                        return full ? paint(q) : later(() => onward(q.id), 190);
                     }
                     S.a[q.id] = a;
                     delete S.skip[q.id];
                     save();
-                    if (q.k === 1)
-                        for (const x of $("opts").querySelectorAll("button"))
-                            x.setAttribute("aria-pressed", x === b);
-                    busy = 1;
-                    setTimeout(() => {
-                        busy = 0;
-                        onward(q.id);
-                    }, 190);
+                    for (const x of $("opts").querySelectorAll("button"))
+                        x.setAttribute("aria-pressed", x === b);
+                    later(() => onward(q.id), 190);
                 };
                 $("skip").onclick = () => {
-                    delete S.part;
+                    S.part = null;
                     if (S.at === "tie") {
                         S.tie = { key: S.tk, pick: null };
-                        return onward("tie");
+                        return results();
                     }
                     S.skip[S.at] = 1;
                     delete S.a[S.at];
@@ -2568,29 +2632,33 @@
                     save();
                     paint(QI[S.at]);
                 };
-                $("nextq").onclick = () => onward(S.at);
+                $("nextq").onclick = () => step(S.at);
                 $("rv").onclick = () => {
                     S.rev = true;
                     ask(rv()[0].id);
                 };
                 $("back").onclick = () => {
-                    delete S.part;
+                    S.part = null;
                     if (S.rev && S.at !== "tie") {
                         const l = rv(),
                             i = Q.indexOf(QI[S.at]),
                             p = l.filter((q) => Q.indexOf(q) < i).pop();
                         return p ? ask(p.id) : home();
                     }
-                    if (S.at === "tie") return ask("s18");
+                    if (S.at === "tie") return ask(Q[Q.length - 1].id);
                     const i = Q.indexOf(QI[S.at]);
                     i ? ask(Q[i - 1].id) : home();
                 };
                 $("exit").onclick = home;
                 $("home2").onclick = home;
-                $("see").onclick = () => results();
+                $("see").onclick = finish;
                 $("go").onclick = () => {
+                    if (!next() && !Object.keys(S.a).length) {
+                        S = fresh();
+                        sync();
+                    }
                     const n = next();
-                    n ? ask(n.id) : results();
+                    n ? ask(n.id) : finish();
                 };
                 $("wipe").onclick = () => {
                     S = fresh();
@@ -2608,6 +2676,7 @@
                             delete S.skip[q.id];
                         });
                         if (b.dataset.c === "0") S.tie = null;
+                        S.part = null;
                         S.seed = (Math.random() * 1e9) | 0;
                     }
                     ask(c.q.find((q) => !done(q)).id);
@@ -2703,16 +2772,16 @@
                     s
                         .replace(/^(An?|The) /, "")
                         .replace(/^./, (x) => x.toUpperCase());
-                const fb = (t, l) =>
-                    `<div><h3>${t}</h3><div class="bars fits">${l.map((x) => `<div><span>${nm1(x[0])}</span><i><b style="width:${x[1]}%"></b></i><span>${x[1]}%</span></div>`).join("")}</div></div>`;
+                const fb = (t, l, tag = "h3") =>
+                    `<div><${tag} class="h3">${t}</${tag}><div class="bars fits">${l.map((x) => `<div><span>${nm1(x[0])}</span><i><b style="width:${x[1]}%"></b></i><span>${x[1]}%</span></div>`).join("")}</div></div>`;
                 const dt = (t, b) =>
-                    `<details><summary>${t}</summary><p class="small" style="color:inherit">50% means no particular match. Each figure is judged on its own, so they don't add up to 100%.</p><div class="two">${b}</div></details>`;
+                    `<details><summary>${t}</summary><p class="small" style="color:inherit">50% means no particular match. Each figure is judged on its own, so they don't add up to 100%. Woods are listed in match order, which also allows for how rare each wood is.</p><div class="two">${b}</div></details>`;
                 const fl = (l, n) =>
                     l
                         .slice(0, n)
                         .map((x) => [
                             typeof x.x === "string" ? x.x : x.x[0],
-                            fit(x.z),
+                            fit(x.raw),
                         ]);
                 const ft = (l) =>
                     l.map((x) => `${nm1(x[0])} ${x[1]}%`).join(", ");
@@ -2731,21 +2800,25 @@
                         .filter(Boolean)
                         .join("");
                     if (!Object.keys(A).length) return home();
+                    if (!has(0))
+                        h +=
+                            '<h1 class="vh" id="rh" tabindex="-1">Your results</h1>';
                     if (has(0)) {
                         const H = houses(A, S.tie),
                             [a, b] = H.r,
                             X = HOUSES[a.x];
                         F.push(
-                            `Houses: ${H.r.map((r) => `${r.x} ${fit(r.z)}%`).join(", ")}`,
+                            `Houses: ${H.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
                         );
                         T.push(
                             `House: ${a.x} (${H.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${H.used ? ", close call settled by choice" : ""}`,
                         );
-                        h += `<section class="hero" style="--h:${X.c};--hi:${X.i}"><div class="in"><h1 tabindex="-1" id="rh">${a.x}</h1><p class="lead">${X.t}</p><p>${LEAN[a.x + b.x]}</p>${H.used ? "<p>This was close to a Hatstall. Your last answer is what settled it, and the Hat does take your choice into account.</p>" : ""}<div class="bars">${H.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / H.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${dt(
+                        h += `<section class="hero" style="--h:${X.c};--hi:${X.i}"><div class="in"><h1 tabindex="-1" id="rh">${a.x}</h1><p class="lead">${X.t}</p><p>${LEAN[a.x + b.x]}</p>${H.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${H.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / H.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${dt(
                             "House and trait fits",
                             fb(
                                 "Houses",
-                                H.r.map((r) => [r.x, fit(r.z)]),
+                                H.r.map((r) => [r.x, fit(r.raw)]),
+                                "h2",
                             ) +
                                 fb(
                                     "Traits",
@@ -2755,6 +2828,7 @@
                                             fit(z({ [k]: 1 }, A).z),
                                         ])
                                         .sort((x, y) => y[1] - x[1]),
+                                    "h2",
                                 ),
                         )}</div></section>`;
                         const t = Object.keys(TR)
@@ -2766,7 +2840,7 @@
                                 .map((x) => TR[x.k][0])
                                 .join(", ")}; quietest: ${TR[t[13].k][0]}`,
                         );
-                        h += `<section><div class="in two" style="margin-top:0"><div><h3>The answers that weighed most</h3><ul class="why">${why(X.v, 5)}</ul></div><div><h3>What the Hat would mention quietly</h3><p>Your loudest traits are ${TR[t[0].k][0].toLowerCase()}, ${TR[t[1].k][0].toLowerCase()} and ${TR[t[2].k][0].toLowerCase()}. Your quietest is ${TR[t[13].k][0].toLowerCase()}.</p><p>${X.w}</p><p>In your case, ${TR[t[0].k][1]}. On other days, ${TR[t[1].k][1]}.</p></div></div></section>`;
+                        h += `<section><div class="in two" style="margin-top:0"><div><h2 class="h3">The answers that weighed most</h2><ul class="why">${why(X.v, 5)}</ul></div><div><h2 class="h3">What the Hat would mention quietly</h2><p>Your loudest traits are ${TR[t[0].k][0].toLowerCase()}, ${TR[t[1].k][0].toLowerCase()} and ${TR[t[2].k][0].toLowerCase()}. Your quietest is ${TR[t[13].k][0].toLowerCase()}.</p><p>${X.w}</p><p>In your case, ${TR[t[0].k][1]}. On other days, ${TR[t[1].k][1]}.</p></div></div></section>`;
                     }
                     if (has(1)) {
                         const w = wand(A),
@@ -2889,6 +2963,7 @@
                     $("out").innerHTML = h;
                     $("said").textContent = "";
                     show("res");
+                    $("rh").focus({ preventScroll: true });
                     const m = $("miss");
                     if (m) m.onclick = $("chs").onclick;
                 }
@@ -2896,25 +2971,19 @@
                     try {
                         await navigator.clipboard.writeText(text);
                         $("said").textContent = "Copied.";
-                    } catch (e) {
+                    } catch {
                         $("said").textContent = text;
                         $("said").style.whiteSpace = "pre-line";
                     }
                 };
-                function start(d) {
-                    if (d && d.a) S = d;
-                    else
-                        try {
-                            const s = JSON.parse(localStorage.getItem(KEY));
-                            if (s && s.a) S = s;
-                        } catch (e) {}
-                    sync();
-                    if (d && d.a && S.at === "res") results();
-                    else if (d && d.a && (QI[S.at] || (S.at === "tie" && S.tk)))
-                        ask(S.at);
-                    else home();
-                }
-                start();
+                try {
+                    S = cleanState(
+                        JSON.parse(localStorage.getItem(KEY)),
+                        fresh(),
+                    );
+                } catch {}
+                sync();
+                home();
             }
         </script>
     </body>
