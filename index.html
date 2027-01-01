@@ -2645,7 +2645,8 @@
                             p = l.filter((q) => Q.indexOf(q) < i).pop();
                         return p ? ask(p.id) : home();
                     }
-                    if (S.at === "tie") return ask(Q[Q.length - 1].id);
+                    if (S.at === "tie")
+                        return next() ? home() : ask(Q[Q.length - 1].id);
                     const i = Q.indexOf(QI[S.at]);
                     i ? ask(Q[i - 1].id) : home();
                 };
