@@ -1,0 +1,17 @@
+# Monthly PRs that update the GitHub Actions versions: one for all minor and
+# patch bumps, one for all major bumps. The quiz itself has no dependencies.
+version: 2
+updates:
+    - package-ecosystem: github-actions
+      directory: /
+      schedule:
+          interval: monthly
+      commit-message:
+          prefix: chore
+      groups:
+          actions-minor-patch:
+              patterns: ["*"]
+              update-types: [minor, patch]
+          actions-major:
+              patterns: ["*"]
+              update-types: [major]
