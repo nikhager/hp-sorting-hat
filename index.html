@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The long Sorting</title>
+<meta name="description" content="A 46-question fan quiz that sorts your Hogwarts house, wand, Patronus and more from fourteen hidden traits.">
+<meta property="og:title" content="The long Sorting">
+<meta property="og:description" content="46 questions for your house, your wand and everything after. An unofficial fan quiz.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3a0e1b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+DW+Pica&display=swap">
+<style>
+:root{--bg:#3a0e1b;--deep:#290812;--ink:#fbeee6;--soft:#e3bfb9;--line:#7a3a48;--acc:#a9d5e3;--field:#4c1626}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:17px/1.5 "Alegreya Sans",Optima,Candara,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IM Fell DW Pica","Iowan Old Style",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,52px)}h2{font-size:clamp(30px,6vw,42px)}h3{font-size:25px}p{margin:.6em 0;max-width:66ch}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:3px}[tabindex="-1"]:focus{outline:0}
+.in{max-width:1080px;margin:auto;padding:clamp(26px,5vw,56px) max(5vw,18px)}
+.main{background:var(--acc);color:#1d0a10;border:0;border-radius:4px;padding:12px 24px;font-weight:700;font-size:18px}
+.quiet{background:none;border:1px solid var(--line);border-radius:4px;padding:8px 16px}
+.small{font-size:15px;color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="home">
+<style>
+#wall{display:block;width:100%;height:clamp(250px,42vh,400px);background:var(--deep)}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:26px;margin-top:38px;border-top:1px solid var(--line);padding-top:26px}
+.ch p{margin:.4em 0 1em}
+</style>
+<svg id="wall" role="img" aria-label="A wall of narrow wand boxes, one pulled out and open" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 400"></svg>
+<div class="in">
+<h1>The long Sorting</h1>
+<p>Forty-six questions for your house, your wand, and everything that comes after. No answer belongs to a house. Each one nudges a few of fourteen hidden traits, and the result comes from the whole pattern.</p>
+<p class="small">About twelve minutes. Pick what you'd really do, not what sounds best. Skip anything that doesn't fit, or add a close second when two answers are true. Your place is kept in this browser.</p>
+<div class="row"><button class="main" id="go">Begin</button><button class="quiet" id="see" hidden>See results so far</button><button class="quiet" id="rv" hidden>Add close seconds to my answers</button><button class="quiet" id="wipe" hidden>Start over</button></div>
+<div class="ch" id="chs"></div>
+<div style="margin-top:38px;border:1px solid var(--line);border-radius:4px;padding:14px 18px"><b>This is an unofficial fan project.</b><p class="small" style="margin:.3em 0 0">It is free and non-commercial, and it isn't affiliated with, endorsed by or connected to Warner Bros., J.K. Rowling or their licensees. Harry Potter names belong to their respective owners. The questions and scoring are original. The wand lore is reworded from Ollivander's published notes. Your answers stay in this browser and are never sent anywhere.</p></div>
+</div></main>
+
+<main id="quiz" hidden>
+<style>
+#quiz .in{max-width:760px;padding-top:18px}
+#bar{height:5px;background:var(--deep)}#bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+#top{justify-content:space-between;margin-bottom:26px}
+#opts{display:grid;gap:10px;margin:24px 0}
+.o{background:var(--field);border:1px solid var(--line);border-radius:4px;text-align:start;padding:13px 16px;line-height:1.35}
+@media(hover:hover){.o:hover{border-color:var(--acc)}}
+.o[aria-pressed=true]{background:var(--acc);color:#1d0a10;border-color:var(--acc)}
+.o.ru{border:2px dashed var(--acc)}.o.ru::after{content:"Close second";display:block;font-size:15px;color:var(--acc)}
+#second[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.sc{display:grid;gap:14px}.sc div{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.sc .o{text-align:center;padding:0;height:56px;display:grid;place-items:center}
+.sc .o::before{content:"";width:var(--s);height:var(--s);border-radius:50%;border:2px solid currentColor}
+.sc p{margin:0;font-size:19px}.sc p:last-child{text-align:end;justify-self:end}
+</style>
+<div id="bar"><i></i></div>
+<div class="in"><div class="row" id="top"><span class="small" id="where"></span><button class="quiet" id="exit">Save and leave</button></div>
+<h2 id="q" tabindex="-1"></h2><p id="hint" class="small"></p><div id="opts"></div>
+<div class="row"><button class="quiet" id="back">Back</button><button class="quiet" id="skip">Skip this one</button><button class="quiet" id="second" aria-pressed="false">Add a close second</button><button class="main" id="nextq" hidden>Next</button></div></div>
+</main>
+
+<main id="res" hidden>
+<style>
+.hero{background:var(--h);color:var(--hi)}.hero h1{font-size:clamp(54px,13vw,104px)}.hero .lead{font-size:20px}
+.bars{display:grid;gap:9px;margin-top:26px;max-width:620px}.bars div{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center}
+.bars b{display:block;height:16px;background:currentColor;border-radius:2px}.bars span:last-child{text-align:end}
+details{margin-top:30px;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);border-bottom:1px solid color-mix(in srgb,currentColor 35%,transparent)}summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'+';font-size:26px;font-weight:400}details[open] summary::after{content:'\2212'}summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}details .two{margin:6px 0 24px}
+.fits{margin-top:12px}.bars.fits div{grid-template-columns:minmax(0,11em) 1fr 44px;line-height:1.2}.fits i{display:block;background:color-mix(in srgb,currentColor 16%,transparent);border-radius:2px}.fits b{height:12px;opacity:.8}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:30px 48px;margin-top:30px}
+.why{list-style:none;padding:0;margin:14px 0}.why li{padding:11px 0;border-top:1px solid var(--line)}.why span{display:block;color:var(--soft);font-size:15px}
+.wand{background:#f4e3d3;color:#2c0d14}.wand .small{color:#6c3a40}.wand svg{display:block;width:100%;height:auto;margin:20px 0 4px}
+.wand dl,.rest dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px 44px;margin:26px 0 0}
+dt{font:400 24px/1.15 "IM Fell DW Pica",Georgia,serif}dd{margin:5px 0 0}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:0 44px;margin-top:12px}.gr div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.gr b{color:var(--acc)}section+section h2{margin-bottom:6px}
+</style>
+<div id="out"></div>
+<div class="in"><div class="row"><button class="main" id="copy">Copy my results</button><button class="quiet" id="home2">Back to the start</button></div><p class="small" id="said" role="status"></p></div>
+</main>
+
+<script id="core">
+// Traits: N nerve, A ambition, C curiosity, L loyalty, P patience, K cunning, W warmth, I independence,
+// R principle, S self-control, F flair, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
+const V=s=>{const o={};for(const m of s.matchAll(/([A-Za-z]+)(-?[\d.]+)?/g))o[m[1]]=m[2]?+m[2]:1;return o};
+const one=(id,q,...o)=>({id,q,t:'one',k:1,o:o.map(x=>[x[0],V(x[1])])});
+const many=(k,id,q,...o)=>({...one(id,q,...o),t:'many',k});
+const scale=(id,q,a,b)=>({id,q,t:'scale',k:1,ends:[a[0],b[0]],o:[-1,-.5,0,.5,1].map(t=>{const v=V(t<0?a[1]:b[1]);for(const k in v)v[k]*=Math.abs(t)*1.3;return ['',v]})});
+
+const CH=[
+{n:'The Hat',d:'Eighteen questions about what you do when nobody is marking it. If the Hat is torn, it will ask you one more.',q:[
+one('s1',"A friend shows you a piece of work they've made. The work isn't good, and your friend is about to show everyone. What do you do?",
+ ["Tell my friend tonight, while there's time to fix the work","N R"],["Ask which part they're least sure of, and let them spot the problem themselves","K O W"],["Offer to work on it together until it's ready","L P W"],["Say the work isn't ready, then list exactly what needs fixing","C R P"],["Say nothing. My friend didn't ask for an opinion","I S"],["Find out who the audience will be before deciding","K A L"]),
+one('s2',"You find a staircase at Hogwarts that isn't on any map. Dinner is in ten minutes. What do you do?",
+ ["Climb the staircase now. There's dinner every day","N C S-1"],["Mark the spot, and come back with a lamp and a free evening","P C S"],["Fetch the one friend who'd be furious to miss this","L2 F"],["Work out why nobody has ever mapped the staircase","C2 K"],["Climb just far enough to know if the staircase is worth keeping secret","K A I"],["Ask the nearest portrait, which has watched this corridor for years","W K O"]),
+one('s3',"Which of these mistakes would bother you the longest?",
+ ["You kept quiet and somebody else paid for it","R2 N"],["You were wrong, loudly, in front of people you rate","A S C"],["You let a real chance go by because you were tired","A2 N"],["You were short with someone who'd been patient with you","W2 P"],["You passed on a story as true, and the story was false","C2 R"],["You trusted someone you already had doubts about","K S I"]),
+one('s4',"Your group project is going badly, with two days left. What do you usually do?",
+ ["Do the dull part nobody claimed","P2 L"],["Redraw the plan so that the project needs less work","K C H"],["Say out loud that the project is going badly","N R"],["Move people to the jobs they're actually good at","A K W"],["Take my section away and bring it back finished","I2 P"],["Make the group laugh, then get everyone started","F2 W"]),
+one('s5',"A school rule is said to exist for a good reason, but nobody can tell you what the reason is. What do you do?",
+ ["Follow the rule, and keep asking why","P C R"],["Break the rule once, carefully, to see what happens","N C K"],["Follow the rule until it hurts somebody","L R W"],["Find whoever has the power to change the rule","A K"],["Assume there's a story behind the rule. Old rules tend to have one","O C D"],["Ignore the rule. A reason nobody can state isn't a reason","I2 N"]),
+scale('s6',"When you achieve something you're proud of, who should know about it?",["I want the right people to know","A2 F"],["I'm content if nobody ever finds out","P I S"]),
+one('s7',"An elderly stranger opens a drawer of old belongings and lets you keep one. Which do you take?",
+ ["A key that has never fitted any lock they've tried","C O"],["A coat button kept for someone who never came back","L W D"],["A small knife, well used","N D P"],["A ledger of favours, all still owed","K2 A"],["A letter that stops halfway through a sentence","O W C"],["A bell with a note tied on: do not ring","N F S-1"]),
+one('s8',"You're given a prize you know you didn't earn. What do you do with the prize?",
+ ["Hand the prize back","R2 N"],["Keep the prize, and spend the year becoming someone who would have earned it","A2 P"],["Split the prize with whoever should have won it","W R L"],["Keep the prize. Luck is a perfectly good way to get things","K H F"],["Work out how the mistake was made before deciding what to do","C2 S"]),
+one('s9',"What do people most often get wrong about you?",
+ ["They think I'm not afraid","N2 S"],["They think I'm cold. I'm thinking","C S I"],["They think I'm easy-going. I'm keeping count","K2 P"],["They think my kindness means I'm soft","W R N"],["They think I'm not trying","A F S"],["They think I'm sure of myself","O H D"]),
+one('s10',"Someone you admire is being unfair to someone you can't stand. What do you do?",
+ ["Call out the unfairness, there and then","N2 R"],["Talk to the person I admire afterwards, alone","S L K"],["Check the facts first, because I know which side I'd enjoy taking","C2 R"],["Quietly make it up to the person I can't stand","W P R"],["Say nothing, but see both people differently from then on","K O S"],["Admire the person less, and don't hide it","I R N"]),
+many(2,'s11',"You have a whole afternoon free and nobody to answer to. Which two things do you do?",
+ ["A long walk with no destination","I O"],["Finishing something I started weeks ago","P2"],["Somebody's kitchen, talking","W L"],["A puzzle I have no need to solve","C2"],["Planning the next five years","A2"],["Something slightly inadvisable","N F"],["A bench, watching people and guessing","K O"],["Getting better at one difficult thing","A P"]),
+one('s12',"A plaque with your name on it is being put up somewhere. Which spot would please you most?",
+ ["A reading room with bad heating and good windows","C2 P"],["Above a door that used to be kept locked","N R I"],["A bench where people eat their lunch","W L P"],["The front of a building that's named after me","A2 F"],["Somewhere you'd have to know to look","K I C"],["A spot where something terrible nearly happened, and didn't","N S D"]),
+one('s13',"Halfway through an argument, you realise you're the one who's wrong. What do you do?",
+ ["Stop and admit I'm wrong","R C"],["Finish my point, and concede in private later","S A K"],["Switch sides, and argue the other person's case better than they did","F C H"],["Ask questions until we both reach the right answer together","K W"],["Keep arguing. Sometimes it turns out I was right after all","N A I"]),
+scale('s14',"Which would you rather be?",["Respected by a great many people","A2 K F"],["Properly known by three people","L2 I O"]),
+one('s15',"A friend hands you a wrapped parcel, tells you to hide it, and tells you not to ask what's inside. What do you do?",
+ ["Hide the parcel, and don't ask","L2 N"],["Hide the parcel, and ask anyway","L C W"],["Hide the parcel, and find out what's inside for myself","K2 C"],["Refuse until my friend tells me what's inside","R S C"],["Refuse the parcel, but offer to help with the trouble behind it","R W N"],["Hide the parcel. Now my friend owes me a favour","K A"]),
+one('s16',"You can have one thing back from your childhood. Which do you choose?",
+ ["Being sure I could do anything I hadn't tried yet","N A"],["Asking why without worrying how it sounded","C2"],["A friend who simply drifted off","L2 W"],["Being able to spend a whole day on one small thing","P O"],["An argument I lost and shouldn't have","A K R"],["A place that isn't there any more","D L O"]),
+one('s17',"Several people need your help at the same moment. Who do you go to first?",
+ ["Whoever is in the worst trouble, even if I'm no use","N W"],["The person who hates asking for help","W O"],["The person who's turned up for me before","L2"],["The person with the problem only I can solve","A C"],["The person whose problem takes five minutes to fix","K H"],["Whoever I'd already promised to help","R P L"]),
+scale('s18',"What do you tend to do when something properly frightens you?",["Move towards the danger before I've thought","N2 S-1"],["Go very still, and think faster","S C K"]),
+]},
+{n:'The wand shop',d:'Sixteen questions for wood, core, length and flexibility. All 38 of Ollivander\'s woods are in play. Everything you told the Hat counts too.',q:[
+one('w1',"Ollivander puts the first wand in your hand to try, and everyone in the shop is watching. What do you do with the wand?",
+ ["Give the wand a proper swing. No point being shy","F N S-1 Z d"],["Hold the wand still, and wait to feel something","O P S u"],["Study the wood's grain, and ask what tree it came from","C2"],["Glance at Ollivander's face for a clue","K W"],["Silently apologise to the wand, in case this goes badly","W O u"],["Give the wand the smallest flick I can manage","S2 Z-1"]),
+one('w2',"That first wand was the wrong match for you. What happened when you waved it?",
+ ["Every drawer in the shop shot open","C F p"],["A window cracked from top to bottom without a sound","D S"],["The lamps went out, one at a time","D K O"],["The wand went hot and leapt out of my hand","N I d"],["Nothing. An embarrassing amount of nothing","P S u"],["Ollivander's tape measure took a liking to me","W F"]),
+one('w3',"How do you treat the tools you use every day?",
+ ["Wear them in until they'd suit nobody else","L P u"],["Swap them as soon as there's something better","A H d"],["Lend them out and forget who has them","W H"],["Take them apart to see how they work","C2 p"],["Give them names","F O W"],["Keep them immaculate","S P"]),
+one('w4',"Which weather do you do your best work in?",
+ ["A storm, close by","N F D d"],["The first really cold morning of the year","S A"],["Heavy heat, everything slow","P W"],["Fog","O I D"],["Sun with a wind that keeps changing","H C p"],["Snow, when the sound goes","S I u"]),
+one('w5',"Every wand is cut from a living tree. Where did the tree for your wand stand?",
+ ["Alone on a hill, bent by the wind","I N"],["At the edge of a graveyard","D2"],["In an orchard, in a row","W L u"],["Deep in a wood, neither the oldest nor the tallest","P K"],["By a river, with its roots showing","O H"],["In the middle of a city, lifting the pavement","A N I d"],["At a crossroads","C H p"]),
+one('w6',"What is your anger usually like?",
+ ["Quick, and gone by supper","N F S-1 d"],["Cold, and very patient","S D K"],["Aimed mostly at myself","D R"],["On somebody else's behalf","L R N"],["So rare that people remember the date","S W P u"],["Useful fuel","A2"]),
+one('w7',"Which spell would keep you practising past midnight?",
+ ["A spell that mends what's broken","W P u"],["A spell that turns one thing into another","C S"],["A spell that shields other people as well as me","L R"],["A spell nobody has managed in a century","A I d"],["A spell that's useless, and beautiful","O F p"],["A spell I hope I never need","N D K"],["A spell that makes no sound at all","S K I"]),
+scale('w8',"Your plans change completely at the last minute. What's your honest first feeling?",["A small lift of the heart","H2 C p"],["A small, private rage","P S H-2 u"]),
+one('w9',"What does your handwriting look like?",
+ ["Large, and always running out of page","F N Z2"],["Small and even","S P Z-1"],["Different every day","H O"],["Legible to one person, and that's me","I C"],["Excellent when it matters who's reading","K A"],["Mostly interrupted by drawings","O F C"]),
+one('w10',"You walk into a room full of strangers. What do you do first?",
+ ["Look round the edges of the room, then at the people","K O Z-1"],["Walk straight to the middle of the room","F N Z2"],["Find one person and stay with them","W L Z-1"],["Head for the bookshelf, or the food","C I"],["Walk in as if I'm expected","A S Z"],["I'm late, so they're all looking anyway","H F I"]),
+one('w11',"A bad year finally ends. What did that year leave you with?",
+ ["An edge I didn't have before","D N"],["A very clear idea of who showed up for me","L K"],["A joke nobody else finds funny","F D"],["One good new habit","P H"],["A question I'm still turning over","C O"],["Nothing. I left that year behind","S H"]),
+one('w12',"You're in danger and haven't decided what to do. What should your wand do?",
+ ["Act before I do","I H p2"],["Wait for me","S P u2"],["Hit back, hard","N A d2"],["Get us out of sight","K S"],["Shield whoever is standing behind me","L W"]),
+one('w13',"Which fault could you forgive in a wand?",
+ ["Sulking when it's neglected","W u2"],["Showing off","F d2"],["Having ideas of its own","I p2"],["Taking years to warm to me","P2"],["Refusing to work for anyone else","L2"],["Being dreadful at anything that bores it","C A"]),
+scale('w14',"How do you learn a new skill best?",["Trying the skill at once, badly and in public","N H d Z"],["Watching somebody else until I'm certain","S P u Z-1"]),
+scale('w15',"How do you move through a room?",["Long strides, big gestures, the odd broken glass","Z2 F"],["Neat, quick, nothing out of place","Z-2 S"]),
+one('w16',"After all the wrong wands, Ollivander hands you one more, and this wand chooses you. How can you tell?",
+ ["Warmth runs from the wand up to my shoulder","W u"],["The whole shop goes quiet","S D"],["Holding the wand feels like being recognised, which isn't entirely comfortable","D O p"],["I laugh out loud","F d"],["The wand pulls, very slightly, towards the door","C N p"],["The wand feels as if I'd only put it down yesterday","L P u"],["I feel taller","A Z d"]),
+]},
+{n:'After the feast',d:'Twelve questions for your Patronus, Boggart, predicted grades, Quidditch position, pet, career and the rest.',q:[
+one('o1',"Casting a Patronus takes a powerful happy memory. What kind of memory do you use?",
+ ["Being found, when I'd stopped expecting it","L W"],["Laughing until it hurt","F W"],["A morning when nobody else was awake","I O S"],["The moment something difficult finally worked","C P A"],["Someone asleep against my shoulder","W P L"],["The view from somewhere I wasn't meant to be","N I C"]),
+one('o2',"You have to cross the Forbidden Forest in the dark. How do you do it?",
+ ["Run, as fast as I can","N H"],["Move without making a sound","K S"],["With company, talking loudly","L F"],["Fly over the trees, if there's any way up","A I C"],["Follow a stream through the trees","O H P"],["Wait at the edge until my eyes adjust","P S"]),
+one('o3',"Which sound do you like best at night?",
+ ["Rain on a roof","P W"],["A train, a long way off","H D I"],["Something alive, moving outside","C N"],["The building settling","O D"],["The sea","O H"],["Voices downstairs","L W"],["Nothing whatsoever","S I"]),
+one('o4',"There's a Boggart in the cupboard: a creature that turns into whatever you fear most. When the door opens, what does your Boggart turn into?",
+ ["Everyone I know, turning away","L D"],["My own face, slightly wrong","D O"],["Someone I love who doesn't know me","W L"],["A locked door with no handle","I H"],["Something pale, just under dark water","S D"],["A letter listing every chance I had","A R"],["Something with far too many legs","F"]),
+many(3,'o5',"Amortentia, the love potion, smells of whatever each person finds most attractive. Which three scents rise from your cauldron?",
+ ["Old paper","C"],["Sea salt","H"],["Cut grass","N"],["Woodsmoke","D"],["Black coffee","A"],["Rain on hot stone","O"],["Orange peel","F"],["Clean laundry","W"],["Warm bread","L"],["Leather polish","S"],["Pine sap","I"],["A candle just blown out","K"]),
+one('o6',"When you play a team sport or game, which part do you enjoy most?",
+ ["Having the ball","F A gc2"],["Hitting something","N F gb2"],["Being the last defender in front of the goal","L S gk2"],["Waiting for ages, then striking at the perfect moment","P N O gs2"],["Spotting what the other side will do next","K C gt2"],["Describing the match to everybody else","F W gm2"]),
+one('o7',"It's a warm afternoon and you're nearly asleep in a Hogwarts lesson. What wakes you up?",
+ ["Something in a crate, breathing","W N xb2"],["Something in a cauldron, hissing","S P xp2"],["A dead language that suddenly makes sense","C P xr2"],["Someone saying the word duel","N A xd2"],["A plant that has hold of someone's sleeve","P W xh2"],["A teacup that's growing fur","S A xt2"],["An argument about whose fault a war was","R C xy2"],["A prediction that's a bit too accurate","O D xv2"]),
+one('o8',"What kind of pet do you want to bring to Hogwarts?",
+ ["One that's useful, and knows it","P A yo2"],["One that comes and goes as it likes","I S yc2"],["One that everybody overlooks except me","W P yt2"],["One that's completely ridiculous","F W yk2"],["One that rides in my pocket","L K yr2"],["One that worries visitors slightly","D N yv2"]),
+one('o9',"You have a job in the wizarding world. At the end of a really good day at work, what has happened?",
+ ["Nobody got hurt","L S N"],["I made something that didn't exist this morning","C A"],["I discovered a fact that only I know","C I K"],["Two people who hate each other signed an agreement","K W A"],["I got home by five","P W"],["Someone who was carried in walked out healed","W S R"],["I came home covered in mud, scorch marks, or both","N F H"]),
+one('o10',"You're offered three magical gifts and can only take one. Which would be hardest to refuse?",
+ ["The power never to lose a fight again","A N ha"],["One more conversation with someone who's gone","L D hs"],["The power to go anywhere unseen","K C hc"]),
+one('o11',"You've landed in detention at Hogwarts. What did you do?",
+ ["Stayed out past curfew, with no regrets","N I"],["Corrected a professor, who was wrong","C R"],["Took the blame for something a friend did","L2"],["Ran a small, profitable business from the dormitory","K A"],["Ran an experiment that damaged a ceiling","C F"],["Hexed someone who'd earned it","R N D"],["Nothing the professors could prove","K S"]),
+scale('o12',"What time of day is your mind clearest?",["Early, before the world has started","P S"],["Late, after the world has gone to bed","I O D"]),
+]}];
+const Q=CH.flatMap((c,i)=>c.q.map(q=>(q.c=i,q)));const QI=Object.fromEntries(Q.map(q=>[q.id,q]));
+
+const HOUSES={
+Gryffindor:{v:V("N1.5 R.5 F.6 S-.6 W.2 A.2 K-.4 I.2"),c:'#a3122a',i:'#fff3e6',t:"You move first. Plenty of people know the right thing to do. You're the sort who finds it physically uncomfortable to stand there not doing it. Courage here isn't the absence of fear so much as impatience with it.",w:"The cost is that you can mistake speed for conviction, and other people's caution for cowardice."},
+Ravenclaw:{v:V("C1.5 O.6 I.6 H.2 S.2 L-.4 A-.1"),c:'#1f4788',i:'#f1f5ff',t:"You'd rather know than win. Your curiosity isn't a hobby that you visit; it's how you get through a day, and you'll follow a question well past the point where it's useful. You trust your own working more than anyone's authority.",w:"The cost is distance. You can understand a situation completely and forget that you were supposed to be in it."},
+Hufflepuff:{v:V("L1 W1 P1 R.5 A-.5 K-.3 I-.2"),c:'#f0b92c',i:'#2a1405',t:"You stay. When the interesting part is over and the work is still there, so are you. People tend to discover how much you were holding up only once you've stopped. Your fairness isn't mildness: it has a hard edge, and it's rarely shown twice.",w:"The cost is that you let people assume you'll carry it, and you keep score in private when they do."},
+Slytherin:{v:V("K1.2 A1.2 S.5 L.1 D.1 W-.3 R-.3"),c:'#14583f',i:'#effaf1',t:"You see how things actually work: who decides, what they want, what it'll cost. Then you use it. You have a long memory and a longer plan, and the few people you count as yours are defended without limit.",w:"The cost is that you can treat candour as a tactical error, and miss who would have helped if you'd only asked."}};
+const LEAN={
+GryffindorRavenclaw:"Ravenclaw comes second. You leap, but you've usually read about the drop.",GryffindorHufflepuff:"Hufflepuff comes second. Your courage is nearly always for someone, which makes it last longer.",GryffindorSlytherin:"Slytherin comes second. You charge, but you've noticed who's watching, and you chose the door.",
+RavenclawGryffindor:"Gryffindor comes second. You test ideas by walking into them.",RavenclawHufflepuff:"Hufflepuff comes second. You're the one who'll explain it a fourth time and mean it kindly.",RavenclawSlytherin:"Slytherin comes second. You collect knowledge the way others collect leverage, and you know the two overlap.",
+HufflepuffGryffindor:"Gryffindor comes second. You're slow to anger, and then rather sudden.",HufflepuffRavenclaw:"Ravenclaw comes second. Your patience is a researcher's patience: you'll look after it, and you'll also want to know why it works.",HufflepuffSlytherin:"Slytherin comes second. You're kind, and nobody's fool. People who confuse the two do it once.",
+SlytherinGryffindor:"Gryffindor comes second. You plan carefully, then take the risk yourself instead of sending someone.",SlytherinRavenclaw:"Ravenclaw comes second. For you the scheme is partly an excuse to solve the problem.",SlytherinHufflepuff:"Hufflepuff comes second. Your ambition is for your people as much as for yourself."};
+const TIES={
+'Gryffindor|Hufflepuff':["One of your group is hurt and can't be moved. The rest are going on to face the danger. What do you do?",["Go on with the group. The outcome will be decided there","Gryffindor"],["Stay with the injured person. Somebody has to","Hufflepuff"]],
+'Gryffindor|Ravenclaw':["A magical door will only ever open once. You've worked out most of what's behind it. Do you go through?",["Yes. Knowing most of it is enough","Gryffindor"],["No. Let the chance go, and work out the rest","Ravenclaw"]],
+'Gryffindor|Slytherin':["You can win a long rivalry today at a real cost to yourself, or next year at no cost at all. When do you win it?",["Today","Gryffindor"],["Next year","Slytherin"]],
+'Hufflepuff|Ravenclaw':["You're given a walled garden and ten years to tend it. What do you grow?",["Food for the whole street","Hufflepuff"],["A plant nobody has ever managed to grow","Ravenclaw"]],
+'Hufflepuff|Slytherin':["Your Quidditch team is decent. A far better team wants you, but none of your teammates. What do you do?",["Stay, and make my own team better","Hufflepuff"],["Join the better team, and bring my teammates over later","Slytherin"]],
+'Ravenclaw|Slytherin':["You've made a magical discovery that nobody else knows about. What do you do with the discovery?",["Publish the discovery, so that others can check it","Ravenclaw"],["Keep the discovery quiet until I know what it's worth","Slytherin"]]};
+
+// name, traits, colour, what it looks for, best at
+const WOODS=[
+["Acacia","S1.3 O.8 I.7 F-.9","#b98a4e","A touchy wood that often refuses to perform for anyone but its owner, and holds back from all but the gifted. It suits subtlety and is wasted on bangs and smells.","subtle, precise work"],
+["Alder","W1.2 R.5 O.5 S.3 I-.4","#a8673c","An unyielding wood that oddly prefers someone helpful and considerate. Most woods look for their own likeness. This one seems to want its opposite.","non-verbal spells"],
+["Apple","W1.1 F.5 A.3 R.7 D-1","#b5774a","Few are made. It wants high aims and real charm, and sits badly with Dark magic. Owners are often well liked, and some get on unusually well with magical creatures.","charms, and talking to what others can't"],
+["Ash","N.8 P.9 L.6 H-.9","#d3b98c","It clings to its one true owner and fades if it's passed on. Ash people don't shift easily from what they believe, though arrogance spoils the match.","anything that needs steady conviction"],
+["Aspen","N1.2 A.6 R.5 S.3","#e2d3b0","Pale, fine and made for martial magic. It likes strong minds with a cause, and its owners tend to be found near revolutions.","duelling"],
+["Beech","C.6 W.7 P.7 H.5 O.3","#c79a68","It wants someone wise beyond their years, or simply experienced, and it performs feebly for the narrow-minded. Rightly matched, it has an artistry few woods can equal.","elegant, artistic magic"],
+["Blackthorn","N1 D1.3 P.3 W-.2","#3c2a26","A warrior's wood. The bush keeps its sweetest berries until after the hardest frost, and the wand needs to go through trouble with its owner before the two are truly bonded.","combat, and loyalty under fire"],
+["Black walnut","O.9 R.8 C.6 K-.4","#4a3328","Handsome and hard to master. It senses inner conflict and loses power if its owner practises any kind of self-deception. Be honest with yourself and it's superb.","charmwork"],
+["Cedar","L1.1 K.7 S.6 O.5","#a5623d","It looks for perception as well as loyalty. Cedar people are hard to fool, and frightening on behalf of those they care about.","seeing through things, and defending people"],
+["Cherry","S1.3 N.6 D.5 A.3","#9b4a3a","Prized in Japan, and mistaken elsewhere for something pretty. It can hold truly lethal power, so it should go to someone with exceptional self-control.","great force, kept in check"],
+["Chestnut","H.6 W.6 N.5 C.4 A-.2","#8a5030","A curious wood that takes its colour from its core and its owner. It's drawn to tamers of beasts, growers of plants and natural fliers.","creatures, plants and brooms"],
+["Cypress","N.9 R.8 D.7 L.5","#b88f5d","Long associated with nobility. It finds the brave and the self-sacrificing: people willing to face the shadows in themselves and others.","standing your ground when it matters most"],
+["Dogwood","F1.4 K.5 H.4 S-.6","#c08a63","Quirky, mischievous and fond of a joke. Don't think it frivolous: it can do dazzling work in hard conditions. It just refuses to do it quietly.","showy, inventive magic, spoken aloud"],
+["Ebony","I1.4 R.4 N.5 L-.3","#1f1a1a","Black all the way through. It wants someone who has stopped auditioning for other people, and who doesn't shift an inch under pressure or mind standing outside the circle.","combative magic and Transfiguration"],
+["Elder","A1 D1.1 I.9 N.6 W-.5","#5a4636","The rarest, and by reputation the unluckiest. It scorns any owner who isn't the superior of their company, so few keep one for long. Elder people often feel a kinship with those chosen by rowan.","nearly anything, if you can keep it"],
+["Elm","S.9 A.7 P.4 F.2 K.2","#8d6a45","It likes presence, dexterity and a certain native dignity. The old idea that it only works for pure-bloods is nonsense. It makes the fewest accidents and the neatest charms.","advanced, error-free spellwork"],
+["English oak","L1 N.7 O.6 P.5","#9a7344","A wand for good times and bad. It demands strength, courage and fidelity. Less known is that its owners have sharp intuition and a feel for the natural world.","nature magic, and lasting the course"],
+["Fir","S1 P.8 N.6 H-1","#c49a62","Cut from the most resilient of trees. It wants focus and strong-mindedness, and is a poor tool for the changeable. Its makers have called it the survivor's wand.","Transfiguration"],
+["Hawthorn","D1.1 O.6 H.6 P-.5","#7b4a35","Full of contradiction, like the tree whose leaves heal and whose cut branches smell of death. It suits a conflicted nature, or someone going through a time of turmoil. Its spells can backfire if it's mishandled.","healing, and curses"],
+["Hazel","S.9 O1 W.5 K-.2","#b07d4d","So sensitive that it mirrors its owner's mood, and can discharge energy when you've lost your temper. It's best with people who understand their own feelings. It can also find water underground.","formidable magic in calm hands"],
+["Holly","N.8 D.4 R.6 S-1 L.4","#e6dcc4","One of the rarer woods, traditionally protective. It often picks people who need help with anger or impetuosity, and those on some dangerous quest.","protection, and staying the course"],
+["Hornbeam","P1 R.9 I.5 A.4 H-.7","#cbb089","It chooses talent with one pure passion, or obsession if you prefer, which is almost always realised. It learns your code of honour quickly and then won't act against it.","mastery of a single craft"],
+["Larch","O.7 N-.6 P.6 W.4 C.3","#b9763f","Warm-coloured and strong, with a reputation for giving courage. It tends to choose people whose talents are hidden, often from themselves. It's harder to handle than people expect.","bringing out what you didn't know you had"],
+["Laurel","R.9 A1 P.4 K-.3","#9d8a55","It can't abide laziness, and may leave a lazy owner at the first opportunity. Otherwise it's devoted, and has been known to throw lightning at anyone trying to steal it.","powerful magic in pursuit of honour"],
+["Maple","C.6 H1 A.8 P-.2","#d09a5c","A born traveller that dislikes the mantelpiece. It wants new ground, and burns brighter as you grow. Left at home it goes dull.","exploration, and constant change"],
+["Pear","W1.3 R.4 L.3 P.4 D-.6","#c9976f","Golden, warm and among the most hard-wearing of all. It goes to the generous and the wise, and there's no known case of a Dark wizard owning one.","splendid magic for good purposes"],
+["Pine","I1.1 O.9 C.3 L-.2 S.3","#cfa667","It picks the independent: people who may look like loners, or a little mysterious. It enjoys being used creatively and is said to favour the long-lived.","inventive and non-verbal magic"],
+["Poplar","R1.3 P.8 S.3 K-.7","#ddd0ae","Pale, even and dependable. It picks people whose sense of right doesn't change with the company, and there's an old joke about how rarely it goes to politicians.","uniform, utterly reliable power"],
+["Red oak","H1 N.7 K.4 F.5 P-.6","#8f3f2c","It's often said to mean a hot temper. In truth it wants fast reactions: someone light of touch, quick-witted and adaptable, who has a few signature spells of their own.","duelling"],
+["Redwood","H.9 K.9 N.4 D-.4 F.2","#9c3f2e","Reputed to bring luck, which is the wrong way round. It's drawn to people who already land on their feet and can pull advantage out of a catastrophe.","getting out of it, somehow"],
+["Rowan","S.7 R.8 W.5 L.5 D-.9","#b8683f","The most protective of woods, and a maker of defensive charms that are very hard to break. It likes the clear-headed and the pure-hearted, but don't take that for weakness: it often wins duels.","shields and defence"],
+["Silver lime","O1.4 D.4 I.3 F.2","#d9cfc0","Rare, pale and once wildly fashionable. It does best for Seers and for those skilled in Legilimency, both mysterious arts, which gives its owners a certain status.","reading minds and futures"],
+["Spruce","N.9 F1 S.5 W.3","#d8b27c","Makers complain that it's hard to work. It needs a firm hand and has wayward ideas of its own if you're nervous. Give it boldness and a sense of humour and it becomes a superb, fiercely loyal partner.","flamboyant, dramatic spells"],
+["Sycamore","C1.1 H.8 N.5 F.3 P-.9","#d6b282","A questing wand. It wants new experience and loses its shine on the mundane. Bored for long enough, it may simply burst into flames.","learning, adapting, adventure"],
+["Vine","O.9 D.6 A.5 C.5 K.3","#7c5a3c","Among the less common. It seeks someone with a hidden depth who's after a greater purpose, and often surprises those who think they know them. It can react the moment the right person walks in.","magic with a vision behind it"],
+["Walnut","C1.2 K.8 I.3 A.3 R-.6","#6b4630","Try this one first on the very clever. Innovators and inventors often pair with it. Once subdued it will do anything you ask, which is exactly the trouble if you have no conscience.","invention, and sheer versatility"],
+["Willow","D.6 W.7 C.6 O.4 A-.5 F-.3","#bfa274","It notices the doubt you thought you'd hidden, and takes it as a good sign. Willow prefers a person with a long way still to travel over one who believes they've arrived.","healing and advanced non-verbal magic"],
+["Yew","D1.3 N.5 I.6 L.4 S.3","#8c4b2f","A graveyard tree with a dark reputation, only half deserved. It passes over anyone timid or middling. Some of its owners are feared, and just as many are the person you'd want guarding your door.","duels and curses, for good or ill"]];
+const BIAS=/*BIAS*/{"Acacia":-0.29,"Alder":-0.37,"Apple":-0.4,"Ash":-0.32,"Aspen":-0.28,"Beech":-0.4,"Blackthorn":-0.26,"Black walnut":-0.42,"Cedar":-0.49,"Cherry":-0.34,"Chestnut":-0.27,"Cypress":-0.12,"Dogwood":-0.58,"Ebony":-0.46,"Elder":-0.75,"Elm":-0.47,"English oak":-0.36,"Fir":-0.27,"Hawthorn":-0.33,"Hazel":-0.26,"Holly":-0.25,"Hornbeam":-0.35,"Larch":-0.34,"Laurel":-0.48,"Maple":-0.42,"Pear":-0.34,"Pine":-0.37,"Poplar":-0.35,"Red oak":-0.23,"Redwood":-0.49,"Rowan":-0.37,"Silver lime":-0.53,"Spruce":-0.42,"Sycamore":-0.29,"Vine":-0.37,"Walnut":-0.53,"Willow":-0.36,"Yew":-0.27}/*END*/;
+const CORES={
+"Unicorn hair":{v:V("u1.3 L.4 P.4 S.3 W.3 A-.2 D-.3"),t:"The steady one. Its magic seldom stutters, it resists being turned to the Dark Arts, and it stays devoted to whoever had it first. You trade away some raw power, and if you treat it badly it mopes."},
+"Dragon heartstring":{v:V("d1.3 A.5 F.4 N.4 K.1 P-.2"),t:"The powerful one. It picks up spells quickly and performs them with some swagger. It's wholly yours while you hold it, but someone who beats you can win it over. It also has a temper, so keep a bucket of water handy."},
+"Phoenix feather":{v:V("p1.3 I.5 C.4 O.3 H.3 L-.1"),t:"The independent one, and the least common. It can turn to almost any kind of magic, and now and then it'll start without you. It takes a long time to decide about a person, so its loyalty means something."}};
+const US=[["a white river monster spine, from Thiago Quintana","S.7 F.6 A.5","force and elegance together"],["a Wampus cat hair, from Johannes Jonker","N.8 K.5 W.2","power with good looks; his were inlaid with mother-of-pearl"],["a thunderbird tail feather, from Shikoba Wolfe","O.8 C.6 I.4","hard to master, prized for Transfiguration"],["a rougarou hair, in swamp mayhaw, from Violetta Beauvais","D1 I.3","said to have a worrying appetite for Dark magic"]];
+const FLEX=[["unyielding","You don't bend, and neither does this. Expect enormous reliability within its strengths and a long sulk outside them."],["rigid","It has settled views, like its owner. It'll be excellent at what it's decided to be excellent at."],["hard","It gives very little. Spells come out the way you practised them, every time."],["fairly stiff","Steady, with a small reserve of give for when you've actually changed your mind."],["slightly yielding","Close to the middle: firm enough to trust, loose enough to teach."],["reasonably supple","It'll take to new kinds of magic without much argument."],["springy","Quick off the mark. It enjoys a change of plan, perhaps more than it should."],["quite bendy","Adaptable to the point of cheek. It learns fast and will pick up your bad habits too."],["whippy","As changeable as you are. It's brilliant on a good day, and you'll have to provide the consistency."]];
+
+const PAT=[
+["Otter","F1 W.6 C.6","Playful and clever with its hands. It circles whoever most needs cheering up."],["Barn owl","O.9 S.7 C.3","Silent, pale and exact. It arrives before you've finished asking."],["Red fox","K1.1 H.7 F.3","It never goes straight at anything, and it always gets there."],["Badger","P.8 N.5 L.6","Low, stubborn and astonishingly hard to move."],["Heron","P1 S.8 I.5","It stands perfectly still for a very long time, and then it's over."],["Wolfhound","L1.1 N.7 W.4","It puts itself between you and the door."],["Hare","H1 O.5 N.3 P-.3","All nerves and speed, and braver than it looks."],["Raven","C.9 K.6 D.5","It remembers faces. It'll remember this."],["Brown bear","S.4 N.6 W.6 P.4","Gentle until the exact moment it isn't."],["Wild horse","I1 H.7 N.4","It can't be led, but it'll run alongside."],["Lynx","I.8 K.7 S.5","You see it only because it allowed you to."],["Dolphin","W.7 F.7 O.3 L.3","It brings light to the surface and expects you to keep up."],["Magpie","C.7 F.7 K.5","It's scolding the Dementor. It may also be robbing it."],["Stoat","N.7 K.6 H.5","Tiny, and utterly unaware of it."],["Osprey","A.9 S.6 N.4","One look, one dive, no wasted movement."],["Tortoise","P1.2 O.3 H-.5","It's in no hurry, and the dark gives up first."],["Snow leopard","I.9 S.8 D.3","It lives where the air's too thin for most, and likes it there."],["Elephant","L1 W.5 O.5 P.5","It fills the room, and it forgets nobody."],["Swift","H1 I.5 C.5","It hardly ever lands."],["Adder","K.7 D.7 S.6","It gives fair warning, once."],["Wolf","L.9 D.6 A.4","Never quite alone, whatever it looks like."],["Hedgehog","W.6 P.5 S.3 N-.5","Small, round and much harder to hurt than people suppose."],["Peacock","F1.2 A.8","If you're going to drive off despair, do it properly."],["Moth","O1 D.6 P.3","Soft, strange, and always towards the light."],["Ram","N1 R.6 H-.6","It lowers its head. That's the whole plan, and it works."],["Octopus","C1 K.7 H.5 I.3","It's solved the corridor and is looking for the next one."],["Goose","N.7 L.6 F.5 S-.5","Nobody laughs at it for long."],["Stag beetle","D.4 I.6 P.6 C.3","Old armour, a slow walk, and an unexpected pair of wings."],["Albatross","I.7 P.8 O.5 H.3","It crosses whole oceans without once making a fuss."],["Border collie","P.5 A.5 C.6 L.5","It's already rounded up three Dementors and would like a fourth."]];
+const SUBJ=[["Astronomy","O.6 P.6 I.4"],["Care of Magical Creatures","W.8 N.5 xb1.5"],["Charms","F.6 W.4 H.4"],["Defence Against the Dark Arts","N1 R.3 D.3 xd1.5"],["Divination","O1.2 D.4 xv1.5"],["Herbology","P.8 W.5 xh1.5"],["History of Magic","P.6 C.6 R.4 xy1.5"],["Potions","S.8 P.6 K.4 xp1.5"],["Transfiguration","S.8 A.5 C.4 xt1.5"],["Arithmancy","C.9 K.4 P.3"],["Ancient Runes","C.9 P.5 O.3 xr1.5"],["Flying","N.7 H.7 F.4"]];
+const POS=[["Chaser","gc1.5 A.4 F.3 H.3","You want the ball and you want it moving."],["Beater","gb1.5 N.5 L.3","Protective, cheerful, armed with a bat."],["Keeper","gk1.5 L.4 S.4","Everyone else gets to make mistakes in front of you."],["Seeker","gs1.5 P.2 O.4 I.4","An hour of nothing, then three seconds of everything."],["Captain and tactician","gt1.5 K.5 A.3","You play, but the match was won on the blackboard."],["Commentator","gm1.5 F.5 W.3","The staff would like you to be more impartial."]];
+const PETS=[["An owl","yo1.5 P.3 A.2","It expects to be thanked, and it's right."],["A cat","yc1.5 I.4 S.3","Half Kneazle, probably. It judges your friends, accurately."],["A toad","yt1.5 P.3 W.3","Deeply unfashionable. You're very fond of it."],["A Pygmy Puff","yk1.5 F.4 W.3","It hums. It's no use at all."],["A rat","yr1.5 L.3 K.3","Clever and loyal, though you'll want to check its toes."],["A raven","yv1.5 D.4 N.2","Not strictly on the permitted list. Nobody's raised it."]];
+const JOBS=[["Auror","N1 R.6 D.4 S.3","You'd be good at it. Take the holidays."],["Healer at St Mungo's","W.9 S.6 P.5","Steady hands, and kind at four in the morning."],["Unspeakable","C1 S.6 I.5 O.4","You'd tell people it's mostly paperwork."],["Curse-breaker for Gringotts","N.7 C.8 H.5","Good pay, excellent tan, occasional mummies."],["Wandmaker","P.9 O.7 C.5","Fifty years on, you'll remember every one you sold."],["Magizoologist","W.7 C.6 N.5 I.4","Your coat will have something living in it."],["Head of a Ministry department","A1 K.8 S.4","You'd never want to be Minister. You'd choose the Minister."],["Hogwarts professor","C.6 W.6 R.5 P.4","Strict for the first term, loved by the last."],["Joke shop owner","F1.2 K.5 A.3","You call it research. So does the insurance form."],["Investigative reporter","C.7 K.7 R.3 N.3","You check your facts, which makes you rather unusual in the trade."],["Spell inventor","C1 F.5 I.5 A.3","Several rooms in your house no longer have corners."],["Wizengamot advocate","R1 A.5 K.4 N.3","You'd take the cases nobody else would touch."],["Dragon keeper","N.9 P.4 I.4 W.3","Burns up to the elbow, and not one complaint."],["Landlord of a village inn","W.9 L.6 K.3","You'd know everything, and repeat about a tenth of it."]];
+const BOG=["It clears its throat and the whole crowd turns round in party hats, badly singing your name.","It sneezes, and its features slide into your least flattering school photograph.","They squint, put on enormous spectacles, and say your name with great relief.","The door sprouts forty handles, a cat flap and a very loud doorbell.","It bobs to the surface and turns out to be a rubber duck in a shower cap.","The letter folds itself into a paper hat, then bites the envelope.","Each leg gets its own roller skate."];
+const HAL=["The Elder Wand. You know how that story ends, and you'd still pick it up.","The Resurrection Stone. You'd use it once. You'd mean to, anyway.","The Invisibility Cloak. It's the sensible choice, and you have plans for it."];
+const TR={N:["Nerve","you'll act to end the waiting, and call it courage"],A:["Ambition","you move the finishing line whenever you get near it"],C:["Curiosity","you'll open it just to see, whoever's standing nearby"],L:["Loyalty","you stay some way past the point where you should've gone"],P:["Patience","you put up with things that ought to be stopped"],K:["Cunning","you plan around people who'd have helped if you'd asked"],W:["Warmth","you say you're fine so that nobody else has to worry"],I:["Independence","you'd sooner fail alone than be helped"],R:["Principle","you're right, and you make it hard to enjoy"],S:["Self-control","nobody can tell when you need something"],F:["Flair","you joke exactly when you should be honest"],H:["Adaptability","you've adjusted so often that people can't tell what you'd refuse"],D:["Shadow","you expect the worst, and feel slightly let down when it doesn't come"],O:["Intuition","you trust a feeling too early, then find reasons for it"]};
+
+// Every score is a z-score against someone answering at random, so no result has a head start.
+let RU={}; // optional close seconds: question id -> option index, worth half an answer
+const dot=(a,b)=>{let s=0;for(const k in b)if(a[k])s+=a[k]*b[k];return s};
+const picks=(q,a)=>[].concat(a).map(i=>q.o[i][1]);
+function z(vec,ans,only){let s=0,va=0;const by=[];for(const id in ans){const q=QI[id];if(!q||(only&&!only(q)))continue;const d=q.o.map(o=>dot(o[1],vec)),n=d.length,m=d.reduce((a,b)=>a+b)/n;
+ const v=d.reduce((t,y)=>t+(y-m)**2,0)/n;
+ if(q.t==='one'&&RU[id]!==undefined&&n>2){const x=d[ans[id]]+.5*d[RU[id]]-1.5*m;s+=x;va+=v*(1.25-1/(n-1));by.push([q,x]);continue}
+ const x=picks(q,ans[id]).reduce((t,o)=>t+dot(o,vec),0)-q.k*m;s+=x;va+=q.k*d.reduce((t,y)=>t+(y-m)**2,0)/n*(n-q.k)/(n-1||1)*(q.k>1?1:(n-1)/(n-1));by.push([q,x])}
+ const sd=Math.sqrt(va)||1;return{z:s/sd,by:by.map(([q,x])=>[q,x/sd])}}
+const rank=(list,ans,f=x=>V(x[1]),bias=()=>0)=>list.map((x,i)=>({x,i,z:z(f(x),ans).z+bias(x)})).sort((a,b)=>b.z-a.z);
+function houses(ans,tie){const r=rank(Object.keys(HOUSES),ans,h=>HOUSES[h].v);const key=[r[0].x,r[1].x].sort().join('|'),gap=r[0].z-r[1].z;let used=false;
+ if(tie&&tie.key===key&&tie.pick){r.find(h=>h.x===tie.pick).z+=.5;used=true;r.sort((a,b)=>b.z-a.z)}
+ const t=r.reduce((s,h)=>s+Math.exp(h.z*1.1),0);r.forEach(h=>h.p=Math.round(Math.exp(h.z*1.1)/t*100));return{r,key,gap,used}}
+WOODS.forEach(w=>w.v=V(w[1]));
+// Fit: 50% is no particular match, and it rises or falls with the z-score. Kept within 1 to 99.
+const fit=z=>{const t=z*.6,k=1/(1+.3275911*Math.abs(t)/Math.SQRT2),e=1-k*(.254829592+k*(-.284496736+k*(1.421413741+k*(-1.453152027+k*1.061405429))))*Math.exp(-t*t/2);return Math.max(1,Math.min(99,Math.round(50+(t<0?-50:50)*e)))};
+function wand(ans){const w=rank(WOODS,ans,x=>x.v,x=>BIAS[x[0]]||0),c=rank(Object.keys(CORES),ans,k=>CORES[k].v);
+ const lz=z(V("Z1.2 F.4 A.2 N.2 S-.2"),ans).z,fz=z(V("H1.2 S-.4 P-.4 F.2 R-.1"),ans).z;
+ const len=Math.round(Math.max(8.5,Math.min(15,11.5+lz*1.15))*4)/4,fl=Math.max(0,Math.min(8,Math.round(4+fz*1.9)));
+ return{w,c,len,fl,us:rank(US,ans)[0].x,fit:dot(w[0].x.v,CORES[c[0].x].v)}}
+const inch=n=>{const w=Math.floor(n),f={0:'',.25:'¼',.5:'½',.75:'¾'}[n-w];return w+f};
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),KEY='long-sorting-1';
+const fresh=()=>({a:{},r:{},skip:{},two:false,rev:false,tie:null,at:'home',seed:Math.random()*1e9|0});
+let S=fresh();
+const sync=()=>{S.r??={};RU=S.r};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const done=q=>S.a[q.id]!==undefined||S.skip[q.id];
+const chDone=i=>CH[i].q.every(done),has=i=>CH[i].q.some(q=>S.a[q.id]!==undefined);
+const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const order=q=>{const r=rnd(S.seed+Q.indexOf(q)*7919),a=q.o.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// wall of boxes
+{const r=rnd(11),cs=['#7d2436','#5d1526','#a8404a','#2f5d6b','#93b7c0','#d9b9a0','#8d5a3c','#45202c','#c98b6b'];let h='';
+for(let col=0;col<9;col++){const x=col*136-8;h+=`<rect x="${x-7}" width="7" height="400" fill="#1a040a"/>`;let y=-6;while(y<400){const k=15+r()*12|0,w=112+r()*16,c=cs[r()*cs.length|0],dx=r()*7;
+h+=`<g><rect x="${x+dx}" y="${y}" width="${w}" height="${k-2}" fill="${c}"/><rect x="${x+dx}" y="${y+k-5}" width="${w}" height="3" fill="#000" opacity=".28"/><rect x="${x+dx}" y="${y}" width="${w}" height="1.5" fill="#fff" opacity=".22"/>${r()>.3?`<rect x="${x+dx+w*.36}" y="${y+3}" width="${w*.28}" height="${k-9}" fill="#f4e3d3"/>`:''}</g>`;y+=k}}
+h+=`<path d="M330 292 870 246 906 300 352 352z" fill="#000" opacity=".5"/><path d="M322 262 862 216 888 266 342 318z" fill="#f4e3d3"/><path d="M338 266 852 223 871 258 354 304z" fill="#2f5d6b"/><path d="M322 262 342 318 342 336 322 280z" fill="#b99683"/><path d="M342 318 888 266 888 284 342 336z" fill="#d9b9a0"/>
+<path d="M372 288 838 238 839 242 480 285 376 299z" fill="#8f3f2c"/><path d="M372 288 838 238 838.500 239.500 480 279 373 291z" fill="#d98a63"/><path d="M366 287 462 276 466 288 370 301z" fill="#5a2117"/><path d="M366 287 462 276 463 279 367 291z" fill="#a35a3f"/><path d="M462 275 472 274 475 288 466 289z" fill="#d98a63"/>`;
+$('wall').innerHTML=h}
+
+function show(v){for(const i of['home','quiz','res'])$(i).hidden=i!==v;scrollTo(0,0)}
+function home(){S.at='home';S.rev=false;save();const any=Object.keys(S.a).length;$('go').textContent=Q.every(done)?'See my results':any?'Carry on':'Begin';$('see').hidden=!any||Q.every(done);$('wipe').hidden=!any;$('rv').hidden=!rv().length;
+$('chs').innerHTML=CH.map((c,i)=>{const n=c.q.filter(done).length;return`<div><h3>${c.n}</h3><p>${c.d}</p><button class="quiet" data-c="${i}">${n===c.q.length?'Retake this chapter':n?`Carry on, ${n} of ${c.q.length}`:'Start here'}</button></div>`}).join('');show('home')}
+const rv=()=>Q.filter(q=>q.t==='one'&&S.a[q.id]!==undefined);
+const next=()=>Q.find(q=>!done(q));
+function needTie(){if(!chDone(0)||!has(0))return null;const own=Object.fromEntries(Object.entries(S.a).filter(([k])=>k[0]==='s')),h=houses(own);return h.gap<.4&&(!S.tie||S.tie.key!==h.key)?h.key:null}
+function ask(id){S.at=id;save();const isT=id==='tie',q=isT?null:QI[id],ci=isT?0:q.c,c=CH[ci];
+$('bar').firstElementChild.style.width=(isT?100:c.q.indexOf(q)/c.q.length*100)+'%';$('where').textContent=isT?'The Hat is hesitating':`${c.n}: ${c.q.indexOf(q)+1} of ${c.q.length}`;
+const box=$('opts');box.className='';$('hint').textContent='';
+if(isT){const t=TIES[S.tk];$('q').textContent=t[0];$('hint').textContent="The Sorting Hat is nearly tied between two houses, and it won't say which. One more question should settle it.";$('skip').textContent='Let the Hat decide';const o=S.seed%2?[1,2]:[2,1];box.innerHTML=o.map(i=>`<button class="o" data-t="${t[i][1]}">${t[i][0]}</button>`).join('')}
+else{$('q').textContent=q.q;$('skip').textContent='Skip this one';const a=S.a[id],on=i=>a!==undefined&&[].concat(a).includes(i);
+if(q.t==='scale'){box.className='sc';box.innerHTML=`<p>${q.ends[0]}</p><div>${q.o.map((_,i)=>`<button class="o" style="--s:${[30,21,13,21,30][i]}px" data-i="${i}" aria-pressed="${on(i)}" aria-label="${['Strongly the first','Somewhat the first','In between','Somewhat the second','Strongly the second'][i]}"></button>`).join('')}</div><p>${q.ends[1]}</p>`}
+else box.innerHTML=order(q).map(i=>`<button class="o" data-i="${i}" aria-pressed="${on(i)}">${q.o[i][0]}</button>`).join('')}
+paint(q);show('quiz');$('q').focus({preventScroll:true})}
+function paint(q){const one=q&&q.t==='one',two=one&&(S.two||S.rev),m=q&&S.a[q.id];$('second').hidden=!one||S.rev;$('second').setAttribute('aria-pressed',!!S.two);$('skip').hidden=!!S.rev;$('nextq').hidden=!(two&&m!==undefined);
+if(two)$('hint').textContent=m===undefined?'Pick your answer first, then your close second.':S.r[q.id]===undefined?'Now pick a close second, or go to the next question. Tap your answer again to change it.':'Your close second counts for half.';else if(one)$('hint').textContent='';
+if(one)for(const b of $('opts').querySelectorAll('button')){b.setAttribute('aria-pressed',+b.dataset.i===m);b.classList.toggle('ru',+b.dataset.i===S.r[q.id])}}
+function onward(from){if(S.rev&&from!=='tie'){const l=rv(),n=l[l.findIndex(q=>q.id===from)+1];if(n)return ask(n.id);S.rev=false;const k=needTie();if(k){S.tk=k;return ask('tie')}return results()}
+const k=from&&from[0]==='s'||from==='tie'?needTie():null;if(k&&from!=='tie'){S.tk=k;return ask('tie')}
+const i=Q.findIndex(q=>q.id===from),ci=from==='tie'?0:QI[from].c;
+if(from!=='tie'&&Q[i+1]&&Q[i+1].c===ci&&!chDone(ci))return ask((Q.slice(i+1).find(q=>q.c===ci&&!done(q))||CH[ci].q.find(q=>!done(q))).id);
+const n=next();n?ask(n.id):results()}
+let busy=0;
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;
+if(b.dataset.t){S.tie={key:S.tk,pick:b.dataset.t};return onward('tie')}
+const q=QI[S.at],i=+b.dataset.i;let a=i;
+if(q.t==='one'&&(S.two||S.rev)){const m=S.a[q.id];if(m===undefined){S.a[q.id]=i;delete S.skip[q.id]}else if(i===m){delete S.a[q.id];delete S.r[q.id]}else if(i===S.r[q.id])delete S.r[q.id];else{S.r[q.id]=i;save();paint(q);busy=1;return setTimeout(()=>{busy=0;onward(q.id)},320)}save();return paint(q)}
+if(S.r[q.id]===i)delete S.r[q.id];
+if(q.k>1){const cur=[].concat(S.a[q.id]??S.part??[]);a=cur.includes(i)?cur.filter(x=>x!==i):[...cur,i];b.setAttribute('aria-pressed',a.includes(i));if(a.length<q.k){S.part=a;delete S.a[q.id];save();return}delete S.part}
+S.a[q.id]=a;delete S.skip[q.id];save();if(q.k===1)for(const x of $('opts').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);
+busy=1;setTimeout(()=>{busy=0;onward(q.id)},190)};
+$('skip').onclick=()=>{delete S.part;if(S.at==='tie'){S.tie={key:S.tk,pick:null};return onward('tie')}S.skip[S.at]=1;delete S.a[S.at];delete S.r[S.at];onward(S.at)};
+$('second').onclick=()=>{S.two=!S.two;save();paint(QI[S.at])};
+$('nextq').onclick=()=>onward(S.at);
+$('rv').onclick=()=>{S.rev=true;ask(rv()[0].id)};
+$('back').onclick=()=>{delete S.part;if(S.rev&&S.at!=='tie'){const l=rv(),i=Q.indexOf(QI[S.at]),p=l.filter(q=>Q.indexOf(q)<i).pop();return p?ask(p.id):home()}if(S.at==='tie')return ask('s18');const i=Q.indexOf(QI[S.at]);i?ask(Q[i-1].id):home()};
+$('exit').onclick=home;$('home2').onclick=home;$('see').onclick=()=>results();
+$('go').onclick=()=>{const n=next();n?ask(n.id):results()};
+$('wipe').onclick=()=>{S=fresh();sync();home()};
+$('chs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=CH[b.dataset.c];if(chDone(b.dataset.c)){c.q.forEach(q=>{delete S.a[q.id];delete S.r[q.id];delete S.skip[q.id]});if(b.dataset.c==='0')S.tie=null;S.seed=Math.random()*1e9|0}ask(c.q.find(q=>!done(q)).id)};
+addEventListener('keydown',e=>{if($('quiz').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const n=+e.key;if(n){const b=$('opts').querySelectorAll('button')[n-1];b&&b.click()}});
+
+function wandSVG(w,len,fl){const r=rnd([...w[0]].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),L=len/15*900,x0=40,bend=(fl-3)*5,y=90,hL=150+r()*40,c=w[2];
+const cy=t=>y-bend*Math.max(0,t)**2*2.2,pt=(t,s)=>[x0+t*L,cy(t-.15)+s*(11-8*t)];
+let up=[],dn=[];for(let i=0;i<=24;i++){const t=hL/L+(1-hL/L)*i/24;up.push(pt(t,-1).map(n=>n.toFixed(1)).join(' '));dn.unshift(pt(t,1).map(n=>n.toFixed(1)).join(' '))}
+let rings='';const k=2+(r()*4|0),style=r()*3|0;for(let i=0;i<k;i++){const x=x0+18+i*(hL-34)/(k-1||1);rings+=style===0?`<rect x="${x-4}" y="${y-19}" width="8" height="38" rx="3" fill="${c}"/><rect x="${x-4}" y="${y+2}" width="8" height="17" rx="3" opacity=".3"/>`:style===1?`<ellipse cx="${x}" cy="${y}" rx="13" ry="18" fill="${c}"/><path d="M${x-13} ${y}a13 18 0 0 0 26 0z" opacity=".28"/>`:`<path d="M${x-6} ${y-14}l14 28" stroke="#000" stroke-opacity=".38" stroke-width="4"/>`}
+let ticks='';for(let i=0;i<=15;i++)ticks+=`<path d="M${x0+i*60} 150v${i%5?8:14}" stroke="#2c0d14"/>${i%5?'':`<text x="${x0+i*60}" y="192" text-anchor="middle" font-size="30" fill="#2c0d14">${i}″</text>`}`;
+return`<svg viewBox="0 0 980 196" role="img" aria-label="Your wand, ${inch(len)} inches of ${w[0].toLowerCase()}, drawn to scale against a ruler"><path d="M${x0+6} 128Q${x0+L/2} 138 ${x0+L} 126" stroke="#000" stroke-opacity=".13" stroke-width="9" fill="none" stroke-linecap="round"/>
+<path d="M${up.join('L')}L${dn.join('L')}z" fill="${c}"/><path d="M${dn.join('L')}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3"/><path d="M${up.join('L')}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+<rect x="${x0}" y="${y-13}" width="${hL+4}" height="26" rx="9" fill="${c}"/><rect x="${x0}" y="${y+2}" width="${hL+4}" height="11" rx="5" opacity=".3"/>${rings}<circle cx="${x0}" cy="${y}" r="15" fill="${c}"/><path d="M${x0-15} ${y}a15 15 0 0 0 30 0z" opacity=".3"/><path d="M${x0} 150h900" stroke="#2c0d14"/>${ticks}</svg>`}
+const ansText=q=>{const a=S.a[q.id];if(q.t==='scale')return a===2?'In between':q.ends[a<2?0:1];return[].concat(a).map(i=>q.o[i][0]).join('; ')+(S.r[q.id]!==undefined?`, with a close second: ${q.o[S.r[q.id]][0]}`:'')};
+const why=(vec,n)=>z(vec,S.a).by.filter(x=>x[1]>.05).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([q])=>`<li>${ansText(q)}<span>${q.q}</span></li>`).join('');
+let text='';
+const nm1=s=>s.replace(/^(An?|The) /,'').replace(/^./,x=>x.toUpperCase());
+const fb=(t,l)=>`<div><h3>${t}</h3><div class="bars fits">${l.map(x=>`<div><span>${nm1(x[0])}</span><i><b style="width:${x[1]}%"></b></i><span>${x[1]}%</span></div>`).join('')}</div></div>`;
+const dt=(t,b)=>`<details><summary>${t}</summary><p class="small" style="color:inherit">50% means no particular match. Each figure is judged on its own, so they don't add up to 100%.</p><div class="two">${b}</div></details>`;
+const fl=(l,n)=>l.slice(0,n).map(x=>[typeof x.x==='string'?x.x:x.x[0],fit(x.z)]);
+const ft=l=>l.map(x=>`${nm1(x[0])} ${x[1]}%`).join(', ');
+function results(){S.at='res';save();const A=S.a;let h='',T=[],F=[];const miss=CH.map((c,i)=>chDone(i)?null:`<button class="quiet" data-c="${i}">${c.n}</button>`).filter(Boolean).join('');
+if(!Object.keys(A).length)return home();
+if(has(0)){const H=houses(A,S.tie),[a,b]=H.r,X=HOUSES[a.x];
+F.push(`Houses: ${H.r.map(r=>`${r.x} ${fit(r.z)}%`).join(', ')}`);T.push(`House: ${a.x} (${H.r.map(r=>`${r.x} ${r.p}%`).join(', ')})${H.used?', close call settled by choice':''}`);
+h+=`<section class="hero" style="--h:${X.c};--hi:${X.i}"><div class="in"><h1 tabindex="-1" id="rh">${a.x}</h1><p class="lead">${X.t}</p><p>${LEAN[a.x+b.x]}</p>${H.used?"<p>This was close to a Hatstall. Your last answer is what settled it, and the Hat does take your choice into account.</p>":''}<div class="bars">${H.r.map(r=>`<div><span>${r.x}</span><b style="width:${Math.max(2,r.p/H.r[0].p*100)}%"></b><span>${r.p}%</span></div>`).join('')}</div>${dt('House and trait fits',fb('Houses',H.r.map(r=>[r.x,fit(r.z)]))+fb('Traits',Object.keys(TR).map(k=>[TR[k][0],fit(z({[k]:1},A).z)]).sort((x,y)=>y[1]-x[1])))}</div></section>`;
+const t=Object.keys(TR).map(k=>({k,z:z({[k]:1},A).z})).sort((x,y)=>y.z-x.z);
+T.push(`Strongest traits: ${t.slice(0,3).map(x=>TR[x.k][0]).join(', ')}; quietest: ${TR[t[13].k][0]}`);
+h+=`<section><div class="in two" style="margin-top:0"><div><h3>The answers that weighed most</h3><ul class="why">${why(X.v,5)}</ul></div><div><h3>What the Hat would mention quietly</h3><p>Your loudest traits are ${TR[t[0].k][0].toLowerCase()}, ${TR[t[1].k][0].toLowerCase()} and ${TR[t[2].k][0].toLowerCase()}. Your quietest is ${TR[t[13].k][0].toLowerCase()}.</p><p>${X.w}</p><p>In your case, ${TR[t[0].k][1]}. On other days, ${TR[t[1].k][1]}.</p></div></div></section>`}
+if(has(1)){const w=wand(A),m=w.w[0].x,c=w.c[0].x,nm=m[0].toLowerCase();
+T.push(`Wand: ${m[0]}, ${c.toLowerCase()}, ${inch(w.len)} inches, ${FLEX[w.fl][0]} (almost: ${w.w[1].x[0]}, ${w.w[2].x[0]}; second core ${w.c[1].x.toLowerCase()})`);F.push(`Woods: ${ft(fl(w.w,5))}`,`Cores: ${ft(fl(w.c,3))}`);
+const pair=w.fit>.45?`${m[0]} and ${c.toLowerCase()} want the same things from you, so this wand will feel settled early. Watch for the blind spots they share.`:w.fit>.05?`${m[0]} and ${c.toLowerCase()} get along without being alike. Each covers something the other lacks, and the wand will grow wider in range as you use it.`:`${m[0]} and ${c.toLowerCase()} pull in different directions. Expect an argumentative first year, and then something few other wands can do.`;
+const Ls=w.len<10?"Short for an adult's wand. Despite the jokes, that points to a neat, contained style of casting more than to anything missing.":w.len<11?"On the compact side. It favours refined, economical spellwork over sweep.":w.len<=12.25?"Right in the middle of the usual nine to fourteen inches. It won't limit you in either direction.":w.len<=13.5?"On the long side. Longer wands tend to go to bigger personalities and a more spacious way of casting.":"Very long. It wants room, drama and a clear space around your elbow.";
+h+=`<section class="wand"><div class="in"><h2>${m[0]} and ${c.toLowerCase()}, ${inch(w.len)} inches, ${FLEX[w.fl][0]}</h2>${wandSVG(m,w.len,w.fl)}<dl><div><dt>${m[0]}</dt><dd>${m[3]} At its best for ${m[4]}.</dd></div><div><dt>${c}</dt><dd>${CORES[c].t}</dd></div><div><dt>The pairing</dt><dd>${pair}</dd></div><div><dt>${inch(w.len)} inches</dt><dd>${Ls}</dd></div><div><dt>${FLEX[w.fl][0][0].toUpperCase()+FLEX[w.fl][0].slice(1)}</dt><dd>${FLEX[w.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${w.w[1].x[0]}, for ${w.w[1].x[4]}. ${w.w[2].x[0]}, for ${w.w[2].x[4]}. Your second core was ${w.c[1].x.toLowerCase()}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${w.us[0]}: ${w.us[2]}.</dd></div></dl>
+<h3 style="margin-top:36px">Why ${nm} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6c3a40">${why(m.v,4)}</ul>${dt('Wood and core fits',fb('Ten closest woods',fl(w.w,10))+fb('Cores',fl(w.c,3)))}</div></section>`}
+if(has(2)){const p=rank(PAT,A),j=rank(JOBS,A),PO=rank(POS,A),PE=rank(PETS,A),po=PO[0].x,pe=PE[0].x;
+const g=SUBJ.map(s=>{const v=z(V(s[1]),A).z;return[s[0],v>1?'Outstanding':v>.1?'Exceeds Expectations':v>-.9?'Acceptable':v>-1.9?'Poor':'Dreadful',v]});
+const top=g.slice().sort((x,y)=>y[2]-x[2])[0];
+T.push(`Patronus: ${p[0].x[0]} (almost ${p[1].x[0]})`,`Career: ${j[0].x[0]}; Quidditch: ${po[0]}; pet: ${pe[0]}`,`Best subject: ${top[0]}`);F.push(`Patronuses: ${ft(fl(p,5))}`,`Careers: ${ft(fl(j,5))}`,`Quidditch: ${ft(fl(PO,3))}`,`Pets: ${ft(fl(PE,3))}`);
+const L=[['Career',`<b>${j[0].x[0]}.</b> ${j[0].x[2]} Second choice: ${j[1].x[0][0].toLowerCase()+j[1].x[0].slice(1)}.`],['On the Quidditch pitch',`<b>${po[0]}.</b> ${po[2]}`],['In the carriage with you',`<b>${pe[0]}.</b> ${pe[2]}`]];
+if(A.o4!==undefined)L.push(['Your Boggart',`<b>${QI.o4.o[A.o4][0]}.</b> Then you cast Riddikulus. ${BOG[A.o4]}`]);
+if(A.o5)L.push(['Your Amortentia',A.o5.map(i=>QI.o5.o[i][0].toLowerCase()).join(', ').replace(/^./,x=>x.toUpperCase()).replace(/, ([^,]*)$/,' and $1')+'. If a person just came to mind, that\'s the potion working.']);
+if(A.o10!==undefined)L.push(['Your Hallow',HAL[A.o10]]);
+h+=`<section class="rest"><div class="in"><h2>Your Patronus is ${/^[AEIOU]/.test(p[0].x[0])?'an':'a'} ${p[0].x[0].toLowerCase()}</h2><p style="font-size:20px">${p[0].x[2]}</p><p class="small">It flickered first as ${/^[AEIOU]/.test(p[1].x[0])?'an':'a'} ${p[1].x[0].toLowerCase()}, then ${/^[AEIOU]/.test(p[2].x[0])?'an':'a'} ${p[2].x[0].toLowerCase()}.</p><dl>${L.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl><h3 style="margin-top:38px">Predicted grades</h3><div class="gr">${g.map(x=>`<div><span>${x[0]}</span>${x[1]==='Outstanding'?`<b>${x[1]}</b>`:`<span>${x[1]}</span>`}</div>`).join('')}</div>${dt('Patronus, career and other fits',fb('Ten closest Patronuses',fl(p,10))+fb('Ten closest careers',fl(j,10))+fb('Subjects',g.slice().sort((x,y)=>y[2]-x[2]).map(x=>[x[0],fit(x[2])]))+fb('Quidditch positions',fl(PO,6))+fb('Pets',fl(PE,6)))}</div></section>`}
+if(miss)h+=`<section><div class="in" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds results, and sharpens the ones above.</p><div class="row" id="miss">${miss}</div></div></section>`;
+text=T.join('\n')+'\n\nPercentage fits (50% means no particular match)\n'+F.join('\n');$('out').innerHTML=h;$('said').textContent='';show('res');const m=$('miss');if(m)m.onclick=$('chs').onclick}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text);$('said').textContent='Copied.'}catch(e){$('said').textContent=text;$('said').style.whiteSpace='pre-line'}};
+function start(d){if(d&&d.a)S=d;else try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a)S=s}catch(e){}
+sync();if(d&&d.a&&S.at==='res')results();else if(d&&d.a&&(QI[S.at]||S.at==='tie'&&S.tk))ask(S.at);else home()}
+start();
+}
+</script></body></html>

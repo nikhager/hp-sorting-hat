@@ -1,0 +1,50 @@
+# The long Sorting
+
+A 46-question fan quiz that works out your Hogwarts house, wand, Patronus and more. It's one HTML file with no build step, no accounts and no tracking.
+
+## Why it exists
+
+Most sorting quizzes offer four answers for four houses, so it's easy to see which answer belongs to which house. Here, no answer stands for a house. Each one nudges a few of fourteen hidden traits, and the result comes from the whole pattern.
+
+## What you get
+
+- **House**, with the answers that weighed most. A near-tie triggers one extra question, and your choice settles it.
+- **Wand**, from 38 woods and three cores, with length and flexibility, drawn to scale.
+- **Everything else:** Patronus, Boggart, Amortentia, predicted grades, Quidditch position, pet and career.
+- **Percentage fits** for every category, behind a toggle.
+
+## How the scoring works
+
+1. Each answer adds to some of fourteen traits, such as nerve, patience or curiosity. An optional close second counts for half.
+2. Each house, wood, core, Patronus and career has its own trait profile. Your score for it is the dot product of your answers and that profile.
+3. Each score becomes a z-score against somebody answering at random. The mean and variance are worked out exactly from the questions you answered, so skipping questions doesn't skew the result.
+4. Woods get a small calibrated offset so that they're about equally likely. Elder and silver lime are rare on purpose.
+
+The trait weights are judgment calls and haven't been validated as a personality test.
+
+## Check the balance
+
+Needs Node, with nothing to install.
+
+```
+node scripts/balance.js      # random runs, with pass/fail checks
+node scripts/calibrate.js    # recompute the wood offsets after changing questions
+```
+
+With random answers, each house comes up about a quarter of the time. Real people don't answer at random, so real results will be less even.
+
+## Run it locally
+
+Open `index.html` in a browser.
+
+## Privacy
+
+Answers are saved in your browser's local storage and never sent anywhere. The page loads its two typefaces from Google Fonts, so Google receives the usual request details, such as your IP address.
+
+## Credits
+
+Largely written by Claude (Anthropic), from a human's brief, testing and feedback.
+
+## Disclaimer
+
+This is an unofficial, free, non-commercial fan project. It isn't affiliated with, endorsed by or connected to Warner Bros., J.K. Rowling or their licensees. Harry Potter names belong to their respective owners. The questions and scoring are original, and the wand lore is reworded from Ollivander's published notes.
