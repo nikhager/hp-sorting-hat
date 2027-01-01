@@ -1,27 +1,55 @@
 // Answers the quiz at random many times and checks that no result has a head start.
 // Usage: node scripts/balance.js [runs]
-const M = require('./load');
+const M = require("./load");
 const runs = Number(process.argv[2]) || 6000;
 const show = (title, t) => {
-  console.log('\n' + title);
-  Object.entries(t).sort((a, b) => b[1] - a[1]).forEach(([k, n]) => console.log(`  ${k.padEnd(26)}${(n / runs * 100).toFixed(1)}%`));
+    console.log("\n" + title);
+    Object.entries(t)
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([k, n]) =>
+            console.log(`  ${k.padEnd(26)}${((n / runs) * 100).toFixed(1)}%`),
+        );
 };
 let failed = false;
-const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) failed = true; };
+const check = (ok, msg) => {
+    console.log(`${ok ? "PASS" : "FAIL"}  ${msg}`);
+    if (!ok) failed = true;
+};
 
 for (const seconds of [0, 0.6]) {
-  const T = { house: {}, core: {}, wood: {}, patronus: {} }, add = (g, k) => { T[g][k] = (T[g][k] || 0) + 1; };
-  for (let i = 0; i < runs; i++) {
-    const a = M.randomAnswers(seconds), w = M.wand(a);
-    add('house', M.houses(a).r[0].x); add('core', w.c[0].x); add('wood', w.w[0].x[0]);
-    add('patronus', M.rank(M.PAT, a)[0].x[0]);
-  }
-  console.log(`\n=== ${runs} random runs, ${seconds ? 'close seconds on 60% of questions' : 'no close seconds'} ===`);
-  show('Houses', T.house); show('Cores', T.core);
-  if (!seconds) { show('Woods', T.wood); show('Patronuses', T.patronus); }
-  const share = Object.keys(M.HOUSES).map(h => (T.house[h] || 0) / runs);
-  check(share.every(s => s > 0.2 && s < 0.3), 'every house lands between 20% and 30%');
-  check(Object.keys(T.wood).length === M.WOODS.length, 'every wand wood can be reached');
-  check(Object.keys(T.patronus).length === M.PAT.length, 'every Patronus can be reached');
+    const T = { house: {}, core: {}, wood: {}, patronus: {} },
+        add = (g, k) => {
+            T[g][k] = (T[g][k] || 0) + 1;
+        };
+    for (let i = 0; i < runs; i++) {
+        const a = M.randomAnswers(seconds),
+            w = M.wand(a);
+        add("house", M.houses(a).r[0].x);
+        add("core", w.c[0].x);
+        add("wood", w.w[0].x[0]);
+        add("patronus", M.rank(M.PAT, a)[0].x[0]);
+    }
+    console.log(
+        `\n=== ${runs} random runs, ${seconds ? "close seconds on 60% of questions" : "no close seconds"} ===`,
+    );
+    show("Houses", T.house);
+    show("Cores", T.core);
+    if (!seconds) {
+        show("Woods", T.wood);
+        show("Patronuses", T.patronus);
+    }
+    const share = Object.keys(M.HOUSES).map((h) => (T.house[h] || 0) / runs);
+    check(
+        share.every((s) => s > 0.2 && s < 0.3),
+        "every house lands between 20% and 30%",
+    );
+    check(
+        Object.keys(T.wood).length === M.WOODS.length,
+        "every wand wood can be reached",
+    );
+    check(
+        Object.keys(T.patronus).length === M.PAT.length,
+        "every Patronus can be reached",
+    );
 }
 process.exit(failed ? 1 : 0);
