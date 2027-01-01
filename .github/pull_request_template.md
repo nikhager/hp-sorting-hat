@@ -11,6 +11,7 @@
 ## Checklist
 
 - [ ] One change only, under about 400 changed lines
+- [ ] `npx prettier@3.10.3 --check .` passes
 - [ ] `node --test tests/*.test.js` passes
 - [ ] `node scripts/balance.js` passes, if a question, weight or profile changed
 - [ ] Played through on a phone-sized screen, if the page changed
