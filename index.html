@@ -261,7 +261,8 @@
                 .look {
                     position: absolute;
                     top: 12px;
-                    right: 12px;
+                    /* The same right edge as .in, so it lines up with the buttons */
+                    right: calc(max(0px, (100% - 1080px) / 2) + max(5vw, 18px));
                     padding-left: 12px;
                     border-radius: 4px;
                     background: var(--bg);
