@@ -24,12 +24,19 @@ The trait weights are judgment calls and haven't been validated as a personality
 
 ## Tests and balance
 
-Needs Node, with nothing to install.
+Needs Node. The first three need nothing installed.
 
 ```
 node --test tests/*.test.js  # scoring and saved-progress tests
 node scripts/balance.js      # random runs, with pass/fail checks (about a minute)
 node scripts/calibrate.js    # recompute the wood offsets after changing questions
+```
+
+The browser tests also need Python 3, which serves the page. They play the quiz in Chrome and WebKit (Safari's engine) with [Playwright](https://playwright.dev). It's a development tool only, so the quiz itself still has no dependencies.
+
+```
+npm ci && npx playwright install chromium webkit  # first time only
+npm run test:browser
 ```
 
 With random answers, each house comes up about a quarter of the time. Real people don't answer at random, so real results will be less even.

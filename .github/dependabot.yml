@@ -1,5 +1,5 @@
-# Monthly PRs that update the GitHub Actions versions: one for all minor and
-# patch bumps, one for all major bumps. The quiz itself has no dependencies.
+# Monthly PRs that update the GitHub Actions versions and Playwright, which is
+# only used for testing. The quiz itself has no dependencies.
 version: 2
 updates:
     - package-ecosystem: github-actions
@@ -15,3 +15,9 @@ updates:
           actions-major:
               patterns: ["*"]
               update-types: [major]
+    - package-ecosystem: npm
+      directory: /
+      schedule:
+          interval: monthly
+      commit-message:
+          prefix: chore
