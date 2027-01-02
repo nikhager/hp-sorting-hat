@@ -785,7 +785,7 @@
 
         <script id="core">
             // Traits: N nerve, A ambition, C curiosity, L loyalty, P patience, K cunning, W warmth, I independence,
-            // R principle, S self-control, F flair, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
+            // R principle, S self-control, F exuberance, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
             // Longer lowercase keys link one answer to one result: gc for Chaser, xb for a subject, ba for a Boggart, ha for a Hallow.
             const parseWeights = (s) => {
                 const o = {};
@@ -1562,7 +1562,7 @@
                         one(
                             "o7",
                             "It's a warm afternoon and you're nearly asleep in a Hogwarts lesson. What wakes you up?",
-                            ["Something in a crate, breathing", "W N xb2"],
+                            ["Something in a crate, breathing", "N P xb2"],
                             ["Something in a cauldron, hissing", "S P xp2"],
                             [
                                 "A dead language that suddenly makes sense",
@@ -1571,7 +1571,7 @@
                             ["Someone saying the word duel", "N A xd2"],
                             [
                                 "A plant that has hold of someone's sleeve",
-                                "P W xh2",
+                                "P C xh2",
                             ],
                             ["A teacup that's growing fur", "S A xt2"],
                             [
@@ -2041,44 +2041,44 @@
                 ],
             ];
             const WOOD_OFFSETS = {
-                Acacia: -0.22,
-                Alder: -0.31,
+                Acacia: -0.24,
+                Alder: -0.3,
                 Apple: -0.39,
-                Ash: -0.3,
-                Aspen: -0.29,
-                Beech: -0.38,
-                Blackthorn: -0.27,
-                "Black walnut": -0.37,
-                Cedar: -0.49,
-                Cherry: -0.3,
-                Chestnut: -0.27,
-                Cypress: -0.15,
-                Dogwood: -0.57,
-                Ebony: -0.52,
-                Elder: -0.79,
-                Elm: -0.49,
-                "English oak": -0.38,
-                Fir: -0.28,
-                Hawthorn: -0.33,
-                Hazel: -0.24,
-                Holly: -0.29,
-                Hornbeam: -0.34,
-                Larch: -0.34,
+                Ash: -0.29,
+                Aspen: -0.34,
+                Beech: -0.35,
+                Blackthorn: -0.29,
+                "Black walnut": -0.34,
+                Cedar: -0.53,
+                Cherry: -0.33,
+                Chestnut: -0.34,
+                Cypress: -0.18,
+                Dogwood: -0.56,
+                Ebony: -0.49,
+                Elder: -0.77,
+                Elm: -0.41,
+                "English oak": -0.4,
+                Fir: -0.27,
+                Hawthorn: -0.34,
+                Hazel: -0.19,
+                Holly: -0.3,
+                Hornbeam: -0.36,
+                Larch: -0.33,
                 Laurel: -0.48,
-                Maple: -0.49,
-                Pear: -0.35,
-                Pine: -0.36,
-                Poplar: -0.32,
-                "Red oak": -0.19,
-                Redwood: -0.47,
-                Rowan: -0.33,
-                "Silver lime": -0.54,
-                Spruce: -0.44,
+                Maple: -0.45,
+                Pear: -0.28,
+                Pine: -0.37,
+                Poplar: -0.33,
+                "Red oak": -0.25,
+                Redwood: -0.49,
+                Rowan: -0.34,
+                "Silver lime": -0.52,
+                Spruce: -0.43,
                 Sycamore: -0.34,
-                Vine: -0.39,
-                Walnut: -0.6,
-                Willow: -0.3,
-                Yew: -0.25,
+                Vine: -0.41,
+                Walnut: -0.54,
+                Willow: -0.34,
+                Yew: -0.3,
             };
             const CORES = {
                 "Unicorn hair": {
@@ -2414,18 +2414,19 @@
                     "You'd be at home in two worlds, and hard to hold on to in either.",
                 ],
             ];
+            // Curiosity and patience help a little in every classroom
             const SUBJECTS = [
-                ["Astronomy", "O.6 P.6 I.4"],
-                ["Care of Magical Creatures", "W.8 N.5 xb1.5"],
-                ["Charms", "F.6 W.4 H.4"],
-                ["Defence Against the Dark Arts", "N1 R.3 D.3 xd1.5"],
-                ["Divination", "O1.2 D.4 xv1.5"],
-                ["Herbology", "P.8 W.5 xh1.5"],
-                ["History of Magic", "P.6 C.6 R.4 xy1.5"],
-                ["Potions", "S.8 P.6 K.4 xp1.5"],
-                ["Transfiguration", "S.8 A.5 C.4 xt1.5"],
-                ["Arithmancy", "C.9 K.4 P.3"],
-                ["Ancient Runes", "C.9 P.5 O.3 xr1.5"],
+                ["Astronomy", "O.6 P.6 I.4 C.4"],
+                ["Care of Magical Creatures", "P.6 N.6 O.5 C.2 xb1.3"],
+                ["Charms", "F.6 H.5 C.4 P.2"],
+                ["Defence Against the Dark Arts", "N1 R.3 D.3 C.3 xd1.3"],
+                ["Divination", "O1.2 D.4 C.2 xv1.3"],
+                ["Herbology", "P.9 S.3 C.3 O.2 xh1.3"],
+                ["History of Magic", "P.6 C.7 R.4 xy1.3"],
+                ["Potions", "S.8 P.6 K.3 C.4 xp1.3"],
+                ["Transfiguration", "S.7 A.5 C.5 P.2 xt1.3"],
+                ["Arithmancy", "C.9 K.4 P.4"],
+                ["Ancient Runes", "C.9 P.5 O.3 xr1.3"],
                 ["Flying", "N.7 H.7 F.4"],
             ];
             const POSITIONS = [
@@ -2685,7 +2686,7 @@
                 I: ["Independence", "you'd sooner fail alone than be helped"],
                 R: ["Principle", "you're right, and you make it hard to enjoy"],
                 S: ["Self-control", "nobody can tell when you need something"],
-                F: ["Flair", "you joke exactly when you should be honest"],
+                F: ["Exuberance", "you joke exactly when you should be honest"],
                 H: [
                     "Adaptability",
                     "you've adjusted so often that people can't tell what you'd refuse",
@@ -3682,11 +3683,11 @@
                             s[0],
                             v > 1
                                 ? "Outstanding"
-                                : v > 0.1
+                                : v > 0
                                   ? "Exceeds Expectations"
-                                  : v > -0.9
+                                  : v > -1.3
                                     ? "Acceptable"
-                                    : v > -1.9
+                                    : v > -2.7
                                       ? "Poor"
                                       : "Dreadful",
                             v,
