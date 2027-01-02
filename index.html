@@ -324,11 +324,19 @@
                 #shelf {
                     display: block;
                     width: 100%;
-                    height: 84px;
+                    height: clamp(84px, 11vw, 150px);
                     background: var(--deep);
                 }
                 #shelf.open {
                     height: clamp(170px, 30vh, 300px);
+                }
+                #where.open {
+                    color: var(--ink);
+                    font:
+                        400 clamp(20px, 5vw, 26px) / 1.1 "IM Fell DW Pica",
+                        "Iowan Old Style",
+                        Georgia,
+                        serif;
                 }
                 #bar {
                     height: 5px;
@@ -413,12 +421,7 @@
                 }
             </style>
             <div id="bar"><i></i></div>
-            <svg
-                id="shelf"
-                aria-hidden="true"
-                preserveAspectRatio="xMidYMid slice"
-                hidden
-            ></svg>
+            <svg id="shelf" aria-hidden="true"></svg>
             <div class="in">
                 <div class="row" id="top">
                     <span class="small" id="where"></span
@@ -2522,8 +2525,8 @@
                     art.shop = h;
                 }
 
-                // Candles on the start page, in three rows from far to near
-                {
+                // Candles, in three rows from far to near. `left` is how much of each is still unburnt.
+                const candles = (left) => {
                     const r = rnd(41),
                         n = (x) => x.toFixed(1);
                     const rows = [
@@ -2564,7 +2567,7 @@
                                 flames = "";
                             for (let x = -20; x < 1220;) {
                                 const w = wide * (0.75 + r() * 0.55),
-                                    tall = short + r() * extra,
+                                    tall = (short + r() * extra) * left,
                                     y =
                                         base -
                                         tall +
@@ -2603,10 +2606,13 @@
                                 h += `<rect width="1200" height="400" style="fill:var(--bg)" opacity="${i ? 0.25 : 0.35}"/>`;
                         },
                     );
-                    art.hall =
+                    return (
                         h +
-                        '<rect width="1200" height="400" fill="url(#fade)"/>';
-                }
+                        '<rect width="1200" height="400" fill="url(#fade)"/>'
+                    );
+                };
+                art.hall = candles(1);
+                art.feast = candles(0.6);
 
                 // Colors follow the story (the hall, the wand shop, then your house) unless the
                 // visitor picks a set. Results use the house once there is one.
@@ -2751,14 +2757,25 @@
                     }
                     paint(q);
                     scene(pick(ci === 1 ? "shop" : "hall"));
+                    // Each section opens on a big picture, then keeps a strip of it.
                     const shelf = $("shelf"),
-                        open = id === CH[1].q[0].id;
-                    shelf.toggleAttribute("hidden", ci !== 1);
-                    shelf.classList.toggle("open", open);
+                        open = id === c.q[0].id,
+                        name = ["hall", "shop", "feast"][ci];
+                    if (shelf.dataset.art !== name) {
+                        shelf.dataset.art = name;
+                        shelf.innerHTML = art[name];
+                    }
+                    $("wall").innerHTML = ""; // the two pictures share gradient ids
                     shelf.setAttribute(
                         "viewBox",
-                        open ? "0 0 1200 400" : "0 120 1200 90",
+                        open ? "0 0 1200 400" : "0 204 1200 150",
                     );
+                    shelf.setAttribute(
+                        "preserveAspectRatio",
+                        open ? "xMidYMax slice" : "xMidYMid slice",
+                    );
+                    for (const i of ["shelf", "where"])
+                        $(i).classList.toggle("open", open);
                     show("quiz");
                     $("q").focus({ preventScroll: true });
                 }
