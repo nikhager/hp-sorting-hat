@@ -607,18 +607,15 @@
                 .bars {
                     display: grid;
                     gap: 9px;
-                    margin-top: 26px;
                     max-width: 620px;
                 }
                 .bars div {
                     display: grid;
-                    grid-template-columns: 96px 1fr 44px;
                     gap: 10px;
                     align-items: center;
                 }
                 .bars b {
                     display: block;
-                    height: 16px;
                     background: currentColor;
                     border-radius: 2px;
                 }
@@ -821,7 +818,7 @@
 
         <script id="core">
             // Traits: N nerve, A ambition, C curiosity, L loyalty, P patience, K cunning, W warmth, I independence,
-            // R principle, S self-control, F flair, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
+            // R principle, S self-control, F theatricality, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
             // Longer lowercase keys link one answer to one result: gc for Chaser, xb for a subject, ba for a Boggart, ha for a Hallow.
             const parseWeights = (s) => {
                 const o = {};
@@ -1596,26 +1593,38 @@
                             ],
                         ),
                         one(
-                            "o7",
-                            "It's a warm afternoon and you're nearly asleep in a Hogwarts lesson. What wakes you up?",
-                            ["Something in a crate, breathing", "W N xb2"],
-                            ["Something in a cauldron, hissing", "S P xp2"],
+                            "o16",
+                            "You're early for a lesson, and the classroom is empty. What do you go and look at?",
                             [
-                                "A dead language that suddenly makes sense",
+                                "A crate with holes in the lid, and something breathing inside",
+                                "N P xb2",
+                            ],
+                            [
+                                "A cauldron left simmering, with no label",
+                                "S P xp2",
+                            ],
+                            [
+                                "A stone carved with writing nobody has translated",
                                 "C P xr2",
                             ],
-                            ["Someone saying the word duel", "N A xd2"],
                             [
-                                "A plant that has hold of someone's sleeve",
-                                "P W xh2",
+                                "A cabinet that rattles whenever you step closer",
+                                "N A xd2",
                             ],
-                            ["A teacup that's growing fur", "S A xt2"],
                             [
-                                "An argument about whose fault a war was",
+                                "A plant that turns to follow you round the room",
+                                "P C xh2",
+                            ],
+                            [
+                                "A teacup that's halfway to being a mouse",
+                                "S A xt2",
+                            ],
+                            [
+                                "A map where half the names have been crossed out",
                                 "R C xy2",
                             ],
                             [
-                                "A prediction that's a bit too accurate",
+                                "A crystal ball somebody forgot to cover",
                                 "O D xv2",
                             ],
                         ),
@@ -2077,44 +2086,44 @@
                 ],
             ];
             const WOOD_OFFSETS = {
-                Acacia: -0.22,
-                Alder: -0.31,
-                Apple: -0.39,
-                Ash: -0.3,
-                Aspen: -0.29,
-                Beech: -0.38,
-                Blackthorn: -0.27,
+                Acacia: -0.29,
+                Alder: -0.36,
+                Apple: -0.38,
+                Ash: -0.32,
+                Aspen: -0.33,
+                Beech: -0.34,
+                Blackthorn: -0.25,
                 "Black walnut": -0.37,
-                Cedar: -0.49,
-                Cherry: -0.3,
-                Chestnut: -0.27,
-                Cypress: -0.15,
-                Dogwood: -0.57,
-                Ebony: -0.52,
-                Elder: -0.79,
-                Elm: -0.49,
-                "English oak": -0.38,
-                Fir: -0.28,
-                Hawthorn: -0.33,
-                Hazel: -0.24,
-                Holly: -0.29,
-                Hornbeam: -0.34,
-                Larch: -0.34,
-                Laurel: -0.48,
-                Maple: -0.49,
-                Pear: -0.35,
+                Cedar: -0.55,
+                Cherry: -0.29,
+                Chestnut: -0.24,
+                Cypress: -0.19,
+                Dogwood: -0.54,
+                Ebony: -0.41,
+                Elder: -0.78,
+                Elm: -0.43,
+                "English oak": -0.35,
+                Fir: -0.32,
+                Hawthorn: -0.39,
+                Hazel: -0.28,
+                Holly: -0.28,
+                Hornbeam: -0.39,
+                Larch: -0.31,
+                Laurel: -0.51,
+                Maple: -0.47,
+                Pear: -0.33,
                 Pine: -0.36,
-                Poplar: -0.32,
-                "Red oak": -0.19,
-                Redwood: -0.47,
-                Rowan: -0.33,
-                "Silver lime": -0.54,
-                Spruce: -0.44,
-                Sycamore: -0.34,
-                Vine: -0.39,
-                Walnut: -0.6,
-                Willow: -0.3,
-                Yew: -0.25,
+                Poplar: -0.36,
+                "Red oak": -0.25,
+                Redwood: -0.5,
+                Rowan: -0.37,
+                "Silver lime": -0.53,
+                Spruce: -0.4,
+                Sycamore: -0.29,
+                Vine: -0.38,
+                Walnut: -0.55,
+                Willow: -0.29,
+                Yew: -0.27,
             };
             const CORES = {
                 "Unicorn hair": {
@@ -2450,18 +2459,19 @@
                     "You'd be at home in two worlds, and hard to hold on to in either.",
                 ],
             ];
+            // Curiosity helps a little in every classroom, and patience in most
             const SUBJECTS = [
-                ["Astronomy", "O.6 P.6 I.4"],
-                ["Care of Magical Creatures", "W.8 N.5 xb1.5"],
-                ["Charms", "F.6 W.4 H.4"],
-                ["Defence Against the Dark Arts", "N1 R.3 D.3 xd1.5"],
-                ["Divination", "O1.2 D.4 xv1.5"],
-                ["Herbology", "P.8 W.5 xh1.5"],
-                ["History of Magic", "P.6 C.6 R.4 xy1.5"],
-                ["Potions", "S.8 P.6 K.4 xp1.5"],
-                ["Transfiguration", "S.8 A.5 C.4 xt1.5"],
-                ["Arithmancy", "C.9 K.4 P.3"],
-                ["Ancient Runes", "C.9 P.5 O.3 xr1.5"],
+                ["Astronomy", "O.6 P.6 I.4 C.4"],
+                ["Care of Magical Creatures", "P.6 N.6 O.5 C.2 xb1.3"],
+                ["Charms", "F.6 H.5 C.4 P.2"],
+                ["Defence Against the Dark Arts", "N1 R.3 D.3 C.3 xd1.3"],
+                ["Divination", "O1.2 D.4 C.2 xv1.3"],
+                ["Herbology", "P.9 S.3 C.3 O.2 xh1.3"],
+                ["History of Magic", "P.6 C.7 R.4 xy1.3"],
+                ["Potions", "S.8 P.6 K.3 C.4 xp1.3"],
+                ["Transfiguration", "S.7 A.5 C.5 P.2 xt1.3"],
+                ["Arithmancy", "C.9 K.4 P.4"],
+                ["Ancient Runes", "C.9 P.5 O.3 xr1.3"],
                 ["Flying", "N.7 H.7 F.4"],
             ];
             const POSITIONS = [
@@ -2721,7 +2731,10 @@
                 I: ["Independence", "you'd sooner fail alone than be helped"],
                 R: ["Principle", "you're right, and you make it hard to enjoy"],
                 S: ["Self-control", "nobody can tell when you need something"],
-                F: ["Flair", "you joke exactly when you should be honest"],
+                F: [
+                    "Theatricality",
+                    "you joke exactly when you should be honest",
+                ],
                 H: [
                     "Adaptability",
                     "you've adjusted so often that people can't tell what you'd refuse",
@@ -3774,9 +3787,9 @@
                         `Houses: ${result.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
                     );
                     summary.push(
-                        `House: ${first.x} (${result.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${result.used ? ", close call settled by choice" : ""}`,
+                        `House: ${first.x} (then ${second.x})${result.used ? ", close call settled by choice" : ""}`,
                     );
-                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), true)}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
+                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), true)}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}${fitDetails(
                         "House and trait fits",
                         fitBars(
                             "Houses",
@@ -3864,11 +3877,11 @@
                             s[0],
                             v > 1
                                 ? "Outstanding"
-                                : v > 0.1
+                                : v > 0
                                   ? "Exceeds Expectations"
-                                  : v > -0.9
+                                  : v > -1.3
                                     ? "Acceptable"
-                                    : v > -1.9
+                                    : v > -2.7
                                       ? "Poor"
                                       : "Dreadful",
                             v,
