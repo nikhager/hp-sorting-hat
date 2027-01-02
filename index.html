@@ -222,8 +222,19 @@
                 .ch p {
                     margin: 0.4em 0 0;
                 }
+                #home {
+                    position: relative;
+                }
                 .look {
-                    margin-top: 26px;
+                    position: absolute;
+                    top: 12px;
+                    right: 12px;
+                    padding-left: 12px;
+                    border-radius: 4px;
+                    background: var(--bg);
+                }
+                .look label {
+                    color: var(--ink);
                 }
                 .look select {
                     min-height: 44px;
@@ -239,7 +250,7 @@
                     outline-offset: 3px;
                 }
                 details.fan {
-                    margin-top: 12px;
+                    margin-top: 26px;
                     border: 0;
                     color: var(--soft);
                     font-size: 15px;
@@ -259,6 +270,18 @@
                     max-width: 62ch;
                 }
             </style>
+            <div class="row look">
+                <label class="small" for="look">Theme</label>
+                <select id="look">
+                    <option value="story">Default</option>
+                    <option value="hall">Candlelight</option>
+                    <option value="shop">Wand Shop</option>
+                    <option value="gryffindor">Gryffindor</option>
+                    <option value="ravenclaw">Ravenclaw</option>
+                    <option value="hufflepuff">Hufflepuff</option>
+                    <option value="slytherin">Slytherin</option>
+                </select>
+            </div>
             <svg
                 id="wall"
                 role="img"
@@ -288,18 +311,6 @@
                     ><button class="quiet" id="wipe" hidden>Start over</button>
                 </div>
                 <div class="ch" id="chs"></div>
-                <div class="row look">
-                    <label class="small" for="look">Colors</label>
-                    <select id="look">
-                        <option value="story">Change as you go</option>
-                        <option value="hall">Candlelight</option>
-                        <option value="shop">Wand Shop</option>
-                        <option value="gryffindor">Gryffindor</option>
-                        <option value="ravenclaw">Ravenclaw</option>
-                        <option value="hufflepuff">Hufflepuff</option>
-                        <option value="slytherin">Slytherin</option>
-                    </select>
-                </div>
                 <details class="fan">
                     <summary>An unofficial fan project</summary>
                     <p>
