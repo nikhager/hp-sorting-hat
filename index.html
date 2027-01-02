@@ -25,7 +25,7 @@
         />
         <style>
             /* Each scene sets the same eight colors. The script picks the
-               scene, and :root is the hall. */
+               scene, and :root is the candle scene. */
             :root {
                 --bg: #11172f;
                 --deep: #0a0e20;
@@ -36,7 +36,7 @@
                 --acc: #f2c668;
                 --field: #1c2346;
             }
-            [data-scene="shop"] {
+            [data-scene="wand-shop"] {
                 --bg: #2a1a10;
                 --deep: #1a0f08;
                 --ink: #faeeda;
@@ -56,7 +56,7 @@
                 --acc: #cfe4ea;
                 --field: #143140;
             }
-            [data-scene="gryffindor"] {
+            [data-scene="red"] {
                 --bg: #2c0a10;
                 --deep: #1c0509;
                 --ink: #fff3e6;
@@ -66,7 +66,7 @@
                 --acc: #f2c14e;
                 --field: #431420;
             }
-            [data-scene="ravenclaw"] {
+            [data-scene="blue"] {
                 --bg: #0f1c38;
                 --deep: #091226;
                 --ink: #f1f5ff;
@@ -76,7 +76,7 @@
                 --acc: #d9a877;
                 --field: #1a2a4c;
             }
-            [data-scene="hufflepuff"] {
+            [data-scene="yellow"] {
                 --bg: #251c0e;
                 --deep: #171006;
                 --ink: #fff6df;
@@ -86,7 +86,7 @@
                 --acc: #f0b92c;
                 --field: #362a15;
             }
-            [data-scene="slytherin"] {
+            [data-scene="green"] {
                 --bg: #0b2219;
                 --deep: #06150f;
                 --ink: #effaf1;
@@ -307,14 +307,14 @@
             <div class="row look">
                 <label class="small" for="look">Theme</label>
                 <select id="look">
-                    <option value="story">Default</option>
-                    <option value="hall">Candles</option>
-                    <option value="shop">Wand Shop</option>
+                    <option value="default">Default</option>
+                    <option value="candles">Candles</option>
+                    <option value="wand-shop">Wand Shop</option>
                     <option value="forest">Forest</option>
-                    <option value="gryffindor">Red</option>
-                    <option value="ravenclaw">Blue</option>
-                    <option value="hufflepuff">Yellow</option>
-                    <option value="slytherin">Green</option>
+                    <option value="red">Red</option>
+                    <option value="blue">Blue</option>
+                    <option value="yellow">Yellow</option>
+                    <option value="green">Green</option>
                     <option value="neutral">Neutral</option>
                 </select>
             </div>
@@ -1569,6 +1569,7 @@
             const HOUSES = {
                 Gryffindor: {
                     v: V("N1.5 R.5 F.6 S-.6 W.2 A.2 K-.4 I.2"),
+                    scene: "red",
                     c: "#a3122a",
                     i: "#fff3e6",
                     t: "You move first. Plenty of people know the right thing to do. You're the sort who finds it physically uncomfortable to stand there not doing it. Courage here isn't the absence of fear so much as impatience with it.",
@@ -1576,6 +1577,7 @@
                 },
                 Ravenclaw: {
                     v: V("C1.5 O.6 I.6 H.2 S.2 L-.4 A-.1"),
+                    scene: "blue",
                     c: "#1f4788",
                     i: "#f1f5ff",
                     t: "You'd rather know than win. Your curiosity isn't a hobby that you visit; it's how you get through a day, and you'll follow a question well past the point where it's useful. You trust your own working more than anyone's authority.",
@@ -1583,6 +1585,7 @@
                 },
                 Hufflepuff: {
                     v: V("L1 W1 P1 R.5 A-.5 K-.3 I-.2"),
+                    scene: "yellow",
                     c: "#f0b92c",
                     i: "#2a1405",
                     t: "You stay. When the interesting part is over and the work is still there, so are you. People tend to discover how much you were holding up only once you've stopped. Your fairness isn't mildness: it has a hard edge, and it's rarely shown twice.",
@@ -1590,6 +1593,7 @@
                 },
                 Slytherin: {
                     v: V("K1.2 A1.2 S.5 L.1 D.1 W-.3 R-.3"),
+                    scene: "green",
                     c: "#14583f",
                     i: "#effaf1",
                     t: "You see how things actually work: who decides, what they want, what it'll cost. Then you use it. You have a long memory and a longer plan, and the few people you count as yours are defended without limit.",
@@ -2474,7 +2478,7 @@
                 const ok = (q, i) =>
                     Number.isInteger(i) && i >= 0 && i < q.o.length;
                 for (const q of Q) {
-                    const a = obj(s.a)[q.id];
+                    const a = obj(s.answers)[q.id];
                     if (q.k > 1) {
                         if (
                             Array.isArray(a) &&
@@ -2482,12 +2486,10 @@
                             new Set(a).size === q.k &&
                             a.every((i) => ok(q, i))
                         )
-                            o.a[q.id] = a;
+                            o.answers[q.id] = a;
                     } else if (ok(q, a)) {
-                        o.a[q.id] = a;
-                        // Older versions saved one close second as a bare index: it becomes rank 2.
-                        const b = obj(s.r)[q.id],
-                            r = Number.isInteger(b) ? [b] : b;
+                        o.answers[q.id] = a;
+                        const r = obj(s.runnersUp)[q.id];
                         if (
                             q.t === "one" &&
                             Array.isArray(r) &&
@@ -2495,10 +2497,10 @@
                             r.every((i) => ok(q, i)) &&
                             new Set([a, ...r]).size === r.length + 1
                         )
-                            o.r[q.id] = r;
+                            o.runnersUp[q.id] = r;
                     }
-                    if (o.a[q.id] === undefined && obj(s.skip)[q.id])
-                        o.skip[q.id] = 1;
+                    if (o.answers[q.id] === undefined && obj(s.skipped)[q.id])
+                        o.skipped[q.id] = 1;
                 }
                 const t = s.tie;
                 if (
@@ -2507,7 +2509,7 @@
                     (t.pick === null || t.key.split("|").includes(t.pick))
                 )
                     o.tie = { key: t.key, pick: t.pick };
-                o.two = s.two === true;
+                o.ranking = s.ranking === true;
                 if (Number.isInteger(s.seed)) o.seed = s.seed;
                 return o;
             }
@@ -2567,32 +2569,75 @@
         <script>
             {
                 const $ = (i) => document.getElementById(i),
-                    KEY = "long-sorting-1";
+                    SAVE_KEY = "sorting-hat-progress",
+                    THEME_KEY = "sorting-hat-theme";
+                // Temporary: moves progress and the theme saved under the quiz's old names. Delete it once
+                // the owner's saved quiz has moved.
+                try {
+                    const old = JSON.parse(
+                            localStorage.getItem("long-sorting-1"),
+                        ),
+                        look = localStorage.getItem("sorting-hat-look");
+                    if (old && !localStorage.getItem(SAVE_KEY))
+                        localStorage.setItem(
+                            SAVE_KEY,
+                            JSON.stringify({
+                                answers: old.a,
+                                // The oldest saves held one runner-up, without a list
+                                runnersUp: Object.fromEntries(
+                                    Object.entries(old.r || {}).map(
+                                        ([id, r]) => [id, [r].flat()],
+                                    ),
+                                ),
+                                skipped: old.skip,
+                                ranking: old.two,
+                                tie: old.tie,
+                                seed: old.seed,
+                            }),
+                        );
+                    if (look && !localStorage.getItem(THEME_KEY))
+                        localStorage.setItem(
+                            THEME_KEY,
+                            {
+                                story: "default",
+                                hall: "candles",
+                                shop: "wand-shop",
+                                gryffindor: "red",
+                                ravenclaw: "blue",
+                                hufflepuff: "yellow",
+                                slytherin: "green",
+                            }[look] || look,
+                        );
+                    localStorage.removeItem("long-sorting-1");
+                    localStorage.removeItem("sorting-hat-look");
+                } catch {}
                 const fresh = () => ({
-                    a: {},
-                    r: {},
-                    skip: {},
-                    two: false, // ranking is on (named for the close second it replaced)
-                    rev: false,
-                    tie: null,
-                    part: null,
+                    answers: {}, // question id -> option index, or a list for "pick several" questions
+                    runnersUp: {}, // question id -> ranked picks after the first, best first
+                    skipped: {},
+                    ranking: false, // tapping ranks answers instead of moving on
+                    reviewing: false, // going back over answered questions to rank them
+                    tie: null, // the near-tie that was settled, and the house picked
+                    partial: null, // a "pick several" question that isn't finished
                     at: "home",
                     seed: (Math.random() * 1e9) | 0,
                 });
                 let S = fresh(),
                     busy = 0;
                 const sync = () => {
-                    S.r ??= {};
-                    RU = S.r;
+                    S.runnersUp ??= {};
+                    RU = S.runnersUp;
                 };
                 const save = () => {
                     try {
-                        localStorage.setItem(KEY, JSON.stringify(S));
+                        localStorage.setItem(SAVE_KEY, JSON.stringify(S));
                     } catch {}
                 };
-                const done = (q) => S.a[q.id] !== undefined || S.skip[q.id];
+                const done = (q) =>
+                    S.answers[q.id] !== undefined || S.skipped[q.id];
                 const chDone = (i) => CH[i].q.every(done),
-                    has = (i) => CH[i].q.some((q) => S.a[q.id] !== undefined);
+                    has = (i) =>
+                        CH[i].q.some((q) => S.answers[q.id] !== undefined);
                 const rnd = (s) => () => {
                     s = (s + 0x6d2b79f5) | 0;
                     let t = Math.imul(s ^ (s >>> 15), 1 | s);
@@ -2725,7 +2770,7 @@
                                 h += `<rect width="1200" height="400" style="fill:var(--bg)" opacity="${i ? 0.25 : 0.35}"/>`;
                         },
                     );
-                    art.hall =
+                    art.candles =
                         h +
                         '<rect width="1200" height="402" fill="url(#fade)"/>';
                 }
@@ -2779,29 +2824,28 @@
                         '<rect width="1200" height="402" fill="url(#ground)"/>';
                 }
 
-                // Colors follow the story (the hall, the wand shop, the forest, then your house) unless the
+                // Colors follow the quiz (candles, the wand shop, the forest, then your house) unless the
                 // visitor picks a set. Results use the house once there is one, except in Neutral, which
-                // follows the story but never takes on a house color.
-                const look = $("look"),
-                    LOOK = "sorting-hat-look";
+                // follows the quiz but never takes on a house color.
+                const look = $("look");
                 try {
-                    look.value = localStorage.getItem(LOOK) || "story";
+                    look.value = localStorage.getItem(THEME_KEY) || "default";
                 } catch {}
-                if (!look.value) look.value = "story";
+                if (!look.value) look.value = "default";
                 const pick = (name) =>
-                    ["story", "neutral"].includes(look.value)
+                    ["default", "neutral"].includes(look.value)
                         ? name
                         : look.value;
                 look.onchange = () => {
                     try {
-                        localStorage.setItem(LOOK, look.value);
+                        localStorage.setItem(THEME_KEY, look.value);
                     } catch {}
                     homeScene();
                 };
                 const homeScene = () => {
-                    const name = pick("hall"),
+                    const name = pick("candles"),
                         [picture, label] = {
-                            shop: [
+                            "wand-shop": [
                                 art.shop,
                                 "A wall of narrow wand boxes, one pulled out and open",
                             ],
@@ -2809,7 +2853,10 @@
                                 art.forest,
                                 "A pine forest under a full moon",
                             ],
-                        }[name] || [art.hall, "Rows of lit candles at night"];
+                        }[name] || [
+                            art.candles,
+                            "Rows of lit candles at night",
+                        ];
                     scene(name);
                     $("shelf").firstElementChild.innerHTML = "";
                     $("wall").innerHTML = picture;
@@ -2838,10 +2885,10 @@
                 }
                 function home() {
                     S.at = "home";
-                    S.rev = false;
+                    S.reviewing = false;
                     save();
-                    const any = Object.keys(S.a).length,
-                        some = any || Object.keys(S.skip).length;
+                    const any = Object.keys(S.answers).length,
+                        some = any || Object.keys(S.skipped).length;
                     $("go").textContent =
                         any && Q.every(done)
                             ? "See my results"
@@ -2859,20 +2906,22 @@
                     show("home");
                 }
                 const rv = () =>
-                    Q.filter((q) => q.t === "one" && S.a[q.id] !== undefined);
+                    Q.filter(
+                        (q) => q.t === "one" && S.answers[q.id] !== undefined,
+                    );
                 const next = () => Q.find((q) => !done(q));
                 const needTie = () => {
                     if (!has(0) || !chDone(0)) return null;
-                    const H = houses(S.a, S.tie);
+                    const H = houses(S.answers, S.tie);
                     return H.near && S.tie?.key !== H.key ? H.key : null;
                 };
                 // Every route to the results goes through here, so a near-tie is always settled first, using all the answers.
                 function finish() {
-                    S.rev = false;
-                    if (!Object.keys(S.a).length) return home();
+                    S.reviewing = false;
+                    if (!Object.keys(S.answers).length) return home();
                     const k = needTie();
                     if (k) {
-                        S.tk = k;
+                        S.tieKey = k;
                         return ask("tie");
                     }
                     results();
@@ -2893,7 +2942,7 @@
                     box.className = "";
                     $("hint").textContent = "";
                     if (isT) {
-                        const t = TIES[S.tk];
+                        const t = TIES[S.tieKey];
                         $("q").textContent = t[0];
                         $("hint").textContent =
                             "The Sorting Hat is nearly tied between two houses, and it won't say which. One more question should settle it.";
@@ -2908,11 +2957,13 @@
                     } else {
                         $("q").textContent = q.q;
                         $("skip").textContent = "Skip this one";
-                        const a = S.a[id],
+                        const a = S.answers[id],
                             picked =
                                 q.k > 1
                                     ? (a ??
-                                      (S.part?.id === q.id ? S.part.picks : []))
+                                      (S.partial?.id === q.id
+                                          ? S.partial.picks
+                                          : []))
                                     : a === undefined
                                       ? []
                                       : [a],
@@ -2929,11 +2980,11 @@
                                 .join("");
                     }
                     paint(q);
-                    scene(pick(["hall", "shop", "forest"][ci]));
+                    scene(pick(["candles", "wand-shop", "forest"][ci]));
                     // Each section opens on a big picture, then keeps the top of it.
                     const shelf = $("shelf"),
                         open = id === c.q[0].id,
-                        name = ["hall", open ? "shop" : "shelves", "forest"][
+                        name = ["candles", open ? "shop" : "shelves", "forest"][
                             ci
                         ];
                     shelf.firstElementChild.innerHTML = art[name];
@@ -2946,17 +2997,17 @@
                 }
                 // The picks for a single-answer question, best first.
                 const ranked = (q) =>
-                    S.a[q.id] === undefined
+                    S.answers[q.id] === undefined
                         ? []
-                        : [S.a[q.id], ...(S.r[q.id] || [])];
+                        : [S.answers[q.id], ...(S.runnersUp[q.id] || [])];
                 function paint(q) {
                     const one = q && q.t === "one",
-                        ranking = one && (S.two || S.rev),
+                        ranking = one && (S.ranking || S.reviewing),
                         mine = one ? ranked(q) : [];
-                    $("rank").hidden = !one || S.rev;
-                    $("rank").setAttribute("aria-pressed", !!S.two);
-                    $("skip").hidden = !!S.rev;
-                    $("nextq").hidden = !q || S.a[q.id] === undefined;
+                    $("rank").hidden = !one || S.reviewing;
+                    $("rank").setAttribute("aria-pressed", !!S.ranking);
+                    $("skip").hidden = !!S.reviewing;
+                    $("nextq").hidden = !q || S.answers[q.id] === undefined;
                     if (!one) return;
                     const numbers = ranking || mine.length > 1;
                     $("opts").classList.toggle("ranks", numbers);
@@ -2983,7 +3034,7 @@
                 }
                 // After a new answer: on to the next unanswered question, this chapter first.
                 function onward(from) {
-                    if (S.rev) return step(from);
+                    if (S.reviewing) return step(from);
                     const i = Q.findIndex((q) => q.id === from),
                         c = Q[i].c,
                         n =
@@ -2994,39 +3045,40 @@
                 }
                 // The Next button: one question forward within the section, answered or not.
                 function step(from) {
-                    const l = S.rev ? rv() : Q,
+                    const l = S.reviewing ? rv() : Q,
                         n = l[l.findIndex((q) => q.id === from) + 1];
-                    if (n && (S.rev || n.c === QI[from].c)) return ask(n.id);
-                    S.rev ? finish() : onward(from);
+                    if (n && (S.reviewing || n.c === QI[from].c))
+                        return ask(n.id);
+                    S.reviewing ? finish() : onward(from);
                 }
                 $("opts").onclick = (e) => {
                     const b = e.target.closest("button");
                     if (!b || busy) return;
                     if (b.dataset.t) {
-                        S.tie = { key: S.tk, pick: b.dataset.t };
+                        S.tie = { key: S.tieKey, pick: b.dataset.t };
                         return results();
                     }
                     const q = QI[S.at],
                         i = +b.dataset.i;
                     let a = i;
-                    if (q.t === "one" && (S.two || S.rev)) {
+                    if (q.t === "one" && (S.ranking || S.reviewing)) {
                         const was = ranked(q),
                             [first, ...rest] = was.includes(i)
                                 ? was.filter((x) => x !== i)
                                 : [...was, i];
-                        delete S.a[q.id];
-                        delete S.r[q.id];
-                        if (first !== undefined) S.a[q.id] = first;
-                        if (rest.length) S.r[q.id] = rest;
-                        delete S.skip[q.id];
+                        delete S.answers[q.id];
+                        delete S.runnersUp[q.id];
+                        if (first !== undefined) S.answers[q.id] = first;
+                        if (rest.length) S.runnersUp[q.id] = rest;
+                        delete S.skipped[q.id];
                         save();
                         return paint(q);
                     }
                     if (q.k > 1) {
-                        const full = S.a[q.id],
+                        const full = S.answers[q.id],
                             cur =
                                 full ??
-                                (S.part?.id === q.id ? S.part.picks : []);
+                                (S.partial?.id === q.id ? S.partial.picks : []);
                         a = cur.includes(i)
                             ? cur.filter((x) => x !== i)
                             : [...cur, i].slice(-q.k);
@@ -3036,21 +3088,21 @@
                                 a.includes(+x.dataset.i),
                             );
                         if (a.length < q.k) {
-                            S.part = { id: q.id, picks: a };
-                            delete S.a[q.id];
+                            S.partial = { id: q.id, picks: a };
+                            delete S.answers[q.id];
                             save();
                             return paint(q);
                         }
-                        S.part = null;
-                        S.a[q.id] = a;
-                        delete S.skip[q.id];
+                        S.partial = null;
+                        S.answers[q.id] = a;
+                        delete S.skipped[q.id];
                         save();
                         return full ? paint(q) : later(() => onward(q.id), 190);
                     }
-                    S.a[q.id] = a;
-                    const had = S.r[q.id];
-                    delete S.r[q.id]; // one tap replaces a whole ranking
-                    delete S.skip[q.id];
+                    S.answers[q.id] = a;
+                    const had = S.runnersUp[q.id];
+                    delete S.runnersUp[q.id]; // one tap replaces a whole ranking
+                    delete S.skipped[q.id];
                     save();
                     if (had) paint(q);
                     for (const x of $("opts").querySelectorAll("button"))
@@ -3058,29 +3110,29 @@
                     later(() => onward(q.id), 190);
                 };
                 $("skip").onclick = () => {
-                    S.part = null;
+                    S.partial = null;
                     if (S.at === "tie") {
-                        S.tie = { key: S.tk, pick: null };
+                        S.tie = { key: S.tieKey, pick: null };
                         return results();
                     }
-                    S.skip[S.at] = 1;
-                    delete S.a[S.at];
-                    delete S.r[S.at];
+                    S.skipped[S.at] = 1;
+                    delete S.answers[S.at];
+                    delete S.runnersUp[S.at];
                     onward(S.at);
                 };
                 $("rank").onclick = () => {
-                    S.two = !S.two;
+                    S.ranking = !S.ranking;
                     save();
                     paint(QI[S.at]);
                 };
                 $("nextq").onclick = () => step(S.at);
                 $("rv").onclick = () => {
-                    S.rev = true;
+                    S.reviewing = true;
                     ask(rv()[0].id);
                 };
                 $("back").onclick = () => {
-                    S.part = null;
-                    if (S.rev && S.at !== "tie") {
+                    S.partial = null;
+                    if (S.reviewing && S.at !== "tie") {
                         const l = rv(),
                             i = Q.indexOf(QI[S.at]),
                             p = l.filter((q) => Q.indexOf(q) < i).pop();
@@ -3095,7 +3147,7 @@
                 $("home2").onclick = home;
                 $("see").onclick = finish;
                 $("go").onclick = () => {
-                    if (!next() && !Object.keys(S.a).length) {
+                    if (!next() && !Object.keys(S.answers).length) {
                         S = fresh();
                         sync();
                     }
@@ -3113,12 +3165,12 @@
                     const c = CH[b.dataset.c];
                     if (chDone(b.dataset.c)) {
                         c.q.forEach((q) => {
-                            delete S.a[q.id];
-                            delete S.r[q.id];
-                            delete S.skip[q.id];
+                            delete S.answers[q.id];
+                            delete S.runnersUp[q.id];
+                            delete S.skipped[q.id];
                         });
                         if (b.dataset.c === "0") S.tie = null;
-                        S.part = null;
+                        S.partial = null;
                         S.seed = (Math.random() * 1e9) | 0;
                     }
                     ask(c.q.find((q) => !done(q)).id);
@@ -3186,7 +3238,7 @@
 <rect x="${x0}" y="${y - 13}" width="${hL + 4}" height="26" rx="9" fill="${c}"/><rect x="${x0}" y="${y + 2}" width="${hL + 4}" height="11" rx="5" opacity=".3"/>${rings}<circle cx="${x0}" cy="${y}" r="15" fill="${c}"/><path d="M${x0 - 15} ${y}a15 15 0 0 0 30 0z" opacity=".3"/><path d="M${x0} 150h900" stroke="#2b1a0e"/>${ticks}</svg>`;
                 }
                 const ansText = (q) => {
-                    const a = S.a[q.id];
+                    const a = S.answers[q.id];
                     if (q.t === "scale")
                         return a === 2 ? "In between" : q.ends[a < 2 ? 0 : 1];
                     return (q.t === "one" ? ranked(q) : a)
@@ -3194,7 +3246,7 @@
                         .join(q.t === "one" ? "; then " : "; ");
                 };
                 const why = (vec, n) =>
-                    z(vec, S.a)
+                    z(vec, S.answers)
                         .by.filter((x) => x[1] > 0.05)
                         .sort((a, b) => b[1] - a[1])
                         .slice(0, n)
@@ -3224,9 +3276,9 @@
                 function results() {
                     S.at = "res";
                     save();
-                    const A = S.a;
+                    const A = S.answers;
                     let h = "",
-                        place = pick("hall"),
+                        place = pick("candles"),
                         T = [],
                         F = [];
                     const miss = CH.map((c, i) =>
@@ -3245,7 +3297,7 @@
                             [a, b] = H.r,
                             X = HOUSES[a.x];
                         const plain = look.value === "neutral";
-                        if (!plain) place = a.x.toLowerCase();
+                        if (!plain) place = X.scene;
                         F.push(
                             `Houses: ${H.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
                         );
@@ -3418,7 +3470,7 @@
                 };
                 try {
                     S = cleanState(
-                        JSON.parse(localStorage.getItem(KEY)),
+                        JSON.parse(localStorage.getItem(SAVE_KEY)),
                         fresh(),
                     );
                 } catch {}

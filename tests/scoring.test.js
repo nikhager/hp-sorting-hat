@@ -3,11 +3,11 @@ const assert = require("node:assert/strict");
 const M = require("../scripts/load");
 
 const fresh = () => ({
-    a: {},
-    r: {},
-    skip: {},
+    answers: {},
+    runnersUp: {},
+    skipped: {},
     tie: null,
-    two: false,
+    ranking: false,
     seed: 1,
 });
 const near = (actual, expected) =>
@@ -117,29 +117,19 @@ test("in a near-tie the chosen house always wins; otherwise the choice is ignore
 
 test("valid saved progress is kept", () => {
     const saved = {
-        a: { s1: 2, s11: [0, 3], s6: 4 },
-        r: { s1: [0, 3] },
-        skip: { s2: 1 },
+        answers: { s1: 2, s11: [0, 3], s6: 4 },
+        runnersUp: { s1: [0, 3] },
+        skipped: { s2: 1 },
         tie: { key: "Gryffindor|Ravenclaw", pick: "Ravenclaw" },
-        two: true,
+        ranking: true,
         seed: 42,
     };
     assert.deepEqual(M.cleanState(saved, fresh()), saved);
 });
 
-test("a close second from an older version becomes rank 2", () => {
-    const old = { a: { s1: 2, s3: 1 }, r: { s1: 0 }, two: true };
-    assert.deepEqual(M.cleanState(old, fresh()), {
-        ...fresh(),
-        a: { s1: 2, s3: 1 },
-        r: { s1: [0] },
-        two: true,
-    });
-});
-
 test("a broken ranking is dropped and the first choice is kept", () => {
     for (const junk of [
-        2, // the first choice, in the old format
+        2,
         99,
         -1,
         "0",
@@ -156,20 +146,23 @@ test("a broken ranking is dropped and the first choice is kept", () => {
         [[0]],
     ])
         assert.deepEqual(
-            M.cleanState({ a: { s1: 2 }, r: { s1: junk } }, fresh()),
-            { ...fresh(), a: { s1: 2 } },
+            M.cleanState(
+                { answers: { s1: 2 }, runnersUp: { s1: junk } },
+                fresh(),
+            ),
+            { ...fresh(), answers: { s1: 2 } },
         );
     // Only answered single-answer questions can hold a ranking.
     const scale = M.Q.find((q) => q.t === "scale").id;
     assert.deepEqual(
         M.cleanState(
             {
-                a: { [scale]: 1, s11: [0, 3] },
-                r: { [scale]: [0], s11: [1], s1: [0] },
+                answers: { [scale]: 1, s11: [0, 3] },
+                runnersUp: { [scale]: [0], s11: [1], s1: [0] },
             },
             fresh(),
         ),
-        { ...fresh(), a: { [scale]: 1, s11: [0, 3] } },
+        { ...fresh(), answers: { [scale]: 1, s11: [0, 3] } },
     );
 });
 
@@ -180,17 +173,27 @@ test("broken or outdated saved progress is dropped", () => {
         "x",
         [],
         {},
-        { a: null },
-        { a: {}, tie: { key: "nope" } },
+        { answers: null },
+        { answers: {}, tie: { key: "nope" } },
     ])
         assert.deepEqual(M.cleanState(junk, fresh()), fresh());
     const bad = {
-        a: { s1: 99, s2: "<img>", s11: [0, 1, 5], s6: -1, gone: 1, s3: 1 },
-        r: { s3: 1, s1: 2 },
+        answers: {
+            s1: 99,
+            s2: "<img>",
+            s11: [0, 1, 5],
+            s6: -1,
+            gone: 1,
+            s3: 1,
+        },
+        runnersUp: { s3: 1, s1: 2 },
         tie: { key: "Gryffindor|Ravenclaw", pick: "Slytherin" },
         seed: "x",
     };
-    assert.deepEqual(M.cleanState(bad, fresh()), { ...fresh(), a: { s3: 1 } });
+    assert.deepEqual(M.cleanState(bad, fresh()), {
+        ...fresh(),
+        answers: { s3: 1 },
+    });
 });
 
 test("every result has a unique name and the expected number of entries", () => {
