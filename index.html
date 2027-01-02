@@ -3669,10 +3669,15 @@
                         careers = rank(CAREERS, answers),
                         positions = rank(POSITIONS, answers),
                         pets = rank(PETS, answers),
-                        boggart = rank(BOGGARTS, answers)[0].x,
-                        hallow = rank(HALLOWS, answers)[0].x,
-                        [thing, place, person] = Object.values(SCENTS).map(
-                            (list) => rank(list, answers)[0].x[0],
+                        boggarts = rank(BOGGARTS, answers),
+                        hallows = rank(HALLOWS, answers),
+                        boggart = boggarts[0].x,
+                        hallow = hallows[0].x,
+                        scentLists = Object.values(SCENTS).map((list) =>
+                            rank(list, answers),
+                        ),
+                        [thing, place, person] = scentLists.map(
+                            (list) => list[0].x[0],
                         ),
                         position = positions[0].x,
                         pet = pets[0].x;
@@ -3705,6 +3710,9 @@
                         `Careers: ${fitList(topFits(careers, 5))}`,
                         `Quidditch: ${fitList(topFits(positions, 3))}`,
                         `Pets: ${fitList(topFits(pets, 3))}`,
+                        `Boggarts: ${fitList(topFits(boggarts, 3))}`,
+                        `Hallows: ${fitList(topFits(hallows, 3))}`,
+                        `Amortentia: ${fitList(scentLists.flatMap((list) => topFits(list, 2)))}`,
                     );
                     const scents = `${thing[0].toUpperCase()}${thing.slice(1)}, ${place}, and ${person}`;
                     summary.push(
@@ -3780,7 +3788,17 @@
                                 "Quidditch positions",
                                 topFits(positions, 6),
                             ) +
-                            fitBars("Pets", topFits(pets, 6)),
+                            fitBars("Pets", topFits(pets, 6)) +
+                            fitBars("Boggarts", topFits(boggarts, 7)) +
+                            fitBars("Hallows", topFits(hallows, 3)) +
+                            ["A thing", "A place", "A person"]
+                                .map((name, i) =>
+                                    fitBars(
+                                        `Amortentia: ${name.toLowerCase()}`,
+                                        topFits(scentLists[i], 4),
+                                    ),
+                                )
+                                .join(""),
                     )}</div></section>`;
                     return { html, summary, fits };
                 }
