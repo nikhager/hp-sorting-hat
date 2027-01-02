@@ -222,8 +222,24 @@
                 .ch p {
                     margin: 0.4em 0 0;
                 }
-                details.fan {
+                .look {
                     margin-top: 26px;
+                }
+                .look select {
+                    min-height: 44px;
+                    padding: 8px 12px;
+                    border: 1px solid var(--edge);
+                    border-radius: 4px;
+                    background: var(--field);
+                    color: var(--ink);
+                    font: inherit;
+                }
+                .look select:focus-visible {
+                    outline: 3px solid var(--acc);
+                    outline-offset: 3px;
+                }
+                details.fan {
+                    margin-top: 12px;
                     border: 0;
                     color: var(--soft);
                     font-size: 15px;
@@ -272,6 +288,18 @@
                     ><button class="quiet" id="wipe" hidden>Start over</button>
                 </div>
                 <div class="ch" id="chs"></div>
+                <div class="row look">
+                    <label class="small" for="look">Colors</label>
+                    <select id="look">
+                        <option value="story">Change as you go</option>
+                        <option value="hall">Candlelight</option>
+                        <option value="shop">Wand Shop</option>
+                        <option value="gryffindor">Gryffindor</option>
+                        <option value="ravenclaw">Ravenclaw</option>
+                        <option value="hufflepuff">Hufflepuff</option>
+                        <option value="slytherin">Slytherin</option>
+                    </select>
+                </div>
                 <details class="fan">
                     <summary>An unofficial fan project</summary>
                     <p>
@@ -2459,6 +2487,7 @@
                     return a;
                 };
 
+                const art = {};
                 // Shelves of wand boxes: the whole picture on the first wand question, a strip on the rest
                 {
                     const r = rnd(11),
@@ -2490,6 +2519,7 @@
                     h += `<path d="M330 292 870 246 906 300 352 352z" fill="#000" opacity=".5"/><path d="M322 262 862 216 888 266 342 318z" fill="#f4e3d3"/><path d="M338 266 852 223 871 258 354 304z" fill="#2f5d6b"/><path d="M322 262 342 318 342 336 322 280z" fill="#b99683"/><path d="M342 318 888 266 888 284 342 336z" fill="#d9b9a0"/>
 <path d="M372 288 838 238 839 242 480 285 376 299z" fill="#8f3f2c"/><path d="M372 288 838 238 838.500 239.500 480 279 373 291z" fill="#d98a63"/><path d="M366 287 462 276 466 288 370 301z" fill="#5a2117"/><path d="M366 287 462 276 463 279 367 291z" fill="#a35a3f"/><path d="M462 275 472 274 475 288 466 289z" fill="#d98a63"/>`;
                     $("shelf").innerHTML = h;
+                    art.shop = h;
                 }
 
                 // Candles on the start page, in three rows from far to near
@@ -2527,7 +2557,7 @@
                         ],
                     ];
                     let h =
-                        '<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0a0e20"/><stop offset="1" stop-color="#1b2045"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffcf7a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".2"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient><linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ff9a2e"/><stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#fff3c4"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset=".8" stop-color="#11172f" stop-opacity="0"/><stop offset="1" stop-color="#11172f"/></linearGradient></defs><rect width="1200" height="400" fill="url(#night)"/>';
+                        '<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0a0e20"/><stop offset="1" stop-color="#1b2045"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffcf7a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".2"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient><linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ff9a2e"/><stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#fff3c4"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset=".8" style="stop-color:var(--bg);stop-opacity:0"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient></defs><rect width="1200" height="400" fill="url(#night)"/>';
                     rows.forEach(
                         ([base, wide, short, extra, size, bright, wax], i) => {
                             let bodies = "",
@@ -2570,15 +2600,42 @@
                             }
                             h += bodies + flames;
                             if (i < 2)
-                                h += `<rect width="1200" height="400" fill="#11172f" opacity="${i ? 0.25 : 0.35}"/>`;
+                                h += `<rect width="1200" height="400" style="fill:var(--bg)" opacity="${i ? 0.25 : 0.35}"/>`;
                         },
                     );
-                    $("wall").innerHTML =
+                    art.hall =
                         h +
                         '<rect width="1200" height="400" fill="url(#fade)"/>';
                 }
 
-                // Colors follow the story: the hall, the wand shop, then your house.
+                // Colors follow the story (the hall, the wand shop, then your house) unless the
+                // visitor picks a set. Results always use the house.
+                const look = $("look"),
+                    LOOK = "sorting-hat-look";
+                try {
+                    look.value = localStorage.getItem(LOOK) || "story";
+                } catch {}
+                if (!look.value) look.value = "story";
+                const pick = (name) =>
+                    look.value === "story" ? name : look.value;
+                look.onchange = () => {
+                    try {
+                        localStorage.setItem(LOOK, look.value);
+                    } catch {}
+                    homeScene();
+                };
+                const homeScene = () => {
+                    const name = pick("hall"),
+                        shop = name === "shop";
+                    scene(name);
+                    $("wall").innerHTML = shop ? art.shop : art.hall;
+                    $("wall").setAttribute(
+                        "aria-label",
+                        shop
+                            ? "A wall of narrow wand boxes, one pulled out and open"
+                            : "Rows of lit candles at night",
+                    );
+                };
                 const scene = (name) => {
                     const root = document.documentElement;
                     root.dataset.scene = name;
@@ -2619,7 +2676,7 @@
                         const n = c.q.filter(done).length;
                         return `<section><div><h2 class="h3">${c.n}</h2><p>${c.d}</p></div><button class="quiet" data-c="${i}">${n === c.q.length ? "Retake this chapter" : n ? `Carry on, ${n} of ${c.q.length}` : "Start here"}</button></section>`;
                     }).join("");
-                    scene("hall");
+                    homeScene();
                     show("home");
                 }
                 const rv = () =>
@@ -2693,7 +2750,7 @@
                                 .join("");
                     }
                     paint(q);
-                    scene(ci === 1 ? "shop" : "hall");
+                    scene(pick(ci === 1 ? "shop" : "hall"));
                     const shelf = $("shelf"),
                         open = id === CH[1].q[0].id;
                     shelf.toggleAttribute("hidden", ci !== 1);
