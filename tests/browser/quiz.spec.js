@@ -114,6 +114,58 @@ test("a single chapter ends on its own results", async ({ page }) => {
     await expect(page.locator("#position")).toContainText(/The Hat: 1\sof\s18/);
 });
 
+test("going back out of a single chapter doesn't end it early", async ({
+    page,
+}) => {
+    await open(page, { finished: true });
+    await button(page, "Retake this chapter").nth(1).click();
+    await button(page, "Back").click();
+    await expect(page.locator("#position")).toContainText(/The Hat: 18/);
+    await button(page, "Next").click();
+    await expect(page.locator("#position")).toContainText(
+        /The Wand Shop: 1\sof\s16/,
+    );
+    // Skipping everything still ends on the results.
+    for (const q of QUESTIONS.filter((q) => q.c === 1)) {
+        await expect(page.locator("#question")).toHaveText(q.q);
+        await button(page, "Skip this one").click();
+    }
+    const settle = button(page, "Let the Hat decide");
+    if (await settle.isVisible()) await settle.click();
+    await expect(page.locator("#results")).toBeVisible();
+});
+
+test("results stay in their pairs when a question is skipped", async ({
+    page,
+}) => {
+    await open(page);
+    await page.evaluate(
+        (answers) => {
+            for (const id of ["o4", "o5"]) delete answers[id];
+            localStorage.setItem(
+                "sorting-hat-progress",
+                JSON.stringify({ answers, skipped: { o4: 1, o5: 1 } }),
+            );
+        },
+        { ...everyAnswer },
+    );
+    await page.reload();
+    await seeResults(page);
+    const pairs = await page
+        .locator(".rest dl")
+        .evaluateAll((all) =>
+            all.map((dl) =>
+                [...dl.querySelectorAll("dt")].map((dt) => dt.textContent),
+            ),
+        );
+    expect(pairs).toEqual([
+        ["In the carriage with you"],
+        ["Your Hallow"],
+        ["Career", "On the Quidditch pitch"],
+    ]);
+    await expectToFit(page);
+});
+
 test("progress is kept after leaving and reloading", async ({ page }) => {
     await open(page);
     await button(page, "Begin").click();

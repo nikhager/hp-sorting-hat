@@ -3111,7 +3111,7 @@
                     }
                 }
                 // Someone who picked a single chapter sees their results at the end of it.
-                let oneChapter = false;
+                let onlyChapter = null; // its index, or null to run through them all
                 // After a new answer: on to the next unanswered question, this chapter first.
                 function onward(from) {
                     if (state.reviewing) return step(from);
@@ -3122,7 +3122,11 @@
                                 (q) => q.c === c && !isDone(q),
                             ) ||
                             CHAPTERS[c].q.find((q) => !isDone(q)) ||
-                            (oneChapter ? null : nextUnanswered());
+                            (onlyChapter === null
+                                ? nextUnanswered()
+                                : CHAPTERS[onlyChapter].q.find(
+                                      (q) => !isDone(q),
+                                  ));
                     n ? showQuestion(n.id) : finish();
                 }
                 // The Next button: one question forward within the chapter, answered or not.
@@ -3245,7 +3249,7 @@
                         state = fresh();
                         syncRunnersUp();
                     }
-                    oneChapter = false;
+                    onlyChapter = null;
                     const n = nextUnanswered();
                     n ? showQuestion(n.id) : finish();
                 };
@@ -3268,7 +3272,7 @@
                         state.partial = null;
                         state.seed = (Math.random() * 1e9) | 0;
                     }
-                    oneChapter = true;
+                    onlyChapter = b.dataset.c;
                     showQuestion(c.q.find((q) => !isDone(q)).id);
                 };
                 addEventListener("keydown", (e) => {
