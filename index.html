@@ -111,6 +111,7 @@
                     Candara,
                     sans-serif;
                 overflow-x: clip;
+                -webkit-tap-highlight-color: transparent;
             }
             h1,
             h2,
@@ -238,6 +239,14 @@
                 .ch section > button,
                 .start > button {
                     width: 190px;
+                }
+                /* 633px is where the text and button stop fitting side by side */
+                @media (max-width: 633px) {
+                    .ch section > button,
+                    .start > button,
+                    .more button {
+                        width: 100%;
+                    }
                 }
                 .ch section > div,
                 .start > div {
@@ -388,6 +397,24 @@
                 #exit {
                     flex: none;
                 }
+                @media (max-width: 600px) {
+                    #shelf.soft:not(.open) {
+                        height: 84px;
+                    }
+                    #shelf:not(.open) {
+                        height: 56px;
+                    }
+                    /* Two even columns; a button left alone fills its row */
+                    #steps button {
+                        flex: 1 1 40%;
+                    }
+                }
+                /* A phone on its side has no room for the strip */
+                @media (max-height: 480px) {
+                    #shelf:not(.open) {
+                        display: none;
+                    }
+                }
                 #where.open {
                     color: var(--ink);
                     font:
@@ -517,7 +544,7 @@
                 <h1 id="q" tabindex="-1"></h1>
                 <p id="hint" class="small" role="status"></p>
                 <div id="opts" role="group" aria-labelledby="q"></div>
-                <div class="row">
+                <div class="row" id="steps">
                     <button class="quiet" id="back">Back</button
                     ><button class="quiet" id="skip">Skip this one</button
                     ><button class="quiet" id="rank" aria-pressed="false">
