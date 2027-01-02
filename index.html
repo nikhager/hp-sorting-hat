@@ -751,6 +751,7 @@
                     ? s
                     : s[0].toLowerCase() + s.slice(1);
             // A question: { id, q: text, t: type, k: answers to pick, o: [[answer, weights], ...], c: chapter index }.
+            // A scale also has ends, its two statements, and the answers in o are blank.
             const one = (id, q, ...o) => ({
                 id,
                 q,
@@ -2456,7 +2457,7 @@
                 const sd = Math.sqrt(va) || 1;
                 return { z: s / sd, by: by.map(([q, x]) => [q, x / sd]) };
             }
-            // Ranks a list, best match first: { x: the item, i: its index, raw: its score, z: the score with its offset }.
+            // Ranks a list, best match first: { x: the item or its name, i: its index, raw: its score, z: the score with its offset }.
             const rank = (
                 list,
                 ans,
