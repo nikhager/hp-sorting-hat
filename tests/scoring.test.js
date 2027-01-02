@@ -130,6 +130,34 @@ test("in a near-tie the chosen house always wins; otherwise the choice is ignore
     assert.ok(close > 0 && clear > 0);
 });
 
+test("the Hat and Ollivander always have full lines to say", () => {
+    const said = new Set();
+    for (let i = 0; i < 1500; i++) {
+        const answers = M.randomAnswers();
+        const houses = M.scoreHouses(answers);
+        const [trait] = Object.keys(M.TRAITS).sort(
+            (a, b) =>
+                M.score({ [b]: 1 }, answers).z - M.score({ [a]: 1 }, answers).z,
+        );
+        const settled = M.scoreHouses(answers, {
+            key: houses.key,
+            pick: houses.r[1].x,
+        });
+        for (const lines of [
+            M.hatSays(houses, trait),
+            M.hatSays(settled, trait),
+            M.ollivanderSays(M.scoreWand(answers)),
+        ]) {
+            for (const line of lines) {
+                assert.ok(!/undefined|null|NaN/.test(line), line);
+                said.add(line);
+            }
+        }
+    }
+    // 14 openings, at least 7 middles and 4 verdicts from the Hat alone
+    assert.ok(said.size >= 25);
+});
+
 test("valid saved progress is kept", () => {
     const saved = {
         answers: { s1: 2, s11: [0, 3], s6: 4 },

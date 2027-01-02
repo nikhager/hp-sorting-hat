@@ -565,6 +565,21 @@
                 .hero h1 {
                     font-size: clamp(54px, 13vw, 104px);
                 }
+                .says {
+                    margin: 0 0 30px;
+                }
+                .says figcaption {
+                    font-size: 15px;
+                    opacity: 0.85;
+                }
+                .says blockquote {
+                    margin: 8px 0 0;
+                    font-size: 20px;
+                    font-style: italic;
+                }
+                .says p {
+                    margin: 0.25em 0;
+                }
                 .lead {
                     font-size: 20px;
                 }
@@ -2856,6 +2871,93 @@
                     fit: dot(w[0].x.v, CORES[c[0].x].v),
                 };
             }
+            // What the Sorting Hat says: about the strongest trait, then the runner-up, then the house.
+            const HAT = {
+                trait: {
+                    N: "No hesitation at all. You were answering before I'd settled.",
+                    A: "You'd like to know how you're doing. Very well, since you ask.",
+                    C: "Hm. You've a question for me. You've several. Mine first, please.",
+                    L: "You sat down thinking about somebody else. People don't, as a rule.",
+                    P: "You're in no hurry. How restful. You should see the ones who fidget.",
+                    K: "You've been working out what I'd like to hear. Nicely done, too.",
+                    W: "You're wondering whether I'm comfortable. How kind. I'm not.",
+                    I: "You'd rather have done this by yourself. The interesting ones usually would.",
+                    R: "You've already decided what's fair, I see. We'll try to keep to it.",
+                    S: "Very tidy in here. Now, what's behind that door you've shut?",
+                    F: "You were hoping for an audience. You've got the whole hall.",
+                    H: "You'd be all right anywhere, you know. That makes this harder.",
+                    D: "You're braced for bad news. I haven't any, but I admire the preparation.",
+                    O: "You've had a feeling about this since you sat down. So have I.",
+                },
+                second: {
+                    Gryffindor:
+                        "There's a good deal of Gryffindor here. You'd leap first, and enjoy it.",
+                    Ravenclaw:
+                        "Ravenclaw would make room for you. They'd have to drag you out of the library.",
+                    Hufflepuff:
+                        "Hufflepuff would have you tomorrow, and be glad of it.",
+                    Slytherin:
+                        "Plenty of Slytherin in here. You'd do well there, and you know it.",
+                },
+                verdict: {
+                    Gryffindor:
+                        "Still, when a door bangs open, you're already on your feet.",
+                    Ravenclaw:
+                        "Still, you can't pass a closed door without wondering what's behind it.",
+                    Hufflepuff:
+                        "Still, when everybody else has gone home, you're there stacking the chairs.",
+                    Slytherin:
+                        "Still, you've seen three moves past this one, and you like the view.",
+                },
+            };
+            const CLEAR_WIN = 10; // below this share, the runner-up was never really in it
+            function hatSays({ r: [first, second], near, used }, trait) {
+                return [
+                    HAT.trait[trait],
+                    used
+                        ? "I'd have argued this one until breakfast. You settled it."
+                        : near
+                          ? `Very close, this. ${second.x} will be cross with me.`
+                          : second.p < CLEAR_WIN
+                            ? "I did look at the other three houses. It seemed only polite."
+                            : HAT.second[second.x],
+                    HAT.verdict[first.x],
+                    "It had better be…",
+                ];
+            }
+            // What Ollivander says: about the wood that nearly won, then the core, then the flexibility.
+            const OLLIVANDER = {
+                almost: [
+                    (wood) =>
+                        `Not the ${wood}, I think. Close, but it was only being polite.`,
+                    (wood) =>
+                        `No, no. Put the ${wood} down, gently. It's taken offence.`,
+                    (wood) =>
+                        `The ${wood} very nearly had you. It'll sulk for a week.`,
+                ],
+                core: {
+                    "Unicorn hair":
+                        "There. No fuss at all. It's made up its mind.",
+                    "Dragon heartstring":
+                        "There! Never mind the window. It was only glass.",
+                    "Phoenix feather":
+                        "Ah. It's been waiting for somebody to ask it properly.",
+                },
+                // from stiff to bendy
+                flex: [
+                    "It won't bend much for anyone. I suspect you'll get along.",
+                    "There's a little give in it, once you've earned it.",
+                    "Wonderfully bendy. It'll forgive you a great deal.",
+                ],
+            };
+            function ollivanderSays({ w: [wood, almost], c: [core], fl }) {
+                const name = (x) => midSentence(x);
+                return [
+                    OLLIVANDER.almost[almost.i % 3](name(almost.x[0])),
+                    `Try this one. ${wood.x[0]}, with a ${name(core.x)}. ${OLLIVANDER.core[core.x]}`,
+                    OLLIVANDER.flex[Math.floor(fl / 3)],
+                ];
+            }
             const inches = (n) => {
                 const w = Math.floor(n),
                     f = { 0: "", 0.25: "¼", 0.5: "½", 0.75: "¾" }[n - w];
@@ -3581,6 +3683,8 @@
                 const fitList = (l) =>
                     l.map((x) => `${displayName(x[0])} ${x[1]}%`).join(", ");
                 // Each section returns its HTML, plus the lines it adds to the copied text.
+                const dialogue = (speaker, lines, attributes = "") =>
+                    `<figure class="says"${attributes}><figcaption>${speaker}</figcaption><blockquote>${lines.map((line) => `<p>“${line}”</p>`).join("")}</blockquote></figure>`;
                 function houseSection(answers) {
                     const summary = [],
                         fits = [];
@@ -3588,6 +3692,9 @@
                     const result = scoreHouses(answers, state.tie),
                         [first, second] = result.r,
                         house = HOUSES[first.x];
+                    const traits = Object.keys(TRAITS)
+                        .map((k) => ({ k, z: score({ [k]: 1 }, answers).z }))
+                        .sort((x, y) => y.z - x.z);
                     const plain = themeMenu.value === "neutral";
                     fits.push(
                         `Houses: ${result.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
@@ -3595,7 +3702,7 @@
                     summary.push(
                         `House: ${first.x} (${result.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${result.used ? ", close call settled by choice" : ""}`,
                     );
-                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner"><h1 tabindex="-1" id="report-title">${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
+                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), ' tabindex="-1" id="report-title"')}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
                         "House and trait fits",
                         fitBars(
                             "Houses",
@@ -3613,9 +3720,6 @@
                                 "h2",
                             ),
                     )}</div></section>`;
-                    const traits = Object.keys(TRAITS)
-                        .map((k) => ({ k, z: score({ [k]: 1 }, answers).z }))
-                        .sort((x, y) => y.z - x.z);
                     summary.push(
                         `Strongest traits: ${traits
                             .slice(0, 3)
@@ -3655,7 +3759,7 @@
                                 : wand.len <= 13.5
                                   ? "On the long side. Longer wands tend to go to bigger personalities and a more spacious way of casting."
                                   : "Very long. It wants room, drama and a clear space around your elbow.";
-                    const html = `<section class="wand"><div class="inner"><h2>${wood[0]} and ${midSentence(core)}, ${inches(wand.len)} inches, ${FLEX[wand.fl][0]}</h2>${wandSVG(wood, wand.len, wand.fl)}<dl><div><dt>${wood[0]}</dt><dd>${wood[3]} At its best for ${wood[4]}.</dd></div><div><dt>${core}</dt><dd>${CORES[core].t}</dd></div><div><dt>The pairing</dt><dd>${pairing}</dd></div><div><dt>${inches(wand.len)} inches</dt><dd>${lengthNote}</dd></div><div><dt>${FLEX[wand.fl][0][0].toUpperCase() + FLEX[wand.fl][0].slice(1)}</dt><dd>${FLEX[wand.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${wand.w[1].x[0]}, for ${wand.w[1].x[4]}. ${wand.w[2].x[0]}, for ${wand.w[2].x[4]}. Your second core was ${midSentence(wand.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${wand.us[0]}: ${wand.us[2]}.</dd></div></dl>
+                    const html = `<section class="wand"><div class="inner">${dialogue("Ollivander", ollivanderSays(wand))}<h2>${wood[0]} and ${midSentence(core)}, ${inches(wand.len)} inches, ${FLEX[wand.fl][0]}</h2>${wandSVG(wood, wand.len, wand.fl)}<dl><div><dt>${wood[0]}</dt><dd>${wood[3]} At its best for ${wood[4]}.</dd></div><div><dt>${core}</dt><dd>${CORES[core].t}</dd></div><div><dt>The pairing</dt><dd>${pairing}</dd></div><div><dt>${inches(wand.len)} inches</dt><dd>${lengthNote}</dd></div><div><dt>${FLEX[wand.fl][0][0].toUpperCase() + FLEX[wand.fl][0].slice(1)}</dt><dd>${FLEX[wand.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${wand.w[1].x[0]}, for ${wand.w[1].x[4]}. ${wand.w[2].x[0]}, for ${wand.w[2].x[4]}. Your second core was ${midSentence(wand.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${wand.us[0]}: ${wand.us[2]}.</dd></div></dl>
 <h3 style="margin-top:36px">Why ${woodName} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6a4a30">${topAnswers(wood.v, 4)}</ul>${fitDetails("Wood and core fits", fitBars("Ten closest woods", topFits(wand.w, 10)) + fitBars("Cores", topFits(wand.c, 3)))}</div></section>`;
                     return { html, summary, fits };
                 }
