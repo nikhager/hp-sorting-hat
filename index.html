@@ -207,23 +207,44 @@
                     margin-top: 38px;
                     border-top: 1px solid var(--line);
                 }
-                .ch section {
+                .ch section,
+                .start {
                     display: flex;
                     flex-wrap: wrap;
                     align-items: center;
                     justify-content: space-between;
                     gap: 14px 40px;
+                }
+                .ch section {
                     padding: 24px 0;
                     border-bottom: 1px solid var(--line);
                 }
-                .ch section > div {
+                .more {
+                    margin-top: 16px;
+                }
+                .more:not(:has(button:not([hidden]))) {
+                    display: none;
+                }
+                .ch section > div,
+                .start > div {
                     flex: 1 1 340px;
                 }
                 .ch p {
                     margin: 0.4em 0 0;
                 }
+                #home {
+                    position: relative;
+                }
                 .look {
-                    margin-top: 26px;
+                    position: absolute;
+                    top: 12px;
+                    right: 12px;
+                    padding-left: 12px;
+                    border-radius: 4px;
+                    background: var(--bg);
+                }
+                .look label {
+                    color: var(--ink);
                 }
                 .look select {
                     min-height: 44px;
@@ -239,7 +260,7 @@
                     outline-offset: 3px;
                 }
                 details.fan {
-                    margin-top: 12px;
+                    margin-top: 26px;
                     border: 0;
                     color: var(--soft);
                     font-size: 15px;
@@ -259,6 +280,18 @@
                     max-width: 62ch;
                 }
             </style>
+            <div class="row look">
+                <label class="small" for="look">Theme</label>
+                <select id="look">
+                    <option value="story">Default</option>
+                    <option value="hall">Candlelight</option>
+                    <option value="shop">Wand Shop</option>
+                    <option value="gryffindor">Gryffindor</option>
+                    <option value="ravenclaw">Ravenclaw</option>
+                    <option value="hufflepuff">Hufflepuff</option>
+                    <option value="slytherin">Slytherin</option>
+                </select>
+            </div>
             <svg
                 id="wall"
                 role="img"
@@ -267,39 +300,31 @@
                 viewBox="0 0 1200 400"
             ></svg>
             <div class="in">
-                <h1>The Sorting Hat</h1>
-                <p>
-                    46 questions for your house, your wand, and everything that
-                    comes after. No answer belongs to a house. Each one nudges a
-                    few of 14 hidden traits, and the result comes from the whole
-                    pattern.
-                </p>
-                <p class="small">
-                    About 12 minutes. Pick what you'd really do, not what sounds
-                    best. Skip anything that doesn't fit, or add a close second
-                    when multiple answers are true.
-                </p>
-                <div class="row">
-                    <button class="main" id="go">Begin</button
-                    ><button class="quiet" id="see" hidden>
+                <div class="start">
+                    <div>
+                        <h1>The Sorting Hat</h1>
+                        <p>
+                            46 questions for your house, your wand, and
+                            everything that comes after. No answer belongs to a
+                            house. Each one nudges a few of 14 hidden traits,
+                            and the result comes from the whole pattern.
+                        </p>
+                        <p class="small">
+                            About 12 minutes. Pick what you'd really do, not
+                            what sounds best. Skip anything that doesn't fit, or
+                            add a close second when multiple answers are true.
+                        </p>
+                    </div>
+                    <button class="main" id="go">Begin</button>
+                </div>
+                <div class="row more">
+                    <button class="quiet" id="see" hidden>
                         See results so far</button
                     ><button class="quiet" id="rv" hidden>
                         Add close seconds to my answers</button
                     ><button class="quiet" id="wipe" hidden>Start over</button>
                 </div>
                 <div class="ch" id="chs"></div>
-                <div class="row look">
-                    <label class="small" for="look">Colors</label>
-                    <select id="look">
-                        <option value="story">Change as you go</option>
-                        <option value="hall">Candlelight</option>
-                        <option value="shop">Wand Shop</option>
-                        <option value="gryffindor">Gryffindor</option>
-                        <option value="ravenclaw">Ravenclaw</option>
-                        <option value="hufflepuff">Hufflepuff</option>
-                        <option value="slytherin">Slytherin</option>
-                    </select>
-                </div>
                 <details class="fan">
                     <summary>An unofficial fan project</summary>
                     <p>
@@ -2740,7 +2765,7 @@
                         (isT ? 100 : (c.q.indexOf(q) / c.q.length) * 100) + "%";
                     $("where").textContent = isT
                         ? "The Hat is hesitating"
-                        : `${c.n}: ${c.q.indexOf(q) + 1} of ${c.q.length}`;
+                        : `${c.n}: ${c.q.indexOf(q) + 1}\u00a0of\u00a0${c.q.length}`;
                     const box = $("opts");
                     box.className = "";
                     $("hint").textContent = "";

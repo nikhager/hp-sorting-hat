@@ -40,7 +40,7 @@ Open `index.html` in a browser.
 
 ## Privacy
 
-Your answers and color choice are saved in your browser's local storage and never sent anywhere. The page loads its two typefaces from Google Fonts, so Google receives the usual request details, such as your IP address.
+Your answers and theme choice are saved in your browser's local storage and never sent anywhere. The page loads its two typefaces from Google Fonts, so Google receives the usual request details, such as your IP address.
 
 ## Credits
 
