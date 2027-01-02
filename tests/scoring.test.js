@@ -143,9 +143,9 @@ test("the Hat says how close it was", () => {
             },
             "C",
         );
-    assert.match(hat(30, true, true)[1], /You settled it/);
+    assert.match(hat(30, true, true)[1], /you've chosen/);
     assert.match(hat(30, true, false)[1], /Slytherin will be cross/);
-    assert.match(hat(30, false, false)[1], /a streak of Slytherin/);
+    assert.match(hat(30, false, false)[1], /Slytherin, perhaps/);
     assert.match(hat(9, false, false)[1], /the other three houses/);
 });
 
@@ -172,8 +172,13 @@ test("Ollivander has a line for every wood, core and flexibility", () => {
                 assert.ok(lines[0].includes(M.midSentence(wood[0])));
                 flex[fl] = lines[2];
             });
+    // Three lines, changing after levels 2 and 5
     assert.equal(new Set(flex).size, 3);
-    assert.notEqual(flex[0], flex[8]);
+    flex.forEach((line, fl) =>
+        assert.equal(line, flex[Math.floor(fl / 3) * 3]),
+    );
+    assert.match(flex[0], /won't bend/);
+    assert.match(flex[8], /bendy/);
 });
 
 test("valid saved progress is kept", () => {

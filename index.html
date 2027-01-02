@@ -2875,40 +2875,40 @@
             // What the Sorting Hat says: about the strongest trait, then the runner-up, then the house.
             const HAT = {
                 trait: {
-                    N: "No hesitation at all. You were answering before I'd settled.",
-                    A: "You'd like to know how you're doing. Very well, since you ask.",
-                    C: "Hm. You've a question for me. You've several. Mine first, please.",
-                    L: "You sat down thinking about somebody else. People don't, as a rule.",
-                    P: "You're in no hurry. How restful. You should see the ones who fidget.",
-                    K: "You've been working out what I'd like to hear. Nicely done, too.",
-                    W: "You're wondering whether I'm comfortable. How kind. I'm not.",
-                    I: "You'd rather have done this by yourself. The interesting ones usually would.",
-                    R: "You've already decided what's fair, I see. We'll try to keep to it.",
-                    S: "Very tidy in here. Now, what's behind that door you've shut?",
-                    F: "You were hoping for an audience. You've got the whole hall.",
-                    H: "You'd be all right anywhere, you know. That makes this harder.",
-                    D: "You're braced for bad news. I haven't any, but I admire the preparation.",
-                    O: "You've had a feeling about this since you sat down. So have I.",
+                    N: "Ah. Nerve, and no shortage of it. You'd have answered before I asked.",
+                    A: "Hmm. Hungry, aren't you? And not for supper.",
+                    C: "Well, now. A busy head, this. Questions stacked to the rafters, and half of them about me.",
+                    L: "Ah, yes. Such a crowded head, and nearly everyone in it is somebody else.",
+                    P: "Hmm. Quiet in here. Steady. You'd let me take all night, wouldn't you?",
+                    K: "Oh, clever. You've been guessing what I'd like to hear. I rather like it.",
+                    W: "A warm head, this. There's room by the fire for anyone who knocks.",
+                    I: "Hmm. You'd sooner have done this without me, wouldn't you? The interesting ones always would.",
+                    R: "Ah. A straight spine, and opinions to match. You'd argue with me if you thought I was wrong.",
+                    S: "Now, this is tidy. Everything put away. And what's behind that door, I wonder?",
+                    F: "Oh, I see. You were hoping the whole hall was watching. It is.",
+                    H: "Hmm. Tricky. You'd make yourself at home in any of them, wouldn't you?",
+                    D: "Ah. Shadows in the corners here. Don't fret. I've sat on darker.",
+                    O: "Interesting. You knew how this would go before you sat down. Hush, now. Let me finish.",
                 },
                 second: {
                     Gryffindor:
-                        "There's a good deal of Gryffindor here. You'd leap first, and enjoy it.",
+                        "There's courage enough for Gryffindor, oh yes. You'd leap first, and look on the way down.",
                     Ravenclaw:
-                        "Ravenclaw would make room for you. They'd have to drag you out of the library.",
+                        "Ravenclaw would suit that mind of yours. They'd never get you out of the library.",
                     Hufflepuff:
-                        "Hufflepuff would have you tomorrow, and be glad of it.",
+                        "Hufflepuff would have you tomorrow, and be the better for it.",
                     Slytherin:
-                        "There's a streak of Slytherin too. It's rather well hidden, which is very Slytherin of it.",
+                        "Slytherin, perhaps? There's a streak of it, well hidden. Which is very Slytherin of you.",
                 },
                 verdict: {
                     Gryffindor:
-                        "When a door bangs open, you're already on your feet.",
+                        "Yes, I see it now. When a door bangs open, you're already on your feet.",
                     Ravenclaw:
-                        "You can't pass a closed door without wondering what's behind it.",
+                        "Yes, I see it now. You couldn't leave a mystery alone if you tried.",
                     Hufflepuff:
-                        "When everybody else has gone home, you're there stacking the chairs.",
+                        "Yes, I see it now. When everyone else has gone to bed, you're still stacking the chairs.",
                     Slytherin:
-                        "You've seen three moves past this one, and you like the view.",
+                        "Yes, I see it now. You're three moves ahead already, and enjoying the view.",
                 },
             };
             const CLEAR_WIN = 10; // below this share, the runner-up was never really in it
@@ -2916,25 +2916,25 @@
                 return [
                     HAT.trait[trait],
                     used
-                        ? "I'd have argued this one until breakfast. You settled it."
+                        ? "I'd have argued with myself until breakfast. But you've chosen, and I do listen."
                         : near
-                          ? `Very close, this. ${second.x} will be cross with me.`
+                          ? `A close thing, this. Back and forth, back and forth. ${second.x} will be cross with me.`
                           : second.p < CLEAR_WIN
-                            ? "I did look at the other three houses. There wasn't much to look at."
+                            ? "I did glance at the other three houses. Only a glance."
                             : HAT.second[second.x],
                     HAT.verdict[first.x],
-                    "There. My mind's made up…",
+                    "Well, then. Better be…",
                 ];
             }
             // What Ollivander says: about the wood that nearly won, then the core, then the flexibility.
             const OLLIVANDER = {
                 almost: [
                     (wood) =>
-                        `Not the ${wood}, I think. Close, but it was only being polite.`,
+                        `Hmm. Not the ${wood}, no. Close, but it was only being polite.`,
                     (wood) =>
                         `No, no. Put the ${wood} down, gently. It's taken offence.`,
                     (wood) =>
-                        `The ${wood} very nearly had you. It'll sulk for a week.`,
+                        `Ah, the ${wood} very nearly had you. It'll sulk for a week.`,
                 ],
                 core: {
                     "Unicorn hair":
