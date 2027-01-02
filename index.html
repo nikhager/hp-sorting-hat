@@ -615,6 +615,17 @@
                 .says p {
                     margin: 0.25em 0;
                 }
+                .says .action {
+                    margin: 0.6em 0;
+                    font-size: 17px;
+                    font-style: normal;
+                }
+                .wand .inner > :not(.says) {
+                    transition: opacity 0.9s;
+                }
+                .wand.waiting .inner > :not(.says) {
+                    opacity: 0;
+                }
                 .lead {
                     font-size: 20px;
                 }
@@ -2876,6 +2887,14 @@
                     Object.hasOwn(HOUSES, s.revealed)
                 )
                     o.revealed = s.revealed;
+                if (typeof s.wand === "string") {
+                    const [wood, core] = s.wand.split("|");
+                    if (
+                        WOODS.some((w) => w[0] === wood) &&
+                        Object.hasOwn(CORES, core)
+                    )
+                        o.wand = `${wood}|${core}`;
+                }
                 if (Number.isInteger(s.seed)) o.seed = s.seed;
                 return o;
             }
@@ -2979,37 +2998,114 @@
                     "Well, then. Better be…",
                 ];
             }
-            // What Ollivander says: about the wood that nearly won, then the core, then the flexibility.
+            // What Ollivander says: he hands over the wand, something happens, and then he explains himself.
             const OLLIVANDER = {
+                // what happens, and what he makes of it
+                core: {
+                    "Unicorn hair": [
+                        "Every lamp in the shop burns a little warmer.",
+                        "Ah. Yes. It has quite made up its mind, and I do not expect it will ever change it.",
+                    ],
+                    "Dragon heartstring": [
+                        "Gold sparks leap from the tip, and a whole shelf of boxes comes down.",
+                        "Oh, my. No, no, leave them. It has been waiting a long time to do that.",
+                    ],
+                    "Phoenix feather": [
+                        "For a moment, nothing. Then every box on the shelves begins to hum.",
+                        "Well, well. That feather has refused a great many people. Some of them were most offended.",
+                    ],
+                },
                 almost: [
                     (wood) =>
-                        `Hmm. Not the ${wood}, no. Close, but it was only being polite.`,
+                        `I confess, I had the ${wood} in mind for you. A fine wand. But it would have agreed with everything you said.`,
                     (wood) =>
-                        `No, no. Put the ${wood} down, gently. It's taken offence.`,
+                        `I did wonder about the ${wood}. You were rather taken with it, weren't you? This one, however, has its reasons.`,
                     (wood) =>
-                        `Ah, the ${wood} very nearly had you. It'll sulk for a week.`,
+                        `I had very nearly wrapped the ${wood}. It would have served you well enough, and you would never have known what you had missed.`,
                 ],
-                core: {
-                    "Unicorn hair":
-                        "There. No fuss at all. It's made up its mind.",
-                    "Dragon heartstring":
-                        "There! Warm already. It's been in a temper for years.",
-                    "Phoenix feather":
-                        "Ah. It's been waiting for somebody to ask it properly.",
+                wood: {
+                    Acacia: "It is a private sort of wand, and it will not perform for company. I rather think you understand that.",
+                    Alder: "Stubborn wood, alder, and yet it goes looking for someone kind. It has been looking for quite some time.",
+                    Apple: "It has never cared for Dark magic. It cares a great deal for good company, and it seems to have found some.",
+                    Ash: "It should never be passed on. It will hold to you as firmly as you hold to what you believe.",
+                    Aspen: "Aspen likes a duel, and it likes a cause rather more. I shall not ask what yours is.",
+                    Beech: "It is wasted on a narrow mind. You have changed yours more than once, I think, and been the better for it.",
+                    Blackthorn:
+                        "It will not trust you yet. Come through something difficult together, and it will never leave your side.",
+                    "Black walnut":
+                        "You may deceive me, if you wish. You may even deceive yourself. The wand will not go along with it.",
+                    Cedar: "People do not often succeed in lying to you, do they? They would be wiser still not to threaten your friends.",
+                    Cherry: "Do not be misled by how pretty it is. There is a terrible strength in it, and it wants someone who knows when not to use it.",
+                    Chestnut:
+                        "Chestnut becomes what its owner makes of it. I shall be most interested to hear what you make of this one.",
+                    Cypress:
+                        "It goes to those who step forward when others step back. I do hope you are never asked to. I think you would.",
+                    Dogwood:
+                        "It has a sense of humour, this one, and no notion of silence. Say your spells aloud, and perhaps stand well back.",
+                    Ebony: "It does not care for people who are forever asking what others think of them. You stopped asking, I believe, some time ago.",
+                    Elder: "I do not sell many of these. I do not like to. But it has looked you over, and it seems I am not to be consulted.",
+                    Elm: "It cannot abide a clumsy spell. You have careful hands. It noticed them before I did.",
+                    "English oak":
+                        "It is not a quick friend, but it is a lasting one. It will ask for your loyalty, and you will find it has already given you its own.",
+                    Fir: "It has outlasted a good deal, and it expects the same of you. Make up your mind, and it will see the thing through.",
+                    Hawthorn:
+                        "It can mend, and it can harm. You are of two minds yourself, now and then. It will not hold that against you.",
+                    Hazel: "It will feel whatever you are feeling. On a bad day, I should leave it in a drawer.",
+                    Holly: "It likes to stand between its owner and danger. I do not say there will be any. I say only that it has chosen you.",
+                    Hornbeam:
+                        "There is one thing you care about above all the rest, is there not? It knows already. It will hold you to it.",
+                    Larch: "It has seen something in you that you have not. Larch is seldom wrong about that, though it can be very awkward about saying so.",
+                    Laurel: "It will not forgive idleness, and it will not suffer a thief. Work honestly, and you shall have it for life.",
+                    Maple: "It has been restless on that shelf. Take it somewhere neither of you has been. I should not leave it too long.",
+                    Pear: "It is a generous wood, and it has no patience with cruelty. I think the two of you will do a great deal of good.",
+                    Pine: "It has always preferred those who keep their own counsel. Try something with it that nobody has tried before. It will be delighted.",
+                    Poplar: "You do not change your principles to suit the company, I think. Nor does it. You may rely on it absolutely.",
+                    "Red oak":
+                        "It is quick, very quick, and it wants an owner who can change course in mid-air. Do mind the lamps.",
+                    Redwood:
+                        "People will tell you that it is lucky. Nonsense. It merely knows who is going to land on their feet.",
+                    Rowan: "It was made to protect, and it does so gladly. Anyone who mistakes that for softness will regret it.",
+                    "Silver lime":
+                        "You often know what a person is about to say. So does this. You may find that the pair of you unsettle people.",
+                    Spruce: "It can tell when you are nervous, and I'm afraid it takes advantage. Laugh at it. It likes that.",
+                    Sycamore:
+                        "Do not let it grow bored. I mean that quite seriously. They have been known to smoke.",
+                    Vine: "It stirred when you came through the door. There is more to you than you let people see, and it would like to see the rest.",
+                    Walnut: "It will do anything you are clever enough to ask of it. Anything at all. I would think carefully about what you ask.",
+                    Willow: "You doubt yourself a little. You hide it well, but not from willow. It has always preferred those with a long way still to go.",
+                    Yew: "You will hear dark things said of yew. Some of them are true. But it has guarded a great many doors, and it has never once chosen anyone timid.",
                 },
-                // from stiff to bendy
-                flex: [
-                    "It won't bend much for anyone. I suspect you'll get along.",
-                    "There's a little give in it, once you've earned it.",
-                    "Wonderfully bendy. It'll forgive you a great deal.",
-                ],
             };
-            function ollivanderSays({ w: [wood, almost], c: [core], fl }) {
-                const name = (x) => midSentence(x);
+            const spelledOut = (n) => {
+                const whole = [
+                    "Eight",
+                    "Nine",
+                    "Ten",
+                    "Eleven",
+                    "Twelve",
+                    "Thirteen",
+                    "Fourteen",
+                    "Fifteen",
+                ][Math.floor(n) - 8];
+                return (
+                    whole +
+                    [
+                        "",
+                        " and a quarter",
+                        " and a half",
+                        " and three quarters",
+                    ][(n % 1) * 4]
+                );
+            };
+            // Each line is a string, or { action } for something that happens in the shop.
+            function ollivanderSays({ w: [wood, almost], c: [core], len, fl }) {
+                const [action, reaction] = OLLIVANDER.core[core.x];
                 return [
-                    OLLIVANDER.almost[almost.i % 3](name(almost.x[0])),
-                    `Try this one. ${wood.x[0]}, with a ${name(core.x)}. ${OLLIVANDER.core[core.x]}`,
-                    OLLIVANDER.flex[Math.floor(fl / 3)],
+                    `Now, then. ${wood.x[0]} and ${midSentence(core.x)}. ${spelledOut(len)} inches, ${FLEX[fl][0]}. Take it, please.`,
+                    { action },
+                    reaction,
+                    OLLIVANDER.almost[almost.i % 3](midSentence(almost.x[0])),
+                    OLLIVANDER.wood[wood.x[0]],
                 ];
             }
             const inches = (n) => {
@@ -3031,6 +3127,7 @@
                     ranking: false, // tapping ranks answers instead of moving on
                     reviewing: false, // going back over answered questions to rank them
                     revealed: null, // the last house the Hat announced
+                    wand: null, // the last wand Ollivander handed over, as "wood|core"
                     tie: null, // the near-tie that was settled, and the house picked
                     partial: null, // a "pick several" question that isn't finished
                     at: "home",
@@ -3633,6 +3730,7 @@
                         });
                         if (b.dataset.c === "0")
                             state.tie = state.revealed = null;
+                        if (b.dataset.c === "1") state.wand = null;
                         state.partial = null;
                         state.seed = (Math.random() * 1e9) | 0;
                     }
@@ -3744,7 +3842,7 @@
                 // Each section returns its HTML, plus the lines it adds to the copied text.
                 // Focus moves to the Hat when the results open, so its label includes the lines.
                 const dialogue = (speaker, lines, first) =>
-                    `<figure class="says"${first ? ' tabindex="-1" id="report-title" aria-labelledby="speaker lines"' : ""}><figcaption${first ? ' id="speaker"' : ""}>${speaker}</figcaption><blockquote${first ? ' id="lines"' : ""}>${lines.map((line) => `<p>“${line}”</p>`).join("")}</blockquote></figure>`;
+                    `<figure class="says"${first ? ' tabindex="-1" id="report-title" aria-labelledby="speaker lines"' : ""}><figcaption${first ? ' id="speaker"' : ""}>${speaker}</figcaption><blockquote${first ? ' id="lines"' : ""}>${lines.map((line) => (line.action ? `<p class="action">${line.action}</p>` : `<p>“${line}”</p>`)).join("")}</blockquote></figure>`;
 
                 // The first time a house comes up, the Hat thinks out loud before the results appear: the lines are
                 // typed, with a pause after each sentence. Nothing else shows, colors included, until it's done.
@@ -3754,6 +3852,7 @@
                     line: 950,
                     reveal: 1500,
                 };
+                // Hides the lines and returns start(), which types them, and finish(), which shows the rest at once.
                 function typeLines(lines, done) {
                     // Text that isn't typed yet keeps its space, so nothing moves.
                     const parts = lines.map((p) => {
@@ -3767,8 +3866,13 @@
                     });
                     let line = 0,
                         at = 0;
+                    const finish = () => {
+                        clearTimeout(timer);
+                        for (const { p, text } of parts) p.textContent = text;
+                        done();
+                    };
                     const next = () => {
-                        const { p, text, shown, rest } = parts[line];
+                        const { text, shown, rest } = parts[line];
                         at++;
                         shown.textContent = text.slice(0, at);
                         rest.textContent = text.slice(at);
@@ -3776,18 +3880,53 @@
                             ? TYPING.sentence
                             : TYPING.letter;
                         if (at === text.length) {
-                            p.textContent = text;
                             at = 0;
+                            wait = TYPING.line;
                             if (++line === parts.length)
                                 return (timer = setTimeout(
-                                    done,
+                                    finish,
                                     TYPING.reveal,
                                 ));
-                            wait = TYPING.line;
                         } else if (text[at] === "”") wait = TYPING.letter;
                         timer = setTimeout(next, wait);
                     };
-                    timer = setTimeout(next, TYPING.line);
+                    const start = () => {
+                        timer = setTimeout(next, TYPING.line);
+                    };
+                    return { start, finish };
+                }
+                // Ollivander speaks when you scroll to him. Scrolling past, or tabbing into his section, shows
+                // everything at once, so nobody has to wait.
+                let wandWatch;
+                function typeWand(wand) {
+                    const section = document.querySelector(".wand"),
+                        says = section.querySelector(".says");
+                    let started = false;
+                    wandWatch = new AbortController();
+                    const { signal } = wandWatch;
+                    const { start, finish } = typeLines(
+                        [...says.querySelectorAll("p")],
+                        () => {
+                            wandWatch.abort();
+                            section.classList.remove("waiting");
+                            state.wand = wand;
+                            save();
+                        },
+                    );
+                    const look = () => {
+                        if ($("results").hidden) return;
+                        const { top, bottom } = says.getBoundingClientRect();
+                        if (bottom <= 0) finish();
+                        else if (!started && top < innerHeight * 0.65) {
+                            started = true;
+                            start();
+                        }
+                    };
+                    section.classList.add("waiting");
+                    section.addEventListener("focusin", finish, { signal });
+                    addEventListener("scroll", look, { signal, passive: true });
+                    addEventListener("resize", look, { signal });
+                    look();
                 }
                 function houseSection(answers) {
                     const summary = [],
@@ -3867,7 +4006,7 @@
                                   : "Very long. It wants room, drama and a clear space around your elbow.";
                     const html = `<section class="wand"><div class="inner">${dialogue("Ollivander", ollivanderSays(wand))}<h2>${wood[0]} and ${midSentence(core)}, ${inches(wand.len)} inches, ${FLEX[wand.fl][0]}</h2>${wandSVG(wood, wand.len, wand.fl)}<dl><div><dt>${wood[0]}</dt><dd>${wood[3]} At its best for ${wood[4]}.</dd></div><div><dt>${core}</dt><dd>${CORES[core].t}</dd></div><div><dt>The pairing</dt><dd>${pairing}</dd></div><div><dt>${inches(wand.len)} inches</dt><dd>${lengthNote}</dd></div><div><dt>${FLEX[wand.fl][0][0].toUpperCase() + FLEX[wand.fl][0].slice(1)}</dt><dd>${FLEX[wand.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${wand.w[1].x[0]}, for ${wand.w[1].x[4]}. ${wand.w[2].x[0]}, for ${wand.w[2].x[4]}. Your second core was ${midSentence(wand.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${wand.us[0]}: ${wand.us[2]}.</dd></div></dl>
 <h3 style="margin-top:36px">Why ${woodName} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6a4a30">${topAnswers(wood.v, 4)}</ul>${fitDetails("Wood and core fits", fitBars("Ten closest woods", topFits(wand.w, 10), ["wand woods", "writing-by-jk-rowling/wand-woods"]) + `<div>${fitBars("Cores", topFits(wand.c, 3), ["wand cores", "writing-by-jk-rowling/wand-cores"])}${readMore(["wand length and flexibility", "writing-by-jk-rowling/wand-lengths-and-flexibility"])}</div>`)}</div></section>`;
-                    return { html, summary, fits };
+                    return { html, summary, fits, wand: `${wood[0]}|${core}` };
                 }
                 // The Patronus and everything else from After the Feast
                 function patronusSection(answers) {
@@ -4086,6 +4225,16 @@
                                 : themed("candles"),
                         );
                     if (firstReveal) state.revealed = house;
+                    const wand = sections.find((x) => x.wand)?.wand;
+                    // Called once the house is showing
+                    const greetWand = () => {
+                        if (!chapterDone(1) || !wand || wand === state.wand)
+                            return;
+                        if (!still.matches) return typeWand(wand);
+                        state.wand = wand;
+                        save();
+                    };
+                    wandWatch?.abort();
                     showScreen("results");
                     $("results").classList.remove("thinking", "revealed");
                     if (firstReveal && !still.matches) {
@@ -4100,11 +4249,13 @@
                                     "revealed",
                                 );
                                 colors();
+                                greetWand();
                             },
-                        );
+                        ).start();
                     } else {
                         save();
                         colors();
+                        greetWand();
                     }
                     $("report-title").focus({ preventScroll: true });
                     const unopened = $("unopened");

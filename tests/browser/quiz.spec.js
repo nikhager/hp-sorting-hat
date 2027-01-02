@@ -90,7 +90,7 @@ test("the whole quiz can be played from Begin to the results", async ({
         new RegExp(Object.keys(HOUSES).join("|")),
     );
     await expect(page.locator(".hero .says")).toContainText(/Better be/);
-    await expect(page.locator(".wand .says")).toContainText(/Try this one/);
+    await expect(page.locator(".wand .says")).toContainText(/Take it, please/);
     // The links to the official site sit in the toggles, under the fits they explain.
     const links = page.locator(".more-link a");
     await expect(links).toHaveCount(10);
@@ -157,6 +157,60 @@ test("the Hat thinks out loud before the first reveal, and only then", async ({
         await expect(page.locator("#results")).not.toHaveClass(/thinking/);
         await expect(house).toBeVisible();
     }
+});
+
+test("Ollivander speaks when you scroll to him, and only the first time", async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.clock.install();
+    await open(page, { finished: true });
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60000));
+    await seeResults(page);
+    await page.clock.runFor(24000); // the Hat goes first
+    const section = page.locator(".wand"),
+        first = section.locator(".says p").first(),
+        typed = () =>
+            first.evaluate((p) => (p.querySelector("span") ?? p).textContent);
+    await expect(section).toHaveClass(/waiting/);
+    await page.clock.runFor(5000);
+    expect(await typed()).toBe(""); // nobody is there yet
+    const scrollTo = (selector) =>
+        page
+            .locator(selector)
+            .evaluate((el) => el.scrollIntoView({ block: "start" }));
+    await scrollTo(".wand");
+    await expect
+        .poll(async () => {
+            await page.clock.runFor(1000);
+            return typed();
+        })
+        .toContain("Now, then.");
+    await expect(section).toHaveClass(/waiting/);
+    await page.clock.runFor(35000);
+    await expect(section).not.toHaveClass(/waiting/);
+    await expect(first).toContainText("Take it, please.");
+
+    await button(page, "Back to the start").click();
+    await page.reload();
+    await button(page, "See my results").click();
+    await expect(page.locator("#report h1")).toBeVisible();
+    await expect(section).not.toHaveClass(/waiting/);
+});
+
+test("scrolling past Ollivander shows his section at once", async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.clock.install();
+    await open(page, { finished: true });
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60000));
+    await seeResults(page);
+    await page.clock.runFor(24000);
+    const section = page.locator(".wand");
+    await expect(section).toHaveClass(/waiting/);
+    await page.locator(".rest").evaluate((el) => el.scrollIntoView());
+    await expect(section).not.toHaveClass(/waiting/);
 });
 
 test("results still open when every Hat question was skipped after a reveal", async ({

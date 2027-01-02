@@ -158,27 +158,47 @@ test("the Hat has a line for every trait and house", () => {
         }
 });
 
-test("Ollivander has a line for every wood, core and flexibility", () => {
-    const flex = [];
+test("Ollivander has a line for every wood, core, length and flexibility", () => {
+    const text = (wand) =>
+        M.ollivanderSays({
+            w: [{ x: M.WOODS[0] }, { x: M.WOODS[1], i: 1 }],
+            c: [{ x: "Unicorn hair" }],
+            len: 11,
+            fl: 4,
+            ...wand,
+        }).map((line) => line.action ?? line);
+    const complete = (lines) =>
+        assert.ok(
+            lines.every((l) => l?.length > 10 && !/undefined|null/.test(l)),
+            lines.join(" "),
+        );
+    M.WOODS.forEach((wood, i) => {
+        complete(text({ w: [{ x: wood }, { x: M.WOODS[0], i: 0 }] }));
+        const lines = text({ w: [{ x: M.WOODS[0] }, { x: wood, i }] });
+        complete(lines);
+        assert.ok(lines[3].includes(M.midSentence(wood[0])));
+    });
     for (const core of Object.keys(M.CORES))
-        for (let fl = 0; fl <= 8; fl++)
-            M.WOODS.forEach((wood, i) => {
-                const lines = M.ollivanderSays({
-                    w: [{ x: M.WOODS[0] }, { x: wood, i }],
-                    c: [{ x: core }],
-                    fl,
-                });
-                assert.ok(lines.every((l) => l && !/undefined|null/.test(l)));
-                assert.ok(lines[0].includes(M.midSentence(wood[0])));
-                flex[fl] = lines[2];
-            });
-    // Three lines, changing after levels 2 and 5
-    assert.equal(new Set(flex).size, 3);
-    flex.forEach((line, fl) =>
-        assert.equal(line, flex[Math.floor(fl / 3) * 3]),
-    );
-    assert.match(flex[0], /won't bend/);
-    assert.match(flex[8], /bendy/);
+        complete(text({ c: [{ x: core }] }));
+    for (let fl = 0; fl <= 8; fl++) complete(text({ fl }));
+    for (let len = 8; len <= 15.75; len += 0.25) complete(text({ len }));
+    assert.match(text({ len: 9.5 })[0], /Nine and a half inches/);
+    assert.match(text({ len: 12 })[0], / Twelve inches/);
+});
+
+test("the wand last handed over is kept only if it's a real one", () => {
+    const load = (wand) => M.cleanState({ wand }, fresh()).wand;
+    assert.equal(load("Pine|Phoenix feather"), "Pine|Phoenix feather");
+    for (const junk of [
+        "Pine",
+        "Pine|toString",
+        "Plastic|Unicorn hair",
+        "<b>|<i>",
+        3,
+        null,
+        ["Pine|Unicorn hair"],
+    ])
+        assert.equal(load(junk), undefined);
 });
 
 test("valid saved progress is kept", () => {
