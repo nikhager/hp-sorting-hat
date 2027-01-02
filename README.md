@@ -4,7 +4,7 @@ A 46-question fan quiz that works out your Hogwarts house, wand, Patronus and mo
 
 ## Why it exists
 
-Most sorting quizzes offer four answers for four houses, so it's easy to see which answer belongs to which house. Here, no answer stands for a house. Each one nudges a few of fourteen hidden traits, and the result comes from the whole pattern.
+Most sorting quizzes offer four answers for four houses, so it's easy to see which answer belongs to which house. Here, no answer stands for a house. Each one nudges a few of 14 hidden traits, and the result comes from the whole pattern.
 
 ## What you get
 
@@ -15,7 +15,7 @@ Most sorting quizzes offer four answers for four houses, so it's easy to see whi
 
 ## How the scoring works
 
-1. Each answer adds to some of fourteen traits, such as nerve, patience or curiosity. An optional close second counts for half.
+1. Each answer adds to some of 14 traits, such as nerve, patience or curiosity. An optional close second counts for half.
 2. Each house, wood, core, Patronus and career has its own trait profile. Your score for it is the dot product of your answers and that profile.
 3. Each score becomes a z-score against somebody answering at random. The mean and variance are worked out exactly from the questions you answered, so skipping questions doesn't skew the result.
 4. Woods get a small calibrated offset so that they're about equally likely. Elder and silver lime are rare on purpose.
