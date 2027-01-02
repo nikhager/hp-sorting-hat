@@ -43,7 +43,9 @@ async function expectToFit(page) {
         const found = [];
         if (document.documentElement.scrollWidth > width)
             found.push("the page scrolls sideways");
-        for (const el of document.querySelectorAll("button, select, summary")) {
+        for (const el of document.querySelectorAll(
+            "button, select, summary, .more-links a",
+        )) {
             if (!el.checkVisibility()) continue;
             const box = el.getBoundingClientRect();
             const name = el.textContent.trim().slice(0, 30);

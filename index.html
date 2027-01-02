@@ -593,7 +593,7 @@
                 }
                 .more-links a {
                     display: inline-block;
-                    margin-inline-end: 14px;
+                    margin-inline: 4px 10px;
                     padding: 11px 0;
                     color: inherit;
                     text-underline-offset: 3px;
@@ -3790,7 +3790,7 @@
                 }
                 // Links to the official site, for anybody who wants the lore behind a result.
                 const readMore = (...links) =>
-                    `<p class="more-links">Read more on HarryPotter.com: ${links.map(([name, path]) => `<a href="https://www.harrypotter.com/${path}" target="_blank" rel="noopener noreferrer">${name}</a>`).join(" ")}</p>`;
+                    `<p class="more-links">Read more on HarryPotter.com (opens a new tab): ${links.map(([name, path]) => `<a href="https://www.harrypotter.com/${path}" target="_blank" rel="noopener noreferrer">${name}</a>`).join(" ")}</p>`;
                 function houseSection(answers) {
                     const summary = [],
                         fits = [];
