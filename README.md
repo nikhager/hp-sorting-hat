@@ -32,7 +32,7 @@ node scripts/balance.js      # random runs, with pass/fail checks (about a minut
 node scripts/calibrate.js    # recompute the wood offsets after changing questions
 ```
 
-The browser tests play the quiz in Chrome and WebKit (Safari's engine) with [Playwright](https://playwright.dev). It's a development tool only, so the quiz itself still has no dependencies.
+The browser tests also need Python 3, which serves the page. They play the quiz in Chrome and WebKit (Safari's engine) with [Playwright](https://playwright.dev). It's a development tool only, so the quiz itself still has no dependencies.
 
 ```
 npm ci && npx playwright install chromium webkit  # first time only

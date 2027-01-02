@@ -62,7 +62,7 @@ let errors;
 test.beforeEach(async ({ page }) => {
     errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    // Tests shouldn't depend on Google Fonts being up.
+    // Tests shouldn't depend on Google Fonts being up. Sizes are measured in the fallback fonts.
     await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 });
 test.afterEach(() => expect(errors).toEqual([]));
@@ -140,6 +140,10 @@ test("the results take the house color, except in Neutral", async ({
         await expect(page.getByLabel("Theme")).toHaveValue(theme);
         await seeResults(page);
         expect(await scene()).toBe(expected);
+        const panel = await page
+            .locator(".hero")
+            .evaluate((el) => el.style.getPropertyValue("--h"));
+        expect(panel).toBe(theme === "neutral" ? "var(--field)" : house.c);
     }
 });
 

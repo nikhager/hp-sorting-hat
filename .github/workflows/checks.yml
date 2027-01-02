@@ -36,7 +36,7 @@ jobs:
               with:
                   persist-credentials: false
             - name: Install
-              run: npm ci
+              run: npm ci --ignore-scripts
             - name: Install browsers
               run: npx playwright install --with-deps chromium webkit
             - name: Browser tests
