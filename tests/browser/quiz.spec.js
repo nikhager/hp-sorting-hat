@@ -87,7 +87,11 @@ test("the whole quiz can be played from Begin to the results", async ({
     await expect(page.locator("#report h1")).toHaveText(
         new RegExp(Object.keys(HOUSES).join("|")),
     );
-    for (const heading of [/ inches, /, /^Your Patronus is /])
+    for (const heading of [
+        / inches, /,
+        /^Your Patronus /,
+        /^Your Animagus form /,
+    ])
         await expect(
             page.getByRole("heading", { name: heading }),
         ).toBeVisible();

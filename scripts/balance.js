@@ -21,7 +21,7 @@ for (const [name, chance, size] of [
     ["a short ranking on 60% of questions", 0.6, 2],
     ["every answer ranked", 1, Infinity],
 ]) {
-    const T = { house: {}, core: {}, wood: {}, patronus: {} },
+    const T = { house: {}, core: {}, wood: {}, patronus: {}, animagus: {} },
         add = (g, k) => {
             T[g][k] = (T[g][k] || 0) + 1;
         };
@@ -32,6 +32,7 @@ for (const [name, chance, size] of [
         add("core", w.c[0].x);
         add("wood", w.w[0].x[0]);
         add("patronus", M.rank(M.PATRONUSES, a)[0].x[0]);
+        add("animagus", M.rank(M.ANIMAGI, a)[0].x[0]);
     }
     console.log(`\n=== ${runs} random runs, ${name} ===`);
     show("Houses", T.house);
@@ -39,6 +40,7 @@ for (const [name, chance, size] of [
     if (!chance) {
         show("Woods", T.wood);
         show("Patronuses", T.patronus);
+        show("Animagus forms", T.animagus);
     }
     const share = Object.keys(M.HOUSES).map((h) => (T.house[h] || 0) / runs);
     check(
@@ -52,6 +54,10 @@ for (const [name, chance, size] of [
     check(
         Object.keys(T.patronus).length === M.PATRONUSES.length,
         "every Patronus can be reached",
+    );
+    check(
+        Object.keys(T.animagus).length === M.ANIMAGI.length,
+        "every Animagus form can be reached",
     );
 }
 process.exit(failed ? 1 : 0);

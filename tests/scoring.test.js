@@ -230,6 +230,7 @@ test("every result has a unique name and the expected number of entries", () => 
         [Object.keys(M.CORES), 3],
         [Object.keys(M.TRAITS), 14],
         [M.PATRONUSES.map((p) => p[0]), 30],
+        [M.ANIMAGI.map((a) => a[0]), 24],
     ]) {
         assert.equal(list.length, size);
         assert.equal(new Set(list).size, size);
@@ -237,7 +238,9 @@ test("every result has a unique name and the expected number of entries", () => 
 });
 
 test("names keep their capitals mid-sentence", () => {
-    const names = [...M.WOODS, ...M.PATRONUSES, ...M.CAREERS].map((x) => x[0]);
+    const names = [...M.WOODS, ...M.PATRONUSES, ...M.ANIMAGI, ...M.CAREERS].map(
+        (x) => x[0],
+    );
     assert.deepEqual(
         names.filter((n) => M.midSentence(n) === n),
         [
