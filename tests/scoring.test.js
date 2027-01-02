@@ -28,12 +28,12 @@ function everyPick(n, size, ordered, from = []) {
         .flatMap((i) => everyPick(n, size, ordered, [...from, i]));
 }
 
-/** The z-score of one question, answered with these picks, best first. */
-function score(q, picks) {
-    M.setRunnersUp(
-        q.k === 1 && picks.length > 1 ? { [q.id]: picks.slice(1) } : {},
-    );
-    const result = M.score(VEC, { [q.id]: q.k === 1 ? picks[0] : picks });
+/** The z-score of one question, answered with these picks. Ranked picks are best first. */
+function score(q, picks, ranked = q.k === 1) {
+    M.setRunnersUp(ranked ? { [q.id]: picks.slice(q.k) } : {});
+    const result = M.score(VEC, {
+        [q.id]: q.k === 1 ? picks[0] : picks.slice(0, q.k),
+    });
     M.setRunnersUp({});
     return result.z;
 }
@@ -46,10 +46,14 @@ const values = (q) =>
 
 test("random answers score 0 on average with a spread of 1, for every question and ranking length", () => {
     for (const q of M.QUESTIONS) {
-        const sizes = q.t === "one" ? q.o.map((_, i) => i + 1) : [q.k];
-        for (const size of sizes) {
-            const scores = everyPick(q.o.length, size, q.k === 1).map((p) =>
-                score(q, p),
+        // "Pick several" questions have too many options to try every order of them all.
+        const longest = { one: q.o.length, many: q.k + 1, scale: 1 }[q.t];
+        const cases = [];
+        for (let size = q.k; size <= longest; size++) cases.push([size, true]);
+        if (q.k > 1) cases.push([q.k, false]);
+        for (const [size, ranked] of cases) {
+            const scores = everyPick(q.o.length, size, ranked).map((p) =>
+                score(q, p, ranked),
             );
             near(scores.reduce((t, x) => t + x, 0) / scores.length, 0);
             near(scores.reduce((t, x) => t + x * x, 0) / scores.length, 1);
@@ -83,6 +87,15 @@ test("ranking two answers scores the same as the old close second", () => {
                 (d[a] + 0.5 * d[b] - 1.5 * mean) /
                     Math.sqrt(v * (1.25 - 1 / (n - 1))),
             );
+    }
+});
+
+test('a ranking counts on a "pick several" question, and equal picks don\'t depend on order', () => {
+    for (const q of M.QUESTIONS.filter((q) => q.k > 1)) {
+        const picks = q.o.map((_, i) => i).slice(0, q.k);
+        const back = [...picks].reverse();
+        near(score(q, picks, false), score(q, back, false));
+        assert.notEqual(score(q, picks, true), score(q, back, true));
     }
 });
 
@@ -154,18 +167,30 @@ test("a broken ranking is dropped and the first choice is kept", () => {
             ),
             { ...fresh(), answers: { s1: 2 } },
         );
-    // Only answered single-answer questions can hold a ranking.
+    // Scales and unanswered questions can't hold a ranking.
     const scale = M.QUESTIONS.find((q) => q.t === "scale").id;
     assert.deepEqual(
         M.cleanState(
             {
                 answers: { [scale]: 1, s11: [0, 3] },
-                runnersUp: { [scale]: [0], s11: [1], s1: [0] },
+                runnersUp: { [scale]: [0], s1: [0] },
             },
             fresh(),
         ),
         { ...fresh(), answers: { [scale]: 1, s11: [0, 3] } },
     );
+});
+
+test('a "pick several" ranking is kept, even with nothing past the picks', () => {
+    const load = (r) =>
+        M.cleanState(
+            { answers: { s11: [3, 0] }, runnersUp: { s11: r } },
+            fresh(),
+        ).runnersUp;
+    assert.deepEqual(load([]), { s11: [] });
+    assert.deepEqual(load([1, 4]), { s11: [1, 4] });
+    for (const junk of [null, 1, [0], [1, 1], [99], ["1"]])
+        assert.deepEqual(load(junk), {});
 });
 
 test("broken or outdated saved progress is dropped", () => {

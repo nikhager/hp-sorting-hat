@@ -195,6 +195,44 @@ test("answers can be ranked, and tapping again removes one", async ({
     await expect(page.locator("#position")).toContainText(/2\sof\s18/);
 });
 
+test("a question with two picks can be ranked too", async ({ page }) => {
+    await open(page);
+    await page.evaluate(
+        (answers) => {
+            delete answers.s11;
+            localStorage.setItem(
+                "sorting-hat-progress",
+                JSON.stringify({ answers }),
+            );
+        },
+        { ...everyAnswer },
+    );
+    await page.reload();
+    await button(page, "Carry on").click();
+    const ranks = () =>
+        answers(page).evaluateAll((all) =>
+            all.slice(0, 3).map((b) => b.dataset.n),
+        );
+    await button(page, "Rank answers").click();
+    await answers(page).nth(1).click();
+    await expect(button(page, "Next")).toBeHidden(); // it needs two picks
+    await answers(page).nth(0).click();
+    await answers(page).nth(2).click();
+    expect(await ranks()).toEqual(["2", "1", "3"]);
+    await expect(button(page, "Next")).toBeVisible();
+    // The ranking is still there after a reload.
+    await page.reload();
+    await button(page, "Rank my answers").click();
+    while (
+        !(await page
+            .locator("#question")
+            .textContent()
+            .then((text) => text.includes("Which two")))
+    )
+        await button(page, "Next").click();
+    expect(await ranks()).toEqual(["2", "1", "3"]);
+});
+
 test("the results take the house color, except in Neutral", async ({
     page,
 }) => {
