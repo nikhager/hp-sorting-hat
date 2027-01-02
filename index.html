@@ -548,10 +548,10 @@
                 <div class="row" id="steps">
                     <button class="quiet" id="back">Back</button
                     ><button class="quiet" id="skip">Skip this one</button
+                    ><button class="main" id="next" hidden>Next</button
                     ><button class="quiet" id="rank" aria-pressed="false">
                         Rank answers</button
-                    ><button class="quiet" id="exit">Save and leave</button
-                    ><button class="main" id="next" hidden>Next</button>
+                    ><button class="quiet" id="exit">Save and leave</button>
                 </div>
             </div>
         </main>
@@ -680,8 +680,7 @@
                     height: auto;
                     margin: 20px 0 4px;
                 }
-                .wand dl,
-                .rest dl {
+                .wand dl {
                     display: grid;
                     grid-template-columns: repeat(
                         auto-fit,
@@ -699,21 +698,59 @@
                 dd {
                     margin: 5px 0 0;
                 }
+                .grades-title {
+                    padding-top: 30px;
+                    border-top: 1px solid var(--line);
+                }
+                /* One line per result, so each reads as its own */
+                .rest dl {
+                    display: grid;
+                    grid-template-columns: repeat(
+                        auto-fill,
+                        minmax(min(100%, 320px), 1fr)
+                    );
+                    gap: 0 44px;
+                    margin: 0;
+                }
+                .rest p + dl {
+                    margin-top: 30px;
+                }
+                .rest dl div {
+                    padding: 18px 0 24px;
+                    border-top: 1px solid var(--line);
+                }
+                .rest dt {
+                    color: var(--soft);
+                    font: inherit;
+                    font-size: 15px;
+                }
+                .rest dd b {
+                    display: block;
+                    margin-bottom: 6px;
+                    font:
+                        400 24px/1.15 "IM Fell DW Pica",
+                        Georgia,
+                        serif;
+                }
                 .grades {
                     display: grid;
                     grid-template-columns: repeat(
                         auto-fit,
-                        minmax(min(100%, 280px), 1fr)
+                        minmax(min(100%, 320px), 1fr)
                     );
                     gap: 0 44px;
                     margin-top: 12px;
                 }
                 .grades div {
                     display: flex;
+                    flex-wrap: wrap;
                     justify-content: space-between;
-                    gap: 12px;
+                    gap: 0 12px;
                     padding: 8px 0;
                     border-bottom: 1px solid var(--line);
+                }
+                .grades div :last-child {
+                    margin-inline-start: auto;
                 }
                 .grades b {
                     color: var(--acc);
@@ -2368,9 +2405,18 @@
                 "Each leg gets its own roller skate.",
             ];
             const HALLOWS = [
-                "The Elder Wand. You know how that story ends, and you'd still pick it up.",
-                "The Resurrection Stone. You'd use it once. You'd mean to, anyway.",
-                "The Invisibility Cloak. It's the sensible choice, and you have plans for it.",
+                [
+                    "The Elder Wand",
+                    "You know how that story ends, and you'd still pick it up.",
+                ],
+                [
+                    "The Resurrection Stone",
+                    "You'd use it once. You'd mean to, anyway.",
+                ],
+                [
+                    "The Invisibility Cloak",
+                    "It's the sensible choice, and you have plans for it.",
+                ],
             ];
             const TRAITS = {
                 N: [
@@ -2420,20 +2466,21 @@
             };
 
             // Every score is a z-score against someone answering at random, so no result has a head start.
-            let runnersUp = {}; // optional rankings: question id -> the picks after the first, best first
+            // Optional rankings: question id -> the ranked picks beyond the answer itself, best first. On a "pick
+            // several" question, having an entry at all (even an empty one) means its picks are in order.
+            let runnersUp = {};
             const dot = (a, b) => {
                 let s = 0;
                 for (const k in b) if (a[k]) s += a[k] * b[k];
                 return s;
             };
-            // Each pick's option index and weight. Every rank counts half as much as the one before.
-            const picks = (q, a) =>
-                q.t === "one"
-                    ? [a, ...(runnersUp[q.id] || [])].map((i, k) => [
-                          i,
-                          0.5 ** k,
-                      ])
-                    : [].concat(a).map((i) => [i, 1]);
+            // Each pick's option index and weight. In a ranking, every rank counts half as much as the one
+            // before. Picks that aren't ranked count the same.
+            const picks = (q, a) => {
+                const list = [a, runnersUp[q.id] || []].flat();
+                const ranked = q.k === 1 || runnersUp[q.id];
+                return list.map((i, k) => [i, ranked ? 0.5 ** k : 1]);
+            };
             function score(vec, ans) {
                 let s = 0,
                     va = 0;
@@ -2498,24 +2545,20 @@
                 const ok = (q, i) =>
                     Number.isInteger(i) && i >= 0 && i < q.o.length;
                 for (const q of QUESTIONS) {
-                    const a = obj(s.answers)[q.id];
-                    if (q.k > 1) {
-                        if (
-                            Array.isArray(a) &&
-                            a.length === q.k &&
-                            new Set(a).size === q.k &&
-                            a.every((i) => ok(q, i))
-                        )
-                            o.answers[q.id] = a;
-                    } else if (ok(q, a)) {
+                    const a = obj(s.answers)[q.id],
+                        list = q.k > 1 ? a : [a];
+                    const valid = (x) =>
+                        Array.isArray(x) &&
+                        x.every((i) => ok(q, i)) &&
+                        new Set(x).size === x.length;
+                    if (valid(list) && list.length === q.k) {
                         o.answers[q.id] = a;
                         const r = obj(s.runnersUp)[q.id];
                         if (
-                            q.t === "one" &&
+                            q.t !== "scale" &&
                             Array.isArray(r) &&
-                            r.length &&
-                            r.every((i) => ok(q, i)) &&
-                            new Set([a, ...r]).size === r.length + 1
+                            (r.length || q.k > 1) &&
+                            valid([...list, ...r])
                         )
                             o.runnersUp[q.id] = r;
                     }
@@ -2593,7 +2636,7 @@
                     THEME_KEY = "sorting-hat-theme";
                 const fresh = () => ({
                     answers: {}, // question id -> option index, or a list for "pick several" questions
-                    runnersUp: {}, // question id -> ranked picks after the first, best first
+                    runnersUp: {}, // question id -> ranked picks beyond the answer (see runnersUp above)
                     skipped: {},
                     ranking: false, // tapping ranks answers instead of moving on
                     reviewing: false, // going back over answered questions to rank them
@@ -2893,7 +2936,8 @@
                 const rankable = () =>
                     QUESTIONS.filter(
                         (q) =>
-                            q.t === "one" && state.answers[q.id] !== undefined,
+                            q.t !== "scale" &&
+                            state.answers[q.id] !== undefined,
                     );
                 const nextUnanswered = () => QUESTIONS.find((q) => !isDone(q));
                 const openTie = () => {
@@ -2943,16 +2987,7 @@
                     } else {
                         $("question").textContent = q.q;
                         $("skip").textContent = "Skip this one";
-                        const a = state.answers[id],
-                            picked =
-                                q.k > 1
-                                    ? (a ??
-                                      (state.partial?.id === q.id
-                                          ? state.partial.picks
-                                          : []))
-                                    : a === undefined
-                                      ? []
-                                      : [a],
+                        const picked = currentPicks(q),
                             on = (i) => picked.includes(i);
                         if (q.t === "scale") {
                             box.className = "scale";
@@ -2981,39 +3016,57 @@
                     showScreen("quiz");
                     $("question").focus({ preventScroll: true });
                 }
-                // The picks for a single-answer question, best first.
-                const rankedPicks = (q) =>
-                    state.answers[q.id] === undefined
-                        ? []
-                        : [
+                // Every pick so far, best first if it's ranked.
+                const currentPicks = (q) =>
+                    state.answers[q.id] !== undefined
+                        ? [
                               state.answers[q.id],
-                              ...(state.runnersUp[q.id] || []),
-                          ];
+                              state.runnersUp[q.id] || [],
+                          ].flat()
+                        : state.partial?.id === q.id
+                          ? state.partial.picks
+                          : [];
+                // Picks made on a "pick several" question without ranking count the same.
+                const equalPicks = (q) =>
+                    q.k > 1 &&
+                    state.answers[q.id] !== undefined &&
+                    !state.runnersUp[q.id];
+                function rankingHint(q, ranking, count) {
+                    if (!ranking)
+                        return q.k > 1
+                            ? "Your ranking still counts, unless you change an answer."
+                            : "Your ranking still counts. Tap an answer to replace it.";
+                    if (equalPicks(q))
+                        return "Your picks count the same. Tap your favorite to put it first.";
+                    if (!count)
+                        return q.k > 1
+                            ? `Tap your answers in order, best first. Rank at least ${q.k}.`
+                            : "Tap your answers in order, best first. Rank one, a few or all of them.";
+                    if (count < q.k)
+                        return `${count} ranked. Rank at least ${q.k}. Tap again to remove.`;
+                    if (count === 1)
+                        return "Tap another to rank it second, or go to the next question. Tap again to remove.";
+                    return `${count} of ${q.o.length} ranked. Each counts half as much as the last. Tap again to remove.`;
+                }
                 function drawPicks(q) {
-                    const one = q && q.t === "one",
-                        ranking = one && (state.ranking || state.reviewing),
-                        mine = one ? rankedPicks(q) : [];
-                    $("rank").hidden = !one || state.reviewing;
+                    const canRank = q && q.t !== "scale",
+                        ranking = canRank && (state.ranking || state.reviewing);
+                    $("rank").hidden = !canRank || state.reviewing;
                     $("rank").setAttribute("aria-pressed", !!state.ranking);
                     $("skip").hidden = !!state.reviewing;
                     $("next").hidden = !q || state.answers[q.id] === undefined;
-                    if (!one) return;
-                    const numbers = ranking || mine.length > 1;
+                    if (!canRank) return;
+                    const mine = currentPicks(q),
+                        numbers = ranking || !!state.runnersUp[q.id];
                     $("answers").classList.toggle("ranks", numbers);
-                    $("hint").textContent = !numbers
-                        ? ""
-                        : !ranking
-                          ? "Your ranking still counts. Tap an answer to replace it."
-                          : mine.length === 1
-                            ? "Tap another to rank it second, or go to the next question. Tap again to remove."
-                            : mine.length
-                              ? `${mine.length} of ${q.o.length} ranked. Each counts half as much as the last. Tap again to remove.`
-                              : "Tap your answers in order, best first. Rank one, a few or all of them.";
+                    $("hint").textContent = numbers
+                        ? rankingHint(q, ranking, mine.length)
+                        : "";
                     for (const b of $("answers").querySelectorAll("button")) {
                         const n = mine.indexOf(+b.dataset.i) + 1;
                         b.setAttribute("aria-pressed", n > 0);
-                        b.dataset.n = n || "";
-                        if (numbers && n)
+                        b.dataset.n = (!equalPicks(q) && n) || "";
+                        if (numbers && b.dataset.n)
                             b.setAttribute(
                                 "aria-label",
                                 `Number ${n}: ${b.textContent}`,
@@ -3021,6 +3074,8 @@
                         else b.removeAttribute("aria-label");
                     }
                 }
+                // Someone who picked a single chapter sees their results at the end of it.
+                let onlyChapter = null; // its index, or null to run through them all
                 // After a new answer: on to the next unanswered question, this chapter first.
                 function onward(from) {
                     if (state.reviewing) return step(from);
@@ -3031,7 +3086,11 @@
                                 (q) => q.c === c && !isDone(q),
                             ) ||
                             CHAPTERS[c].q.find((q) => !isDone(q)) ||
-                            nextUnanswered();
+                            (onlyChapter === null
+                                ? nextUnanswered()
+                                : CHAPTERS[onlyChapter].q.find(
+                                      (q) => !isDone(q),
+                                  ));
                     n ? showQuestion(n.id) : finish();
                 }
                 // The Next button: one question forward within the chapter, answered or not.
@@ -3055,26 +3114,34 @@
                     const q = QUESTION_BY_ID[state.at],
                         i = +b.dataset.i;
                     let a = i;
-                    if (q.t === "one" && (state.ranking || state.reviewing)) {
-                        const was = rankedPicks(q),
-                            [first, ...rest] = was.includes(i)
-                                ? was.filter((x) => x !== i)
-                                : [...was, i];
+                    if (q.t !== "scale" && (state.ranking || state.reviewing)) {
+                        const was = currentPicks(q),
+                            others = was.filter((x) => x !== i),
+                            list = equalPicks(q)
+                                ? [i, ...others]
+                                : was.includes(i)
+                                  ? others
+                                  : [...was, i];
                         delete state.answers[q.id];
                         delete state.runnersUp[q.id];
-                        if (first !== undefined) state.answers[q.id] = first;
-                        if (rest.length) state.runnersUp[q.id] = rest;
                         delete state.skipped[q.id];
+                        state.partial = null;
+                        if (list.length < q.k)
+                            state.partial = { id: q.id, picks: list };
+                        else {
+                            const rest = list.slice(q.k);
+                            state.answers[q.id] =
+                                q.k > 1 ? list.slice(0, q.k) : list[0];
+                            if (rest.length || q.k > 1)
+                                state.runnersUp[q.id] = rest;
+                        }
                         save();
                         return drawPicks(q);
                     }
                     if (q.k > 1) {
                         const full = state.answers[q.id],
-                            cur =
-                                full ??
-                                (state.partial?.id === q.id
-                                    ? state.partial.picks
-                                    : []);
+                            cur = currentPicks(q).slice(0, q.k);
+                        delete state.runnersUp[q.id];
                         a = cur.includes(i)
                             ? cur.filter((x) => x !== i)
                             : [...cur, i].slice(-q.k);
@@ -3154,6 +3221,7 @@
                         state = fresh();
                         syncRunnersUp();
                     }
+                    onlyChapter = null;
                     const n = nextUnanswered();
                     n ? showQuestion(n.id) : finish();
                 };
@@ -3176,6 +3244,7 @@
                         state.partial = null;
                         state.seed = (Math.random() * 1e9) | 0;
                     }
+                    onlyChapter = b.dataset.c;
                     showQuestion(c.q.find((q) => !isDone(q)).id);
                 };
                 addEventListener("keydown", (e) => {
@@ -3245,9 +3314,9 @@
                     const a = state.answers[q.id];
                     if (q.t === "scale")
                         return a === 2 ? "In between" : q.ends[a < 2 ? 0 : 1];
-                    return (q.t === "one" ? rankedPicks(q) : a)
+                    return currentPicks(q)
                         .map((i) => q.o[i][0])
-                        .join(q.t === "one" ? "; then " : "; ");
+                        .join(equalPicks(q) ? "; " : "; then ");
                 };
                 const topAnswers = (vec, n) =>
                     score(vec, state.answers)
@@ -3394,40 +3463,49 @@
                         `Quidditch: ${fitList(topFits(positions, 3))}`,
                         `Pets: ${fitList(topFits(pets, 3))}`,
                     );
-                    const facts = [
+                    // Related results sit side by side. Each is [label, result, note], or empty if its question was skipped.
+                    const pairs = [
                         [
-                            "Career",
-                            `<b>${careers[0].x[0]}.</b> ${careers[0].x[2]} Second choice: ${midSentence(careers[1].x[0])}.`,
+                            ["In the carriage with you", pet[0], pet[2]],
+                            answers.o5 && [
+                                "Your Amortentia",
+                                answers.o5
+                                    .map((i) =>
+                                        midSentence(QUESTION_BY_ID.o5.o[i][0]),
+                                    )
+                                    .join(", ")
+                                    .replace(/^./, (x) => x.toUpperCase())
+                                    .replace(/, ([^,]*)$/, " and $1"),
+                                "If a person just came to mind, that's the potion working.",
+                            ],
                         ],
                         [
-                            "On the Quidditch pitch",
-                            `<b>${position[0]}.</b> ${position[2]}`,
+                            answers.o4 !== undefined && [
+                                "Your Boggart",
+                                QUESTION_BY_ID.o4.o[answers.o4][0],
+                                `Then you cast Riddikulus. ${BOGGARTS[answers.o4]}`,
+                            ],
+                            answers.o10 !== undefined && [
+                                "Your Hallow",
+                                ...HALLOWS[answers.o10],
+                            ],
                         ],
                         [
-                            "In the carriage with you",
-                            `<b>${pet[0]}.</b> ${pet[2]}`,
+                            [
+                                "Career",
+                                careers[0].x[0],
+                                `${careers[0].x[2]} Second choice: ${midSentence(careers[1].x[0])}.`,
+                            ],
+                            [
+                                "On the Quidditch pitch",
+                                position[0],
+                                position[2],
+                            ],
                         ],
-                    ];
-                    if (answers.o4 !== undefined)
-                        facts.push([
-                            "Your Boggart",
-                            `<b>${QUESTION_BY_ID.o4.o[answers.o4][0]}.</b> Then you cast Riddikulus. ${BOGGARTS[answers.o4]}`,
-                        ]);
-                    if (answers.o5)
-                        facts.push([
-                            "Your Amortentia",
-                            answers.o5
-                                .map((i) =>
-                                    midSentence(QUESTION_BY_ID.o5.o[i][0]),
-                                )
-                                .join(", ")
-                                .replace(/^./, (x) => x.toUpperCase())
-                                .replace(/, ([^,]*)$/, " and $1") +
-                                ". If a person just came to mind, that's the potion working.",
-                        ]);
-                    if (answers.o10 !== undefined)
-                        facts.push(["Your Hallow", HALLOWS[answers.o10]]);
-                    const html = `<section class="rest"><div class="inner"><h2>Your Patronus is ${/^[AEIOU]/.test(patronuses[0].x[0]) ? "an" : "a"} ${midSentence(patronuses[0].x[0])}</h2><p style="font-size:20px">${patronuses[0].x[2]}</p><p class="small">It flickered first as ${/^[AEIOU]/.test(patronuses[1].x[0]) ? "an" : "a"} ${midSentence(patronuses[1].x[0])}, then ${/^[AEIOU]/.test(patronuses[2].x[0]) ? "an" : "a"} ${midSentence(patronuses[2].x[0])}.</p><dl>${facts.map((x) => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl><h3 style="margin-top:38px">Predicted grades</h3><div class="grades">${grades.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
+                    ]
+                        .map((pair) => pair.filter(Boolean))
+                        .filter((pair) => pair.length);
+                    const html = `<section class="rest"><div class="inner"><h2>Your Patronus is ${/^[AEIOU]/.test(patronuses[0].x[0]) ? "an" : "a"} ${midSentence(patronuses[0].x[0])}</h2><p style="font-size:20px">${patronuses[0].x[2]}</p><p class="small">It flickered first as ${/^[AEIOU]/.test(patronuses[1].x[0]) ? "an" : "a"} ${midSentence(patronuses[1].x[0])}, then ${/^[AEIOU]/.test(patronuses[2].x[0]) ? "an" : "a"} ${midSentence(patronuses[2].x[0])}.</p>${pairs.map((pair) => `<dl>${pair.map(([label, result, note]) => `<div><dt>${label}</dt><dd><b>${result}</b>${note}</dd></div>`).join("")}</dl>`).join("")}<h3 class="grades-title">Predicted grades</h3><div class="grades">${grades.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
                         "Patronus, career and other fits",
                         fitBars(
                             "Ten closest Patronuses",
@@ -3460,7 +3538,7 @@
                     ).join("");
                     return (
                         buttons &&
-                        `<section><div class="inner" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds results, and sharpens the ones above.</p><div class="row" id="unopened">${buttons}</div></div></section>`
+                        `<section><div class="inner" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds more results. Every answer counts towards all of them, so the ones above can still change.</p><div class="row" id="unopened">${buttons}</div></div></section>`
                     );
                 }
                 function showResults() {

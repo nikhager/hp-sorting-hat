@@ -18,7 +18,7 @@ const check = (ok, msg) => {
 
 for (const [name, chance, size] of [
     ["one answer each", 0],
-    ["two answers ranked on 60% of questions", 0.6, 2],
+    ["a short ranking on 60% of questions", 0.6, 2],
     ["every answer ranked", 1, Infinity],
 ]) {
     const T = { house: {}, core: {}, wood: {}, patronus: {} },

@@ -94,6 +94,78 @@ test("the whole quiz can be played from Begin to the results", async ({
     await expectToFit(page);
 });
 
+test("a single chapter ends on its own results", async ({ page }) => {
+    await open(page);
+    await button(page, "Start here").nth(1).click();
+    for (const q of QUESTIONS.filter((q) => q.c === 1)) {
+        await expect(page.locator("#question")).toHaveText(q.q);
+        for (let i = 0; i < q.k; i++) await answers(page).nth(i).click();
+    }
+    await expect(
+        page.getByRole("heading", { name: / inches, / }),
+    ).toBeVisible();
+    await expect(page.locator("#report .hero")).toHaveCount(0);
+    // The results offer the other chapters.
+    await button(page, "After the Feast").click();
+    await expect(page.locator("#position")).toContainText(/1\sof\s12/);
+    // Carrying on from the start page runs through every chapter.
+    await button(page, "Save and leave").click();
+    await button(page, "Carry on").click();
+    await expect(page.locator("#position")).toContainText(/The Hat: 1\sof\s18/);
+});
+
+test("going back out of a single chapter doesn't end it early", async ({
+    page,
+}) => {
+    await open(page, { finished: true });
+    await button(page, "Retake this chapter").nth(1).click();
+    await button(page, "Back").click();
+    await expect(page.locator("#position")).toContainText(/The Hat: 18/);
+    await button(page, "Next").click();
+    await expect(page.locator("#position")).toContainText(
+        /The Wand Shop: 1\sof\s16/,
+    );
+    // Skipping everything still ends on the results.
+    for (const q of QUESTIONS.filter((q) => q.c === 1)) {
+        await expect(page.locator("#question")).toHaveText(q.q);
+        await button(page, "Skip this one").click();
+    }
+    const settle = button(page, "Let the Hat decide");
+    if (await settle.isVisible()) await settle.click();
+    await expect(page.locator("#results")).toBeVisible();
+});
+
+test("results stay in their pairs when a question is skipped", async ({
+    page,
+}) => {
+    await open(page);
+    await page.evaluate(
+        (answers) => {
+            for (const id of ["o4", "o5"]) delete answers[id];
+            localStorage.setItem(
+                "sorting-hat-progress",
+                JSON.stringify({ answers, skipped: { o4: 1, o5: 1 } }),
+            );
+        },
+        { ...everyAnswer },
+    );
+    await page.reload();
+    await seeResults(page);
+    const pairs = await page
+        .locator(".rest dl")
+        .evaluateAll((all) =>
+            all.map((dl) =>
+                [...dl.querySelectorAll("dt")].map((dt) => dt.textContent),
+            ),
+        );
+    expect(pairs).toEqual([
+        ["In the carriage with you"],
+        ["Your Hallow"],
+        ["Career", "On the Quidditch pitch"],
+    ]);
+    await expectToFit(page);
+});
+
 test("progress is kept after leaving and reloading", async ({ page }) => {
     await open(page);
     await button(page, "Begin").click();
@@ -121,6 +193,90 @@ test("answers can be ranked, and tapping again removes one", async ({
     expect(await ranks()).toEqual(["1", "2", ""]);
     await button(page, "Next").click();
     await expect(page.locator("#position")).toContainText(/2\sof\s18/);
+});
+
+test("a question with two picks can be ranked too", async ({ page }) => {
+    await open(page);
+    await page.evaluate(
+        (answers) => {
+            delete answers.s11;
+            localStorage.setItem(
+                "sorting-hat-progress",
+                JSON.stringify({ answers }),
+            );
+        },
+        { ...everyAnswer },
+    );
+    await page.reload();
+    await button(page, "Carry on").click();
+    const ranks = () =>
+        answers(page).evaluateAll((all) =>
+            all.slice(0, 3).map((b) => b.dataset.n),
+        );
+    await button(page, "Rank answers").click();
+    await answers(page).nth(1).click();
+    await expect(button(page, "Next")).toBeHidden(); // it needs two picks
+    await answers(page).nth(0).click();
+    await answers(page).nth(2).click();
+    expect(await ranks()).toEqual(["2", "1", "3"]);
+    await expect(button(page, "Next")).toBeVisible();
+    // The ranking is still there after a reload.
+    await page.reload();
+    await button(page, "Rank my answers").click();
+    while (
+        !(await page
+            .locator("#question")
+            .textContent()
+            .then((text) => text.includes("Which two")))
+    )
+        await button(page, "Next").click();
+    expect(await ranks()).toEqual(["2", "1", "3"]);
+});
+
+test("ranking picks that were already made keeps them all", async ({
+    page,
+}) => {
+    for (const [tapped, expected] of [
+        [1, ["2", "1", ""]], // one of the two picks goes first
+        [2, ["2", "3", "1"]], // a new one goes first, and both stay
+    ]) {
+        await open(page);
+        const at = QUESTIONS.findIndex((q) => q.id === "s11");
+        await page.evaluate(
+            (answers) =>
+                localStorage.setItem(
+                    "sorting-hat-progress",
+                    JSON.stringify({ answers }),
+                ),
+            Object.fromEntries(
+                QUESTIONS.slice(0, at).map((q) => [q.id, everyAnswer[q.id]]),
+            ),
+        );
+        await page.reload();
+        await button(page, "Carry on").click();
+        const question = await page.locator("#question").textContent();
+        await answers(page).nth(0).click();
+        await answers(page).nth(1).click();
+        await expect(page.locator("#question")).not.toHaveText(question);
+        await button(page, "Back").click();
+        await button(page, "Rank answers").click();
+        const ranks = () =>
+            answers(page).evaluateAll((all) =>
+                all.slice(0, 3).map((b) => b.dataset.n),
+            );
+        // Equal picks look picked, without a number.
+        expect(await ranks()).toEqual(["", "", ""]);
+        await expect(answers(page).nth(1)).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
+        await answers(page).nth(tapped).click();
+        expect(await ranks()).toEqual(expected);
+        // With ranking off, changing a pick clears the order.
+        await button(page, "Rank answers").click();
+        await answers(page).nth(3).click();
+        expect(await ranks()).toEqual(["", "", ""]);
+    }
 });
 
 test("the results take the house color, except in Neutral", async ({
