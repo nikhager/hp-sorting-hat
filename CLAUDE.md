@@ -5,7 +5,7 @@ A single-file fan quiz, served by GitHub Pages from the root of `main`. Every me
 ## Rules
 
 - **No personal information** in any file, commit message or PR: no names, emails, locations or anybody's quiz answers. Call the maintainer "the owner".
-- No build step, dependencies, accounts, tracking or network calls. Google Fonts is the only outside host; ask the owner before adding another.
+- No build step, accounts, tracking or network calls, and no dependencies in the quiz itself. Playwright is the only development dependency. Google Fonts is the only outside host; ask the owner before adding another.
 - Everything is original: no text, art or questions copied from official or other quizzes. Keep the unofficial-project notice on the start page and in the README.
 - Indent with 4 spaces in every file type. Prettier formats everything.
 
@@ -16,6 +16,7 @@ A single-file fan quiz, served by GitHub Pages from the root of `main`. Every me
 - `scripts/balance.js`: answers at random many times and fails if a result has a head start.
 - `scripts/calibrate.js`: recomputes the wood offsets.
 - `tests/scoring.test.js`: scoring and saved-progress tests.
+- `tests/browser/quiz.spec.js`: plays the quiz in Chrome and WebKit with Playwright. Settings are in `playwright.config.js`.
 
 ## Changing the quiz
 
@@ -30,9 +31,10 @@ A single-file fan quiz, served by GitHub Pages from the root of `main`. Every me
 npx --yes prettier@3.10.3 --check .
 node --test tests/*.test.js
 node scripts/balance.js
+npm run test:browser
 ```
 
-CI runs the same three in `.github/workflows/checks.yml`. Bug fixes start with a failing test.
+CI runs the same four in `.github/workflows/checks.yml`. Bug fixes start with a failing test.
 
 ## Pull requests
 
