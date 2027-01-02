@@ -2609,7 +2609,7 @@
                 }
 
                 // Colors follow the story (the hall, the wand shop, then your house) unless the
-                // visitor picks a set. Results always use the house.
+                // visitor picks a set. Results use the house once there is one.
                 const look = $("look"),
                     LOOK = "sorting-hat-look";
                 try {
@@ -3042,7 +3042,7 @@
                     save();
                     const A = S.a;
                     let h = "",
-                        place = "hall",
+                        place = pick("hall"),
                         T = [],
                         F = [];
                     const miss = CH.map((c, i) =>
