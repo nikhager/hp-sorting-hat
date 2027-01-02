@@ -195,6 +195,90 @@ test("answers can be ranked, and tapping again removes one", async ({
     await expect(page.locator("#position")).toContainText(/2\sof\s18/);
 });
 
+test("a question with two picks can be ranked too", async ({ page }) => {
+    await open(page);
+    await page.evaluate(
+        (answers) => {
+            delete answers.s11;
+            localStorage.setItem(
+                "sorting-hat-progress",
+                JSON.stringify({ answers }),
+            );
+        },
+        { ...everyAnswer },
+    );
+    await page.reload();
+    await button(page, "Carry on").click();
+    const ranks = () =>
+        answers(page).evaluateAll((all) =>
+            all.slice(0, 3).map((b) => b.dataset.n),
+        );
+    await button(page, "Rank answers").click();
+    await answers(page).nth(1).click();
+    await expect(button(page, "Next")).toBeHidden(); // it needs two picks
+    await answers(page).nth(0).click();
+    await answers(page).nth(2).click();
+    expect(await ranks()).toEqual(["2", "1", "3"]);
+    await expect(button(page, "Next")).toBeVisible();
+    // The ranking is still there after a reload.
+    await page.reload();
+    await button(page, "Rank my answers").click();
+    while (
+        !(await page
+            .locator("#question")
+            .textContent()
+            .then((text) => text.includes("Which two")))
+    )
+        await button(page, "Next").click();
+    expect(await ranks()).toEqual(["2", "1", "3"]);
+});
+
+test("ranking picks that were already made keeps them all", async ({
+    page,
+}) => {
+    for (const [tapped, expected] of [
+        [1, ["2", "1", ""]], // one of the two picks goes first
+        [2, ["2", "3", "1"]], // a new one goes first, and both stay
+    ]) {
+        await open(page);
+        const at = QUESTIONS.findIndex((q) => q.id === "s11");
+        await page.evaluate(
+            (answers) =>
+                localStorage.setItem(
+                    "sorting-hat-progress",
+                    JSON.stringify({ answers }),
+                ),
+            Object.fromEntries(
+                QUESTIONS.slice(0, at).map((q) => [q.id, everyAnswer[q.id]]),
+            ),
+        );
+        await page.reload();
+        await button(page, "Carry on").click();
+        const question = await page.locator("#question").textContent();
+        await answers(page).nth(0).click();
+        await answers(page).nth(1).click();
+        await expect(page.locator("#question")).not.toHaveText(question);
+        await button(page, "Back").click();
+        await button(page, "Rank answers").click();
+        const ranks = () =>
+            answers(page).evaluateAll((all) =>
+                all.slice(0, 3).map((b) => b.dataset.n),
+            );
+        // Equal picks look picked, without a number.
+        expect(await ranks()).toEqual(["", "", ""]);
+        await expect(answers(page).nth(1)).toHaveAttribute(
+            "aria-pressed",
+            "true",
+        );
+        await answers(page).nth(tapped).click();
+        expect(await ranks()).toEqual(expected);
+        // With ranking off, changing a pick clears the order.
+        await button(page, "Rank answers").click();
+        await answers(page).nth(3).click();
+        expect(await ranks()).toEqual(["", "", ""]);
+    }
+});
+
 test("the results take the house color, except in Neutral", async ({
     page,
 }) => {

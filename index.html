@@ -2466,20 +2466,21 @@
             };
 
             // Every score is a z-score against someone answering at random, so no result has a head start.
-            let runnersUp = {}; // optional rankings: question id -> the picks after the first, best first
+            // Optional rankings: question id -> the ranked picks beyond the answer itself, best first. On a "pick
+            // several" question, having an entry at all (even an empty one) means its picks are in order.
+            let runnersUp = {};
             const dot = (a, b) => {
                 let s = 0;
                 for (const k in b) if (a[k]) s += a[k] * b[k];
                 return s;
             };
-            // Each pick's option index and weight. Every rank counts half as much as the one before.
-            const picks = (q, a) =>
-                q.t === "one"
-                    ? [a, ...(runnersUp[q.id] || [])].map((i, k) => [
-                          i,
-                          0.5 ** k,
-                      ])
-                    : [].concat(a).map((i) => [i, 1]);
+            // Each pick's option index and weight. In a ranking, every rank counts half as much as the one
+            // before. Picks that aren't ranked count the same.
+            const picks = (q, a) => {
+                const list = [a, runnersUp[q.id] || []].flat();
+                const ranked = q.k === 1 || runnersUp[q.id];
+                return list.map((i, k) => [i, ranked ? 0.5 ** k : 1]);
+            };
             function score(vec, ans) {
                 let s = 0,
                     va = 0;
@@ -2544,24 +2545,20 @@
                 const ok = (q, i) =>
                     Number.isInteger(i) && i >= 0 && i < q.o.length;
                 for (const q of QUESTIONS) {
-                    const a = obj(s.answers)[q.id];
-                    if (q.k > 1) {
-                        if (
-                            Array.isArray(a) &&
-                            a.length === q.k &&
-                            new Set(a).size === q.k &&
-                            a.every((i) => ok(q, i))
-                        )
-                            o.answers[q.id] = a;
-                    } else if (ok(q, a)) {
+                    const a = obj(s.answers)[q.id],
+                        list = q.k > 1 ? a : [a];
+                    const valid = (x) =>
+                        Array.isArray(x) &&
+                        x.every((i) => ok(q, i)) &&
+                        new Set(x).size === x.length;
+                    if (valid(list) && list.length === q.k) {
                         o.answers[q.id] = a;
                         const r = obj(s.runnersUp)[q.id];
                         if (
-                            q.t === "one" &&
+                            q.t !== "scale" &&
                             Array.isArray(r) &&
-                            r.length &&
-                            r.every((i) => ok(q, i)) &&
-                            new Set([a, ...r]).size === r.length + 1
+                            (r.length || q.k > 1) &&
+                            valid([...list, ...r])
                         )
                             o.runnersUp[q.id] = r;
                     }
@@ -2682,7 +2679,7 @@
                 } catch {}
                 const fresh = () => ({
                     answers: {}, // question id -> option index, or a list for "pick several" questions
-                    runnersUp: {}, // question id -> ranked picks after the first, best first
+                    runnersUp: {}, // question id -> ranked picks beyond the answer (see runnersUp above)
                     skipped: {},
                     ranking: false, // tapping ranks answers instead of moving on
                     reviewing: false, // going back over answered questions to rank them
@@ -2982,7 +2979,8 @@
                 const rankable = () =>
                     QUESTIONS.filter(
                         (q) =>
-                            q.t === "one" && state.answers[q.id] !== undefined,
+                            q.t !== "scale" &&
+                            state.answers[q.id] !== undefined,
                     );
                 const nextUnanswered = () => QUESTIONS.find((q) => !isDone(q));
                 const openTie = () => {
@@ -3032,16 +3030,7 @@
                     } else {
                         $("question").textContent = q.q;
                         $("skip").textContent = "Skip this one";
-                        const a = state.answers[id],
-                            picked =
-                                q.k > 1
-                                    ? (a ??
-                                      (state.partial?.id === q.id
-                                          ? state.partial.picks
-                                          : []))
-                                    : a === undefined
-                                      ? []
-                                      : [a],
+                        const picked = currentPicks(q),
                             on = (i) => picked.includes(i);
                         if (q.t === "scale") {
                             box.className = "scale";
@@ -3070,39 +3059,57 @@
                     showScreen("quiz");
                     $("question").focus({ preventScroll: true });
                 }
-                // The picks for a single-answer question, best first.
-                const rankedPicks = (q) =>
-                    state.answers[q.id] === undefined
-                        ? []
-                        : [
+                // Every pick so far, best first if it's ranked.
+                const currentPicks = (q) =>
+                    state.answers[q.id] !== undefined
+                        ? [
                               state.answers[q.id],
-                              ...(state.runnersUp[q.id] || []),
-                          ];
+                              state.runnersUp[q.id] || [],
+                          ].flat()
+                        : state.partial?.id === q.id
+                          ? state.partial.picks
+                          : [];
+                // Picks made on a "pick several" question without ranking count the same.
+                const equalPicks = (q) =>
+                    q.k > 1 &&
+                    state.answers[q.id] !== undefined &&
+                    !state.runnersUp[q.id];
+                function rankingHint(q, ranking, count) {
+                    if (!ranking)
+                        return q.k > 1
+                            ? "Your ranking still counts, unless you change an answer."
+                            : "Your ranking still counts. Tap an answer to replace it.";
+                    if (equalPicks(q))
+                        return "Your picks count the same. Tap your favorite to put it first.";
+                    if (!count)
+                        return q.k > 1
+                            ? `Tap your answers in order, best first. Rank at least ${q.k}.`
+                            : "Tap your answers in order, best first. Rank one, a few or all of them.";
+                    if (count < q.k)
+                        return `${count} ranked. Rank at least ${q.k}. Tap again to remove.`;
+                    if (count === 1)
+                        return "Tap another to rank it second, or go to the next question. Tap again to remove.";
+                    return `${count} of ${q.o.length} ranked. Each counts half as much as the last. Tap again to remove.`;
+                }
                 function drawPicks(q) {
-                    const one = q && q.t === "one",
-                        ranking = one && (state.ranking || state.reviewing),
-                        mine = one ? rankedPicks(q) : [];
-                    $("rank").hidden = !one || state.reviewing;
+                    const canRank = q && q.t !== "scale",
+                        ranking = canRank && (state.ranking || state.reviewing);
+                    $("rank").hidden = !canRank || state.reviewing;
                     $("rank").setAttribute("aria-pressed", !!state.ranking);
                     $("skip").hidden = !!state.reviewing;
                     $("next").hidden = !q || state.answers[q.id] === undefined;
-                    if (!one) return;
-                    const numbers = ranking || mine.length > 1;
+                    if (!canRank) return;
+                    const mine = currentPicks(q),
+                        numbers = ranking || !!state.runnersUp[q.id];
                     $("answers").classList.toggle("ranks", numbers);
-                    $("hint").textContent = !numbers
-                        ? ""
-                        : !ranking
-                          ? "Your ranking still counts. Tap an answer to replace it."
-                          : mine.length === 1
-                            ? "Tap another to rank it second, or go to the next question. Tap again to remove."
-                            : mine.length
-                              ? `${mine.length} of ${q.o.length} ranked. Each counts half as much as the last. Tap again to remove.`
-                              : "Tap your answers in order, best first. Rank one, a few or all of them.";
+                    $("hint").textContent = numbers
+                        ? rankingHint(q, ranking, mine.length)
+                        : "";
                     for (const b of $("answers").querySelectorAll("button")) {
                         const n = mine.indexOf(+b.dataset.i) + 1;
                         b.setAttribute("aria-pressed", n > 0);
-                        b.dataset.n = n || "";
-                        if (numbers && n)
+                        b.dataset.n = (!equalPicks(q) && n) || "";
+                        if (numbers && b.dataset.n)
                             b.setAttribute(
                                 "aria-label",
                                 `Number ${n}: ${b.textContent}`,
@@ -3150,26 +3157,34 @@
                     const q = QUESTION_BY_ID[state.at],
                         i = +b.dataset.i;
                     let a = i;
-                    if (q.t === "one" && (state.ranking || state.reviewing)) {
-                        const was = rankedPicks(q),
-                            [first, ...rest] = was.includes(i)
-                                ? was.filter((x) => x !== i)
-                                : [...was, i];
+                    if (q.t !== "scale" && (state.ranking || state.reviewing)) {
+                        const was = currentPicks(q),
+                            others = was.filter((x) => x !== i),
+                            list = equalPicks(q)
+                                ? [i, ...others]
+                                : was.includes(i)
+                                  ? others
+                                  : [...was, i];
                         delete state.answers[q.id];
                         delete state.runnersUp[q.id];
-                        if (first !== undefined) state.answers[q.id] = first;
-                        if (rest.length) state.runnersUp[q.id] = rest;
                         delete state.skipped[q.id];
+                        state.partial = null;
+                        if (list.length < q.k)
+                            state.partial = { id: q.id, picks: list };
+                        else {
+                            const rest = list.slice(q.k);
+                            state.answers[q.id] =
+                                q.k > 1 ? list.slice(0, q.k) : list[0];
+                            if (rest.length || q.k > 1)
+                                state.runnersUp[q.id] = rest;
+                        }
                         save();
                         return drawPicks(q);
                     }
                     if (q.k > 1) {
                         const full = state.answers[q.id],
-                            cur =
-                                full ??
-                                (state.partial?.id === q.id
-                                    ? state.partial.picks
-                                    : []);
+                            cur = currentPicks(q).slice(0, q.k);
+                        delete state.runnersUp[q.id];
                         a = cur.includes(i)
                             ? cur.filter((x) => x !== i)
                             : [...cur, i].slice(-q.k);
@@ -3342,9 +3357,9 @@
                     const a = state.answers[q.id];
                     if (q.t === "scale")
                         return a === 2 ? "In between" : q.ends[a < 2 ? 0 : 1];
-                    return (q.t === "one" ? rankedPicks(q) : a)
+                    return currentPicks(q)
                         .map((i) => q.o[i][0])
-                        .join(q.t === "one" ? "; then " : "; ");
+                        .join(equalPicks(q) ? "; " : "; then ");
                 };
                 const topAnswers = (vec, n) =>
                     score(vec, state.answers)
