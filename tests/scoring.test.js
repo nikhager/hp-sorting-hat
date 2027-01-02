@@ -259,10 +259,30 @@ test("every result has a unique name and the expected number of entries", () => 
         [Object.keys(M.TRAITS), 14],
         [M.PATRONUSES.map((p) => p[0]), 30],
         [M.ANIMAGI.map((a) => a[0]), 24],
+        [M.BOGGARTS.map((b) => b[0]), 7],
+        [M.HALLOWS.map((h) => h[0]), 3],
+        [Object.values(M.SCENTS).flatMap((s) => s.map((x) => x[0])), 24],
     ]) {
         assert.equal(list.length, size);
         assert.equal(new Set(list).size, size);
     }
+});
+
+test("every trait a result looks for comes up in some question", () => {
+    const asked = new Set(
+        M.QUESTIONS.flatMap((q) => q.o.flatMap(([, w]) => Object.keys(w))),
+    );
+    const lists = [
+        M.PATRONUSES,
+        M.ANIMAGI,
+        M.CAREERS,
+        M.BOGGARTS,
+        M.HALLOWS,
+        ...Object.values(M.SCENTS),
+    ];
+    for (const [name, traits] of lists.flat())
+        for (const key of Object.keys(M.parseWeights(traits)))
+            assert.ok(asked.has(key), `${name} looks for ${key}`);
 });
 
 test("names keep their capitals mid-sentence", () => {

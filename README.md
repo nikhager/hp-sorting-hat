@@ -10,7 +10,7 @@ Most sorting quizzes offer four answers for four houses, so it's easy to see whi
 
 - **House**, with the answers that weighed most. A near-tie triggers one extra question, and your choice settles it.
 - **Wand**, from 38 woods and three cores, with length and flexibility, drawn to scale.
-- **Everything else:** Patronus, Animagus form, Boggart, Amortentia, predicted grades, Quidditch position, pet and career.
+- **Everything else:** Patronus, Animagus form, Boggart, Hallow, Amortentia, predicted grades, Quidditch position, pet and career.
 - **Percentage fits** for houses, traits, woods, cores, Patronuses, Animagus forms, careers, subjects, Quidditch positions and pets, behind toggles.
 
 ## How the scoring works
