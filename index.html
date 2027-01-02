@@ -625,6 +625,7 @@
                 }
                 .wand.waiting .inner > :not(.says) {
                     opacity: 0;
+                    pointer-events: none;
                 }
                 .lead {
                     font-size: 20px;
@@ -3017,11 +3018,11 @@
                 },
                 almost: [
                     (wood) =>
-                        `I confess, I had the ${wood} in mind for you. A fine wand. But it would have agreed with everything you said.`,
+                        `I confess, I had the ${wood} in mind for you. A fine wand. But it would have agreed with everything you said. This one will not.`,
                     (wood) =>
-                        `I did wonder about the ${wood}. You were rather taken with it, weren't you? This one, however, has its reasons.`,
+                        `I did wonder about the ${wood}. It was rather taken with you. This one, however, has its reasons.`,
                     (wood) =>
-                        `I had very nearly wrapped the ${wood}. It would have served you well enough, and you would never have known what you had missed.`,
+                        `I had very nearly wrapped the ${wood}. It would have served you well enough. But this one would not hear of it.`,
                 ],
                 wood: {
                     Acacia: "It is a private sort of wand, and it will not perform for company. I rather think you understand that.",
@@ -3069,7 +3070,7 @@
                         "You often know what a person is about to say. So does this. You may find that the pair of you unsettle people.",
                     Spruce: "It can tell when you are nervous, and I'm afraid it takes advantage. Laugh at it. It likes that.",
                     Sycamore:
-                        "Do not let it grow bored. I mean that quite seriously. They have been known to smoke.",
+                        "Do not let it grow bored. I mean that quite seriously. Sycamore has been known to smoke.",
                     Vine: "It stirred when you came through the door. There is more to you than you let people see, and it would like to see the rest.",
                     Walnut: "It will do anything you are clever enough to ask of it. Anything at all. I would think carefully about what you ask.",
                     Willow: "You doubt yourself a little. You hide it well, but not from willow. It has always preferred those with a long way still to go.",
