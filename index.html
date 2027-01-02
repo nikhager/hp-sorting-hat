@@ -307,7 +307,7 @@
                 id="wall"
                 role="img"
                 aria-label="Rows of lit candles at night"
-                preserveAspectRatio="xMidYMid slice"
+                preserveAspectRatio="xMidYMax slice"
                 viewBox="0 0 1200 400"
             ></svg>
             <div class="in">
@@ -2620,7 +2620,7 @@
                         ],
                     ];
                     let h =
-                        '<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0a0e20"/><stop offset="1" stop-color="#1b2045"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffcf7a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".2"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient><linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ff9a2e"/><stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#fff3c4"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset=".8" style="stop-color:var(--bg);stop-opacity:0"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient></defs><rect width="1200" height="400" fill="url(#night)"/>';
+                        '<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0a0e20"/><stop offset="1" stop-color="#1b2045"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffcf7a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".2"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient><linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ff9a2e"/><stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#fff3c4"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset=".8" style="stop-color:var(--bg);stop-opacity:0"/><stop offset=".97" style="stop-color:var(--bg)"/></linearGradient></defs><rect width="1200" height="400" fill="url(#night)"/>';
                     rows.forEach(
                         ([base, wide, short, extra, size, bright, wax], i) => {
                             let bodies = "",
@@ -2668,7 +2668,7 @@
                     );
                     art.hall =
                         h +
-                        '<rect width="1200" height="400" fill="url(#fade)"/>';
+                        '<rect width="1200" height="402" fill="url(#fade)"/>';
                 }
 
                 // A forest under the moon: five rows of pines, far to near, with mist between them
