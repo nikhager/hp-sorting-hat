@@ -106,6 +106,8 @@ test("the Hat thinks out loud before the first reveal, and only then", async ({
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.clock.install();
     await open(page, { finished: true });
+    // Time stands still from here, except where the test moves it on
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
     await seeResults(page);
     const house = page.locator("#report h1");
     const typed = () =>
@@ -136,8 +138,32 @@ test("the Hat thinks out loud before the first reveal, and only then", async ({
         await button(page, "Back to the start").click();
         if (reload) await page.reload();
         await button(page, "See my results").click();
+        await expect(page.locator("#results")).not.toHaveClass(/thinking/);
         await expect(house).toBeVisible();
     }
+});
+
+test("results still open when every Hat question was skipped after a reveal", async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page);
+    await page.evaluate(
+        (ids) =>
+            localStorage.setItem(
+                "sorting-hat-progress",
+                JSON.stringify({
+                    answers: { w1: 0 },
+                    skipped: Object.fromEntries(ids.map((id) => [id, 1])),
+                    revealed: "Ravenclaw",
+                }),
+            ),
+        QUESTIONS.filter((q) => q.c === 0).map((q) => q.id),
+    );
+    await page.reload();
+    await button(page, "See results so far").click();
+    await expect(page.locator(".wand")).toBeVisible();
+    await expect(button(page, "Copy my results")).toBeVisible();
 });
 
 test("a single chapter ends on its own results", async ({ page }) => {

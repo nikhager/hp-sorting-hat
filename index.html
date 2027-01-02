@@ -4002,7 +4002,7 @@
                             ? scoreHouses(answers, state.tie).r[0].x
                             : null,
                         firstReveal =
-                            chapterDone(0) && house !== state.revealed,
+                            house && chapterDone(0) && house !== state.revealed,
                         still = matchMedia("(prefers-reduced-motion: reduce)");
                     const colors = () =>
                         setScene(
@@ -4010,7 +4010,7 @@
                                 ? HOUSES[house].scene
                                 : themed("candles"),
                         );
-                    if (chapterDone(0)) state.revealed = house;
+                    if (firstReveal) state.revealed = house;
                     showScreen("results");
                     $("results").classList.remove("thinking", "revealed");
                     if (firstReveal && !still.matches) {
