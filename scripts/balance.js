@@ -16,25 +16,27 @@ const check = (ok, msg) => {
     if (!ok) failed = true;
 };
 
-for (const seconds of [0, 0.6]) {
+for (const [name, chance, size] of [
+    ["one answer each", 0],
+    ["two answers ranked on 60% of questions", 0.6, 2],
+    ["every answer ranked", 1, Infinity],
+]) {
     const T = { house: {}, core: {}, wood: {}, patronus: {} },
         add = (g, k) => {
             T[g][k] = (T[g][k] || 0) + 1;
         };
     for (let i = 0; i < runs; i++) {
-        const a = M.randomAnswers(seconds),
+        const a = M.randomAnswers(chance, size),
             w = M.wand(a);
         add("house", M.houses(a).r[0].x);
         add("core", w.c[0].x);
         add("wood", w.w[0].x[0]);
         add("patronus", M.rank(M.PAT, a)[0].x[0]);
     }
-    console.log(
-        `\n=== ${runs} random runs, ${seconds ? "close seconds on 60% of questions" : "no close seconds"} ===`,
-    );
+    console.log(`\n=== ${runs} random runs, ${name} ===`);
     show("Houses", T.house);
     show("Cores", T.core);
-    if (!seconds) {
+    if (!chance) {
         show("Woods", T.wood);
         show("Patronuses", T.patronus);
     }
