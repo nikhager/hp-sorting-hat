@@ -323,7 +323,7 @@
                         <p class="small">
                             About 12 minutes. Pick what you'd really do, not
                             what sounds best. Skip anything that doesn't fit, or
-                            add a close second when multiple answers are true.
+                            rank your answers when multiple answers are true.
                         </p>
                     </div>
                     <button class="main" id="go">Begin</button>
@@ -332,7 +332,7 @@
                     <button class="quiet" id="see" hidden>
                         See results so far</button
                     ><button class="quiet" id="rv" hidden>
-                        Add close seconds to my answers</button
+                        Rank my answers</button
                     ><button class="quiet" id="wipe" hidden>Start over</button>
                 </div>
                 <div class="ch" id="chs"></div>
@@ -430,16 +430,28 @@
                     color: var(--deep);
                     border-color: var(--acc);
                 }
-                .o.ru {
-                    border: 2px dashed var(--acc);
+                .ranks .o {
+                    display: grid;
+                    grid-template-columns: 28px 1fr;
+                    gap: 14px;
+                    align-items: center;
                 }
-                .o.ru::after {
-                    content: "Close second";
-                    display: block;
-                    font-size: 15px;
+                .ranks .o::before {
+                    content: attr(data-n);
+                    width: 28px;
+                    height: 28px;
+                    border: 1px dashed var(--soft);
+                    border-radius: 50%;
+                    font-size: 17px;
+                    line-height: 26px;
+                    text-align: center;
+                }
+                .ranks .o[aria-pressed="true"]::before {
+                    background: var(--deep);
+                    border: 1px solid var(--deep);
                     color: var(--acc);
                 }
-                #second[aria-pressed="true"] {
+                #rank[aria-pressed="true"] {
                     border-color: var(--acc);
                     color: var(--acc);
                 }
@@ -493,8 +505,8 @@
                 <div class="row">
                     <button class="quiet" id="back">Back</button
                     ><button class="quiet" id="skip">Skip this one</button
-                    ><button class="quiet" id="second" aria-pressed="false">
-                        Add a close second</button
+                    ><button class="quiet" id="rank" aria-pressed="false">
+                        Rank answers</button
                     ><button class="main" id="nextq" hidden>Next</button>
                 </div>
             </div>
@@ -2351,13 +2363,17 @@
             };
 
             // Every score is a z-score against someone answering at random, so no result has a head start.
-            let RU = {}; // optional close seconds: question id -> option index, worth half an answer
+            let RU = {}; // optional rankings: question id -> the picks after the first, best first
             const dot = (a, b) => {
                 let s = 0;
                 for (const k in b) if (a[k]) s += a[k] * b[k];
                 return s;
             };
-            const picks = (q, a) => [].concat(a).map((i) => q.o[i][1]);
+            // Each pick's option index and weight. Every rank counts half as much as the one before.
+            const picks = (q, a) =>
+                q.t === "one"
+                    ? [a, ...(RU[q.id] || [])].map((i, k) => [i, 0.5 ** k])
+                    : [].concat(a).map((i) => [i, 1]);
             function z(vec, ans) {
                 let s = 0,
                     va = 0;
@@ -2369,21 +2385,13 @@
                         n = d.length,
                         m = d.reduce((a, b) => a + b) / n;
                     const v = d.reduce((t, y) => t + (y - m) ** 2, 0) / n;
-                    if (q.t === "one" && RU[id] !== undefined && n > 2) {
-                        const x = d[ans[id]] + 0.5 * d[RU[id]] - 1.5 * m;
-                        s += x;
-                        va += v * (1.25 - 1 / (n - 1));
-                        by.push([q, x]);
-                        continue;
-                    }
-                    const x =
-                        picks(q, ans[id]).reduce((t, o) => t + dot(o, vec), 0) -
-                        q.k * m;
+                    const p = picks(q, ans[id]),
+                        w = p.reduce((t, [, y]) => t + y, 0),
+                        w2 = p.reduce((t, [, y]) => t + y * y, 0);
+                    const x = p.reduce((t, [i, y]) => t + y * (d[i] - m), 0);
                     s += x;
-                    va +=
-                        (((q.k * d.reduce((t, y) => t + (y - m) ** 2, 0)) / n) *
-                            (n - q.k)) /
-                        (n - 1);
+                    // The exact variance when the picks are drawn at random without repeats.
+                    va += v * (w2 - (w * w - w2) / (n - 1));
                     by.push([q, x]);
                 }
                 const sd = Math.sqrt(va) || 1;
@@ -2435,8 +2443,17 @@
                             o.a[q.id] = a;
                     } else if (ok(q, a)) {
                         o.a[q.id] = a;
-                        const b = obj(s.r)[q.id];
-                        if (q.t === "one" && ok(q, b) && b !== a) o.r[q.id] = b;
+                        // Older versions saved one close second as a bare index: it becomes rank 2.
+                        const b = obj(s.r)[q.id],
+                            r = Number.isInteger(b) ? [b] : b;
+                        if (
+                            q.t === "one" &&
+                            Array.isArray(r) &&
+                            r.length &&
+                            r.every((i) => ok(q, i)) &&
+                            new Set([a, ...r]).size === r.length + 1
+                        )
+                            o.r[q.id] = r;
                     }
                     if (o.a[q.id] === undefined && obj(s.skip)[q.id])
                         o.skip[q.id] = 1;
@@ -2513,7 +2530,7 @@
                     a: {},
                     r: {},
                     skip: {},
-                    two: false,
+                    two: false, // ranking is on (named for the close second it replaced)
                     rev: false,
                     tie: null,
                     part: null,
@@ -2882,30 +2899,42 @@
                     show("quiz");
                     $("q").focus({ preventScroll: true });
                 }
+                // The picks for a single-answer question, best first.
+                const ranked = (q) =>
+                    S.a[q.id] === undefined
+                        ? []
+                        : [S.a[q.id], ...(S.r[q.id] || [])];
                 function paint(q) {
                     const one = q && q.t === "one",
-                        two = one && (S.two || S.rev),
-                        m = q && S.a[q.id];
-                    $("second").hidden = !one || S.rev;
-                    $("second").setAttribute("aria-pressed", !!S.two);
+                        ranking = one && (S.two || S.rev),
+                        mine = one ? ranked(q) : [];
+                    $("rank").hidden = !one || S.rev;
+                    $("rank").setAttribute("aria-pressed", !!S.two);
                     $("skip").hidden = !!S.rev;
-                    $("nextq").hidden = !q || m === undefined;
-                    if (two)
-                        $("hint").textContent =
-                            m === undefined
-                                ? "Pick your answer first, then your close second."
-                                : S.r[q.id] === undefined
-                                  ? "Now pick a close second, or go to the next question. Tap your answer again to change it."
-                                  : "Your close second counts for half.";
-                    else if (one) $("hint").textContent = "";
-                    if (one)
-                        for (const b of $("opts").querySelectorAll("button")) {
-                            b.setAttribute("aria-pressed", +b.dataset.i === m);
-                            b.classList.toggle(
-                                "ru",
-                                +b.dataset.i === S.r[q.id],
+                    $("nextq").hidden = !q || S.a[q.id] === undefined;
+                    if (!one) return;
+                    const numbers = ranking || mine.length > 1;
+                    $("opts").classList.toggle("ranks", numbers);
+                    $("hint").textContent = !numbers
+                        ? ""
+                        : !ranking
+                          ? "Your ranking still counts. Tap an answer to replace it."
+                          : mine.length === 1
+                            ? "Tap another to rank it second, or go to the next question. Tap again to remove."
+                            : mine.length
+                              ? `${mine.length} of ${q.o.length} ranked. Each counts half as much as the last. Tap again to remove.`
+                              : "Tap your answers in order, best first. Rank one, a few or all of them.";
+                    for (const b of $("opts").querySelectorAll("button")) {
+                        const n = mine.indexOf(+b.dataset.i) + 1;
+                        b.setAttribute("aria-pressed", n > 0);
+                        b.dataset.n = n || "";
+                        if (numbers && n)
+                            b.setAttribute(
+                                "aria-label",
+                                `Number ${n}: ${b.textContent}`,
                             );
-                        }
+                        else b.removeAttribute("aria-label");
+                    }
                 }
                 // After a new answer: on to the next unanswered question, this chapter first.
                 function onward(from) {
@@ -2918,13 +2947,12 @@
                             next();
                     n ? ask(n.id) : finish();
                 }
-                // The Next button: one question forward, answered or not.
+                // The Next button: one question forward within the section, answered or not.
                 function step(from) {
                     const l = S.rev ? rv() : Q,
                         n = l[l.findIndex((q) => q.id === from) + 1];
-                    if (n) return ask(n.id);
-                    const u = S.rev ? null : next();
-                    u ? ask(u.id) : finish();
+                    if (n && (S.rev || n.c === QI[from].c)) return ask(n.id);
+                    S.rev ? finish() : onward(from);
                 }
                 $("opts").onclick = (e) => {
                     const b = e.target.closest("button");
@@ -2937,24 +2965,18 @@
                         i = +b.dataset.i;
                     let a = i;
                     if (q.t === "one" && (S.two || S.rev)) {
-                        const m = S.a[q.id];
-                        if (m === undefined) {
-                            S.a[q.id] = i;
-                            delete S.skip[q.id];
-                        } else if (i === m) {
-                            delete S.a[q.id];
-                            delete S.r[q.id];
-                        } else if (i === S.r[q.id]) delete S.r[q.id];
-                        else {
-                            S.r[q.id] = i;
-                            save();
-                            paint(q);
-                            return later(() => onward(q.id), 320);
-                        }
+                        const was = ranked(q),
+                            [first, ...rest] = was.includes(i)
+                                ? was.filter((x) => x !== i)
+                                : [...was, i];
+                        delete S.a[q.id];
+                        delete S.r[q.id];
+                        if (first !== undefined) S.a[q.id] = first;
+                        if (rest.length) S.r[q.id] = rest;
+                        delete S.skip[q.id];
                         save();
                         return paint(q);
                     }
-                    if (S.r[q.id] === i) delete S.r[q.id];
                     if (q.k > 1) {
                         const full = S.a[q.id],
                             cur =
@@ -2981,8 +3003,11 @@
                         return full ? paint(q) : later(() => onward(q.id), 190);
                     }
                     S.a[q.id] = a;
+                    const had = S.r[q.id];
+                    delete S.r[q.id]; // one tap replaces a whole ranking
                     delete S.skip[q.id];
                     save();
+                    if (had) paint(q);
                     for (const x of $("opts").querySelectorAll("button"))
                         x.setAttribute("aria-pressed", x === b);
                     later(() => onward(q.id), 190);
@@ -2998,7 +3023,7 @@
                     delete S.r[S.at];
                     onward(S.at);
                 };
-                $("second").onclick = () => {
+                $("rank").onclick = () => {
                     S.two = !S.two;
                     save();
                     paint(QI[S.at]);
@@ -3119,15 +3144,9 @@
                     const a = S.a[q.id];
                     if (q.t === "scale")
                         return a === 2 ? "In between" : q.ends[a < 2 ? 0 : 1];
-                    return (
-                        []
-                            .concat(a)
-                            .map((i) => q.o[i][0])
-                            .join("; ") +
-                        (S.r[q.id] !== undefined
-                            ? `, with a close second: ${q.o[S.r[q.id]][0]}`
-                            : "")
-                    );
+                    return (q.t === "one" ? ranked(q) : a)
+                        .map((i) => q.o[i][0])
+                        .join(q.t === "one" ? "; then " : "; ");
                 };
                 const why = (vec, n) =>
                     z(vec, S.a)
