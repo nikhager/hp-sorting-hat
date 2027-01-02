@@ -13,10 +13,10 @@ const fresh = () => ({
 const near = (actual, expected) =>
     assert.ok(Math.abs(actual - expected) < 1e-9);
 
-const VEC = M.V(
+const VEC = M.parseWeights(
     "N A1.31 C.77 L1.13 P.59 K1.7 W.91 I.43 R1.9 S.67 F1.47 H.83 D1.09 O2.3 Z.71 u.37 d.53 p.61",
 );
-const ONE = M.Q.filter((q) => q.t === "one");
+const ONE = M.QUESTIONS.filter((q) => q.t === "one");
 
 /** Every way to pick `size` of `n` options: in order for a ranking, otherwise as sets. */
 function everyPick(n, size, ordered, from = []) {
@@ -30,9 +30,11 @@ function everyPick(n, size, ordered, from = []) {
 
 /** The z-score of one question, answered with these picks, best first. */
 function score(q, picks) {
-    M.setRanks(q.k === 1 && picks.length > 1 ? { [q.id]: picks.slice(1) } : {});
-    const result = M.z(VEC, { [q.id]: q.k === 1 ? picks[0] : picks });
-    M.setRanks({});
+    M.setRunnersUp(
+        q.k === 1 && picks.length > 1 ? { [q.id]: picks.slice(1) } : {},
+    );
+    const result = M.score(VEC, { [q.id]: q.k === 1 ? picks[0] : picks });
+    M.setRunnersUp({});
     return result.z;
 }
 
@@ -43,7 +45,7 @@ const values = (q) =>
     );
 
 test("random answers score 0 on average with a spread of 1, for every question and ranking length", () => {
-    for (const q of M.Q) {
+    for (const q of M.QUESTIONS) {
         const sizes = q.t === "one" ? q.o.map((_, i) => i + 1) : [q.k];
         for (const size of sizes) {
             const scores = everyPick(q.o.length, size, q.k === 1).map((p) =>
@@ -86,9 +88,9 @@ test("ranking two answers scores the same as the old close second", () => {
 
 test("a question that can't tell its answers apart adds nothing", () => {
     const q = ONE[0];
-    M.setRanks({ [q.id]: [1, 2] });
-    assert.deepEqual(M.z({}, { [q.id]: 0 }), { z: 0, by: [[q, 0]] });
-    M.setRanks({});
+    M.setRunnersUp({ [q.id]: [1, 2] });
+    assert.deepEqual(M.score({}, { [q.id]: 0 }), { z: 0, by: [[q, 0]] });
+    M.setRunnersUp({});
 });
 
 test("fit is 50% for no particular match and stays within 1 to 99", () => {
@@ -103,9 +105,9 @@ test("in a near-tie the chosen house always wins; otherwise the choice is ignore
     let clear = 0;
     for (let i = 0; i < 400; i++) {
         const answers = M.randomAnswers();
-        const before = M.houses(answers);
+        const before = M.scoreHouses(answers);
         for (const pick of before.key.split("|")) {
-            const after = M.houses(answers, { key: before.key, pick });
+            const after = M.scoreHouses(answers, { key: before.key, pick });
             assert.equal(after.used, before.near);
             assert.equal(after.r[0].x, before.near ? pick : before.r[0].x);
         }
@@ -153,7 +155,7 @@ test("a broken ranking is dropped and the first choice is kept", () => {
             { ...fresh(), answers: { s1: 2 } },
         );
     // Only answered single-answer questions can hold a ranking.
-    const scale = M.Q.find((q) => q.t === "scale").id;
+    const scale = M.QUESTIONS.find((q) => q.t === "scale").id;
     assert.deepEqual(
         M.cleanState(
             {
@@ -198,11 +200,11 @@ test("broken or outdated saved progress is dropped", () => {
 
 test("every result has a unique name and the expected number of entries", () => {
     for (const [list, size] of [
-        [M.Q.map((q) => q.id), 46],
+        [M.QUESTIONS.map((q) => q.id), 46],
         [M.WOODS.map((w) => w[0]), 38],
         [Object.keys(M.CORES), 3],
-        [Object.keys(M.TR), 14],
-        [M.PAT.map((p) => p[0]), 30],
+        [Object.keys(M.TRAITS), 14],
+        [M.PATRONUSES.map((p) => p[0]), 30],
     ]) {
         assert.equal(list.length, size);
         assert.equal(new Set(list).size, size);
@@ -210,9 +212,9 @@ test("every result has a unique name and the expected number of entries", () => 
 });
 
 test("names keep their capitals mid-sentence", () => {
-    const names = [...M.WOODS, ...M.PAT, ...M.JOBS].map((x) => x[0]);
+    const names = [...M.WOODS, ...M.PATRONUSES, ...M.CAREERS].map((x) => x[0]);
     assert.deepEqual(
-        names.filter((n) => M.low(n) === n),
+        names.filter((n) => M.midSentence(n) === n),
         [
             "English oak",
             "Auror",
@@ -223,9 +225,9 @@ test("names keep their capitals mid-sentence", () => {
             "Wizengamot advocate",
         ],
     );
-    assert.equal(M.low("Red fox"), "red fox");
+    assert.equal(M.midSentence("Red fox"), "red fox");
     assert.equal(
-        M.low("Head of a Ministry department"),
+        M.midSentence("Head of a Ministry department"),
         "head of a Ministry department",
     );
 });
