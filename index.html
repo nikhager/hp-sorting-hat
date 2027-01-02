@@ -3110,6 +3110,8 @@
                         else b.removeAttribute("aria-label");
                     }
                 }
+                // Someone who picked a single chapter sees their results at the end of it.
+                let oneChapter = false;
                 // After a new answer: on to the next unanswered question, this chapter first.
                 function onward(from) {
                     if (state.reviewing) return step(from);
@@ -3120,7 +3122,7 @@
                                 (q) => q.c === c && !isDone(q),
                             ) ||
                             CHAPTERS[c].q.find((q) => !isDone(q)) ||
-                            nextUnanswered();
+                            (oneChapter ? null : nextUnanswered());
                     n ? showQuestion(n.id) : finish();
                 }
                 // The Next button: one question forward within the chapter, answered or not.
@@ -3243,6 +3245,7 @@
                         state = fresh();
                         syncRunnersUp();
                     }
+                    oneChapter = false;
                     const n = nextUnanswered();
                     n ? showQuestion(n.id) : finish();
                 };
@@ -3265,6 +3268,7 @@
                         state.partial = null;
                         state.seed = (Math.random() * 1e9) | 0;
                     }
+                    oneChapter = true;
                     showQuestion(c.q.find((q) => !isDone(q)).id);
                 };
                 addEventListener("keydown", (e) => {
@@ -3558,7 +3562,7 @@
                     ).join("");
                     return (
                         buttons &&
-                        `<section><div class="inner" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds results, and sharpens the ones above.</p><div class="row" id="unopened">${buttons}</div></div></section>`
+                        `<section><div class="inner" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds more results. Every answer counts towards all of them, so the ones above can still change.</p><div class="row" id="unopened">${buttons}</div></div></section>`
                     );
                 }
                 function showResults() {

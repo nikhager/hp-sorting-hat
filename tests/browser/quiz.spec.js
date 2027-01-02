@@ -94,6 +94,26 @@ test("the whole quiz can be played from Begin to the results", async ({
     await expectToFit(page);
 });
 
+test("a single chapter ends on its own results", async ({ page }) => {
+    await open(page);
+    await button(page, "Start here").nth(1).click();
+    for (const q of QUESTIONS.filter((q) => q.c === 1)) {
+        await expect(page.locator("#question")).toHaveText(q.q);
+        for (let i = 0; i < q.k; i++) await answers(page).nth(i).click();
+    }
+    await expect(
+        page.getByRole("heading", { name: / inches, / }),
+    ).toBeVisible();
+    await expect(page.locator("#report .hero")).toHaveCount(0);
+    // The results offer the other chapters.
+    await button(page, "After the Feast").click();
+    await expect(page.locator("#position")).toContainText(/1\sof\s12/);
+    // Carrying on from the start page runs through every chapter.
+    await button(page, "Save and leave").click();
+    await button(page, "Carry on").click();
+    await expect(page.locator("#position")).toContainText(/The Hat: 1\sof\s18/);
+});
+
 test("progress is kept after leaving and reloading", async ({ page }) => {
     await open(page);
     await button(page, "Begin").click();
