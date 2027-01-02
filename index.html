@@ -565,7 +565,7 @@
                 .hero h1 {
                     font-size: clamp(54px, 13vw, 104px);
                 }
-                .hero .lead {
+                .lead {
                     font-size: 20px;
                 }
                 .bars {
@@ -703,6 +703,7 @@
                     border-top: 1px solid var(--line);
                 }
                 /* One line per result, so each reads as its own */
+                .animals,
                 .rest dl {
                     display: grid;
                     grid-template-columns: repeat(
@@ -712,8 +713,19 @@
                     gap: 0 44px;
                     margin: 0;
                 }
-                .rest p + dl {
+                .animals + dl {
                     margin-top: 30px;
+                }
+                .animals {
+                    row-gap: 36px;
+                }
+                .animals h2 span {
+                    display: block;
+                    margin-bottom: 8px;
+                    color: var(--soft);
+                    font:
+                        17px/1.35 "Alegreya Sans",
+                        sans-serif;
                 }
                 .rest dl div {
                     padding: 18px 0 24px;
@@ -1418,7 +1430,7 @@
                 },
                 {
                     n: "After the Feast",
-                    d: "12 questions for your Patronus, Boggart, predicted grades, Quidditch position, pet, career and the rest.",
+                    d: "12 questions for your Patronus, Animagus form, Boggart, predicted grades, Quidditch position, pet, career and the rest.",
                     q: [
                         one(
                             "o1",
@@ -1453,15 +1465,28 @@
                             ["Wait at the edge until my eyes adjust", "P S"],
                         ),
                         one(
-                            "o3",
-                            "Which sound do you like best at night?",
-                            ["Rain on a roof", "P W"],
-                            ["A train, a long way off", "H D I"],
-                            ["Something alive, moving outside", "C N"],
-                            ["The building settling", "O D"],
-                            ["The sea", "O H"],
-                            ["Voices downstairs", "L W"],
-                            ["Nothing whatsoever", "S I"],
+                            "o13",
+                            "An Animagus can turn into one particular animal at will. You've learned how, and nobody else knows. What do you use it for first?",
+                            [
+                                "Hearing what people say when I'm not there",
+                                "K C",
+                            ],
+                            [
+                                "Getting somewhere that no person could reach",
+                                "N I",
+                            ],
+                            ["Running flat out, for no reason", "H N"],
+                            ["Keeping watch outside a friend's door", "L S"],
+                            ["Sleeping in a patch of sun", "P W"],
+                            ["Being made a fuss of by strangers", "F W"],
+                            [
+                                "Finding out what the dark looks like to something that can see in it",
+                                "D O",
+                            ],
+                            [
+                                "Winning an argument about whether I could",
+                                "A R",
+                            ],
                         ),
                         one(
                             "o4",
@@ -1995,44 +2020,44 @@
                 ],
             ];
             const WOOD_OFFSETS = {
-                Acacia: -0.29,
-                Alder: -0.37,
-                Apple: -0.4,
+                Acacia: -0.24,
+                Alder: -0.32,
+                Apple: -0.36,
                 Ash: -0.32,
-                Aspen: -0.28,
-                Beech: -0.4,
-                Blackthorn: -0.26,
-                "Black walnut": -0.42,
-                Cedar: -0.49,
-                Cherry: -0.34,
-                Chestnut: -0.27,
-                Cypress: -0.12,
-                Dogwood: -0.58,
-                Ebony: -0.46,
-                Elder: -0.75,
-                Elm: -0.47,
-                "English oak": -0.36,
-                Fir: -0.27,
-                Hawthorn: -0.33,
-                Hazel: -0.26,
-                Holly: -0.25,
-                Hornbeam: -0.35,
-                Larch: -0.34,
-                Laurel: -0.48,
-                Maple: -0.42,
-                Pear: -0.34,
-                Pine: -0.37,
+                Aspen: -0.29,
+                Beech: -0.35,
+                Blackthorn: -0.34,
+                "Black walnut": -0.33,
+                Cedar: -0.52,
+                Cherry: -0.33,
+                Chestnut: -0.3,
+                Cypress: -0.18,
+                Dogwood: -0.61,
+                Ebony: -0.47,
+                Elder: -0.77,
+                Elm: -0.41,
+                "English oak": -0.37,
+                Fir: -0.29,
+                Hawthorn: -0.38,
+                Hazel: -0.25,
+                Holly: -0.33,
+                Hornbeam: -0.32,
+                Larch: -0.29,
+                Laurel: -0.44,
+                Maple: -0.43,
+                Pear: -0.32,
+                Pine: -0.32,
                 Poplar: -0.35,
-                "Red oak": -0.23,
-                Redwood: -0.49,
+                "Red oak": -0.27,
+                Redwood: -0.52,
                 Rowan: -0.37,
-                "Silver lime": -0.53,
-                Spruce: -0.42,
-                Sycamore: -0.29,
-                Vine: -0.37,
-                Walnut: -0.53,
-                Willow: -0.36,
-                Yew: -0.27,
+                "Silver lime": -0.54,
+                Spruce: -0.5,
+                Sycamore: -0.33,
+                Vine: -0.35,
+                Walnut: -0.54,
+                Willow: -0.3,
+                Yew: -0.29,
             };
             const CORES = {
                 "Unicorn hair": {
@@ -2243,6 +2268,129 @@
                     "Border collie",
                     "P.5 A.5 C.6 L.5",
                     "It's already rounded up three Dementors and would like a fourth.",
+                ],
+            ];
+            // name, traits, description
+            const ANIMAGI = [
+                [
+                    "Tabby cat",
+                    "I.8 S.7 K.3",
+                    "Neat, private and completely unimpressed. You'd hear every secret in the castle from a windowsill.",
+                ],
+                [
+                    "Black dog",
+                    "L1 N.6 D.3",
+                    "People would cross the road. The ones who know you would hold the door.",
+                ],
+                [
+                    "Jackdaw",
+                    "C1 F.4 K.3",
+                    "Bright eyes, quick hands, and a hoard you'd be embarrassed to explain.",
+                ],
+                [
+                    "Leopard",
+                    "I.7 S.7 N.4",
+                    "Nobody would ever see you coming, and you'd enjoy that more than you'd admit.",
+                ],
+                [
+                    "Pine marten",
+                    "H.8 N.5 K.4",
+                    "Up the tree, over the roof and gone. Walls would stop being a serious idea.",
+                ],
+                [
+                    "Stag",
+                    "R.9 N.5 A.3",
+                    "You'd stand where you meant to stand. Doorways would be a problem.",
+                ],
+                [
+                    "Mountain goat",
+                    "I.8 N.7 H-.2",
+                    "You'd go where the path gave up. You do that already.",
+                ],
+                [
+                    "Mole",
+                    "P1 S.4 C.4",
+                    "Unglamorous, and the only one who knows how the whole place connects.",
+                ],
+                [
+                    "Bat",
+                    "O1 D.7",
+                    "You'd finally be using the sense you've always trusted.",
+                ],
+                [
+                    "Grass snake",
+                    "K.9 S.7",
+                    "Harmless, as it happens. You'd let people wonder.",
+                ],
+                [
+                    "Peregrine falcon",
+                    "A1.1 N.5",
+                    "Patience, height, and then a great deal of speed in one direction.",
+                ],
+                [
+                    "Mule",
+                    "R.8 P.7 H-.6",
+                    "It carries more than anyone asked, and it will not be told.",
+                ],
+                [
+                    "Red squirrel",
+                    "A.6 H.6 F.4",
+                    "Always busy, always planning for a winter that nobody else has mentioned.",
+                ],
+                [
+                    "Golden retriever",
+                    "W1.1 L.5",
+                    "The worst disguise imaginable. You'd greet everybody.",
+                ],
+                [
+                    "Crow",
+                    "D.7 C.6 K.5",
+                    "Clever company for a graveyard, and better at puzzles than most of the staff.",
+                ],
+                [
+                    "Seal",
+                    "F.6 W.5 H.5",
+                    "Ridiculous on land, and a different animal the moment nobody's watching.",
+                ],
+                [
+                    "Tawny owl",
+                    "O.7 S.5 P.5",
+                    "You'd sit very still and know things.",
+                ],
+                [
+                    "Parrot",
+                    "F1.2 K.2",
+                    "You'd be meant to lie low. You'd last about four minutes.",
+                ],
+                [
+                    "Beaver",
+                    "P.6 A.7 L.3",
+                    "You'd become an animal for the afternoon and come back having built something.",
+                ],
+                [
+                    "Field mouse",
+                    "S.5 W.5 O.4 N-.6",
+                    "Small, careful, and in every room that matters.",
+                ],
+                [
+                    "Garden spider",
+                    "P.8 K.6 D.4",
+                    "One thread at a time. Everything would come to you in the end.",
+                ],
+                [
+                    "Tiger",
+                    "A.8 N.7 S.2",
+                    "It isn't subtle. It doesn't have to be.",
+                ],
+                [
+                    "Fox terrier",
+                    "N.8 L.6 F.5 P-.4",
+                    "Small, loud and ready to take on something nine times your size.",
+                ],
+                [
+                    "Salamander",
+                    "H1 I.4 D.3",
+                    "You'd be at home in two worlds, and hard to hold on to in either.",
                 ],
             ];
             const SUBJECTS = [
@@ -3473,6 +3621,7 @@
                     const summary = [],
                         fits = [];
                     const patronuses = rank(PATRONUSES, answers),
+                        animagi = rank(ANIMAGI, answers),
                         careers = rank(CAREERS, answers),
                         positions = rank(POSITIONS, answers),
                         pets = rank(PETS, answers),
@@ -3497,11 +3646,13 @@
                     const best = grades.slice().sort((x, y) => y[2] - x[2])[0];
                     summary.push(
                         `Patronus: ${patronuses[0].x[0]} (almost ${patronuses[1].x[0]})`,
+                        `Animagus form: ${animagi[0].x[0]} (almost ${animagi[1].x[0]})`,
                         `Career: ${careers[0].x[0]}; Quidditch: ${position[0]}; pet: ${pet[0]}`,
                         `Best subject: ${best[0]}`,
                     );
                     fits.push(
                         `Patronuses: ${fitList(topFits(patronuses, 5))}`,
+                        `Animagus forms: ${fitList(topFits(animagi, 5))}`,
                         `Careers: ${fitList(topFits(careers, 5))}`,
                         `Quidditch: ${fitList(topFits(positions, 3))}`,
                         `Pets: ${fitList(topFits(pets, 3))}`,
@@ -3548,12 +3699,29 @@
                     ]
                         .map((pair) => pair.filter(Boolean))
                         .filter((pair) => pair.length);
-                    const html = `<section class="rest"><div class="inner"><h2>Your Patronus is ${/^[AEIOU]/.test(patronuses[0].x[0]) ? "an" : "a"} ${midSentence(patronuses[0].x[0])}</h2><p style="font-size:20px">${patronuses[0].x[2]}</p><p class="small">It flickered first as ${/^[AEIOU]/.test(patronuses[1].x[0]) ? "an" : "a"} ${midSentence(patronuses[1].x[0])}, then ${/^[AEIOU]/.test(patronuses[2].x[0]) ? "an" : "a"} ${midSentence(patronuses[2].x[0])}.</p>${pairs.map((pair) => `<dl>${pair.map(([label, result, note]) => `<div><dt>${label}</dt><dd><b>${result}</b>${note}</dd></div>`).join("")}</dl>`).join("")}<h3 class="grades-title">Predicted grades</h3><div class="grades">${grades.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
-                        "Patronus, career and other fits",
+                    // "an otter" or "a hare", with a capital when it starts a sentence
+                    const withArticle = (name) =>
+                        `${/^[AEIOU]/.test(name) ? "an" : "a"} ${midSentence(name)}`;
+                    const animal = (label, [name, , note], almost) =>
+                        `<div><h2><span>${label} </span>${withArticle(name).replace(/^a/, "A")}</h2><p class="lead">${note}</p><p class="small">${almost}</p></div>`;
+                    const html = `<section class="rest"><div class="inner"><div class="animals">${animal(
+                        "Your Patronus",
+                        patronuses[0].x,
+                        `It flickered first as ${withArticle(patronuses[1].x[0])}, then ${withArticle(patronuses[2].x[0])}.`,
+                    )}${animal(
+                        "Your Animagus form",
+                        animagi[0].x,
+                        `It could nearly have been ${withArticle(animagi[1].x[0])} or ${withArticle(animagi[2].x[0])}.`,
+                    )}</div>${pairs.map((pair) => `<dl>${pair.map(([label, result, note]) => `<div><dt>${label}</dt><dd><b>${result}</b>${note}</dd></div>`).join("")}</dl>`).join("")}<h3 class="grades-title">Predicted grades</h3><div class="grades">${grades.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
+                        "Patronus, Animagus, career and other fits",
                         fitBars(
                             "Ten closest Patronuses",
                             topFits(patronuses, 10),
                         ) +
+                            fitBars(
+                                "Ten closest Animagus forms",
+                                topFits(animagi, 10),
+                            ) +
                             fitBars(
                                 "Ten closest careers",
                                 topFits(careers, 10),
