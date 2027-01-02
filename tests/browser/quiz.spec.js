@@ -44,7 +44,7 @@ async function expectToFit(page) {
         if (document.documentElement.scrollWidth > width)
             found.push("the page scrolls sideways");
         for (const el of document.querySelectorAll(
-            "button, select, summary, .more-links a",
+            "button, select, summary, .more-link a",
         )) {
             if (!el.checkVisibility()) continue;
             const box = el.getBoundingClientRect();
@@ -91,8 +91,13 @@ test("the whole quiz can be played from Begin to the results", async ({
     );
     await expect(page.locator(".hero .says")).toContainText(/Better be/);
     await expect(page.locator(".wand .says")).toContainText(/Try this one/);
-    const links = page.locator(".more-links a");
+    // The links to the official site sit in the toggles, under the fits they explain.
+    const links = page.locator(".more-link a");
     await expect(links).toHaveCount(10);
+    await expect(links.first()).toBeHidden();
+    for (const toggle of await page.locator("#report summary").all())
+        await toggle.click();
+    await expect(links.first()).toBeVisible();
     for (const link of await links.all()) {
         await expect(link).toHaveAttribute(
             "href",
