@@ -396,9 +396,6 @@
                     width: 100%;
                     height: var(--full);
                 }
-                #exit {
-                    flex: none;
-                }
                 @media (max-width: 600px) {
                     #shelf.soft:not(.open) {
                         height: 84px;
@@ -435,10 +432,8 @@
                     background: var(--acc);
                     transition: width 0.3s;
                 }
-                #top {
-                    flex-wrap: nowrap;
-                    justify-content: space-between;
-                    margin-bottom: 26px;
+                #where {
+                    margin-bottom: 20px;
                 }
                 #opts {
                     display: grid;
@@ -539,10 +534,7 @@
                 ></svg>
             </div>
             <div class="in">
-                <div class="row" id="top">
-                    <span class="small" id="where"></span
-                    ><button class="quiet" id="exit">Save and leave</button>
-                </div>
+                <div class="small" id="where"></div>
                 <h1 id="q" tabindex="-1"></h1>
                 <p id="hint" class="small" role="status"></p>
                 <div id="opts" role="group" aria-labelledby="q"></div>
@@ -551,6 +543,7 @@
                     ><button class="quiet" id="skip">Skip this one</button
                     ><button class="quiet" id="rank" aria-pressed="false">
                         Rank answers</button
+                    ><button class="quiet" id="exit">Save and leave</button
                     ><button class="main" id="nextq" hidden>Next</button>
                 </div>
             </div>
