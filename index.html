@@ -821,7 +821,7 @@
 
         <script id="core">
             // Traits: N nerve, A ambition, C curiosity, L loyalty, P patience, K cunning, W warmth, I independence,
-            // R principle, S self-control, F exuberance, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
+            // R principle, S self-control, F theatricality, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
             // Longer lowercase keys link one answer to one result: gc for Chaser, xb for a subject, ba for a Boggart, ha for a Hallow.
             const parseWeights = (s) => {
                 const o = {};
@@ -1596,26 +1596,38 @@
                             ],
                         ),
                         one(
-                            "o7",
-                            "It's a warm afternoon and you're nearly asleep in a Hogwarts lesson. What wakes you up?",
-                            ["Something in a crate, breathing", "N P xb2"],
-                            ["Something in a cauldron, hissing", "S P xp2"],
+                            "o16",
+                            "You're early for a lesson, and the classroom is empty. What do you go and look at?",
                             [
-                                "A dead language that suddenly makes sense",
+                                "A crate with holes in the lid, and something breathing inside",
+                                "N P xb2",
+                            ],
+                            [
+                                "A cauldron left simmering, with no label",
+                                "S P xp2",
+                            ],
+                            [
+                                "A stone carved with writing nobody has translated",
                                 "C P xr2",
                             ],
-                            ["Someone saying the word duel", "N A xd2"],
                             [
-                                "A plant that has hold of someone's sleeve",
+                                "A cabinet that rattles whenever you step closer",
+                                "N A xd2",
+                            ],
+                            [
+                                "A plant that turns to follow you round the room",
                                 "P C xh2",
                             ],
-                            ["A teacup that's growing fur", "S A xt2"],
                             [
-                                "An argument about whose fault a war was",
+                                "A teacup that's halfway to being a mouse",
+                                "S A xt2",
+                            ],
+                            [
+                                "A map where half the names have been crossed out",
                                 "R C xy2",
                             ],
                             [
-                                "A prediction that's a bit too accurate",
+                                "A crystal ball somebody forgot to cover",
                                 "O D xv2",
                             ],
                         ),
@@ -2077,44 +2089,44 @@
                 ],
             ];
             const WOOD_OFFSETS = {
-                Acacia: -0.24,
-                Alder: -0.3,
-                Apple: -0.39,
-                Ash: -0.29,
-                Aspen: -0.34,
-                Beech: -0.35,
-                Blackthorn: -0.29,
-                "Black walnut": -0.34,
-                Cedar: -0.53,
-                Cherry: -0.33,
-                Chestnut: -0.34,
-                Cypress: -0.18,
-                Dogwood: -0.56,
-                Ebony: -0.49,
-                Elder: -0.77,
-                Elm: -0.41,
-                "English oak": -0.4,
-                Fir: -0.27,
-                Hawthorn: -0.34,
-                Hazel: -0.19,
-                Holly: -0.3,
-                Hornbeam: -0.36,
-                Larch: -0.33,
-                Laurel: -0.48,
-                Maple: -0.45,
-                Pear: -0.28,
-                Pine: -0.37,
-                Poplar: -0.33,
+                Acacia: -0.29,
+                Alder: -0.36,
+                Apple: -0.38,
+                Ash: -0.32,
+                Aspen: -0.33,
+                Beech: -0.34,
+                Blackthorn: -0.25,
+                "Black walnut": -0.37,
+                Cedar: -0.55,
+                Cherry: -0.29,
+                Chestnut: -0.24,
+                Cypress: -0.19,
+                Dogwood: -0.54,
+                Ebony: -0.41,
+                Elder: -0.78,
+                Elm: -0.43,
+                "English oak": -0.35,
+                Fir: -0.32,
+                Hawthorn: -0.39,
+                Hazel: -0.28,
+                Holly: -0.28,
+                Hornbeam: -0.39,
+                Larch: -0.31,
+                Laurel: -0.51,
+                Maple: -0.47,
+                Pear: -0.33,
+                Pine: -0.36,
+                Poplar: -0.36,
                 "Red oak": -0.25,
-                Redwood: -0.49,
-                Rowan: -0.34,
-                "Silver lime": -0.52,
-                Spruce: -0.43,
-                Sycamore: -0.34,
-                Vine: -0.41,
-                Walnut: -0.54,
-                Willow: -0.34,
-                Yew: -0.3,
+                Redwood: -0.5,
+                Rowan: -0.37,
+                "Silver lime": -0.53,
+                Spruce: -0.4,
+                Sycamore: -0.29,
+                Vine: -0.38,
+                Walnut: -0.55,
+                Willow: -0.29,
+                Yew: -0.27,
             };
             const CORES = {
                 "Unicorn hair": {
@@ -2722,7 +2734,10 @@
                 I: ["Independence", "you'd sooner fail alone than be helped"],
                 R: ["Principle", "you're right, and you make it hard to enjoy"],
                 S: ["Self-control", "nobody can tell when you need something"],
-                F: ["Exuberance", "you joke exactly when you should be honest"],
+                F: [
+                    "Theatricality",
+                    "you joke exactly when you should be honest",
+                ],
                 H: [
                     "Adaptability",
                     "you've adjusted so often that people can't tell what you'd refuse",
@@ -3775,9 +3790,9 @@
                         `Houses: ${result.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
                     );
                     summary.push(
-                        `House: ${first.x} (${result.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${result.used ? ", close call settled by choice" : ""}`,
+                        `House: ${first.x} (then ${second.x})${result.used ? ", close call settled by choice" : ""}`,
                     );
-                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), true)}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
+                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), true)}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}${fitDetails(
                         "House and trait fits",
                         fitBars(
                             "Houses",
