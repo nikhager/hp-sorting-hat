@@ -403,9 +403,14 @@
                     #shelf:not(.open) {
                         height: 56px;
                     }
-                    /* Two even columns; a button left alone fills its row */
+                }
+                /* Two even columns, with Next on a row of its own */
+                @media (max-width: 720px) {
                     #steps button {
                         flex: 1 1 40%;
+                    }
+                    #steps #nextq {
+                        flex-basis: 100%;
                     }
                 }
                 /* A phone on its side has no room for the strip */
