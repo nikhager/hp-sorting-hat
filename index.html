@@ -430,9 +430,20 @@
                     }
                 }
                 .o[aria-pressed="true"] {
-                    background: var(--acc);
-                    color: var(--deep);
+                    background: color-mix(
+                        in srgb,
+                        var(--edge) 32%,
+                        var(--field)
+                    );
                     border-color: var(--acc);
+                    box-shadow: inset 0 0 0 1px var(--acc);
+                }
+                /* High-contrast modes drop the tint and shadow */
+                @media (forced-colors: active) {
+                    .o[aria-pressed="true"] {
+                        outline: 2px solid Highlight;
+                        outline-offset: -4px;
+                    }
                 }
                 .ranks .o {
                     display: grid;
@@ -451,9 +462,9 @@
                     text-align: center;
                 }
                 .ranks .o[aria-pressed="true"]::before {
-                    background: var(--deep);
-                    border: 1px solid var(--deep);
-                    color: var(--acc);
+                    border: 1px solid var(--acc);
+                    background: var(--acc);
+                    color: var(--deep);
                 }
                 #rank[aria-pressed="true"] {
                     border-color: var(--acc);
