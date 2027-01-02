@@ -244,6 +244,13 @@ test('a "pick several" ranking is kept, even with nothing past the picks', () =>
         assert.deepEqual(load(junk), {});
 });
 
+test("the house last revealed is kept only if it's a real one", () => {
+    const load = (revealed) => M.cleanState({ revealed }, fresh()).revealed;
+    assert.equal(load("Ravenclaw"), "Ravenclaw");
+    for (const junk of ["Nowhere", "constructor", 1, null, ["Ravenclaw"]])
+        assert.equal(load(junk), undefined);
+});
+
 test("broken or outdated saved progress is dropped", () => {
     for (const junk of [
         null,

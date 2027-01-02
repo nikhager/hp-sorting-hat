@@ -5,7 +5,11 @@ module.exports = defineConfig({
     testDir: "tests/browser",
     forbidOnly: !!process.env.CI,
     reporter: "list",
-    use: { baseURL: "http://127.0.0.1:4173" },
+    use: {
+        baseURL: "http://127.0.0.1:4173",
+        // Skips the Hat's typing, which has its own test
+        contextOptions: { reducedMotion: "reduce" },
+    },
     projects: [
         { name: "desktop", use: { ...devices["Desktop Chrome"] } },
         { name: "iphone", use: { ...devices["iPhone 13"] } },
