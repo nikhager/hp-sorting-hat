@@ -465,11 +465,11 @@
                     border-color: var(--acc);
                     box-shadow: inset 0 0 0 1px var(--acc);
                 }
-                /* High-contrast modes drop the tint and shadow */
+                /* High-contrast modes drop the tint and shadow. The outline stays
+                   free for keyboard focus. */
                 @media (forced-colors: active) {
                     .o[aria-pressed="true"] {
-                        outline: 2px solid Highlight;
-                        outline-offset: -4px;
+                        border: 3px solid Highlight;
                     }
                 }
                 .ranks .o {
