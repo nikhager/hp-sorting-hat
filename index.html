@@ -2571,31 +2571,12 @@
                 const $ = (i) => document.getElementById(i),
                     SAVE_KEY = "sorting-hat-progress",
                     THEME_KEY = "sorting-hat-theme";
-                // Temporary: moves progress and the theme saved under the quiz's old names. Delete it once
-                // the owner's saved quiz has moved.
+                // Temporary: moves the theme and progress saved under the quiz's old names. Delete it once
+                // the owner's saved quiz has moved. If a write fails, the old copy stays.
+                let moved = null;
                 try {
-                    const old = JSON.parse(
-                            localStorage.getItem("long-sorting-1"),
-                        ),
-                        look = localStorage.getItem("sorting-hat-look");
-                    if (old && !localStorage.getItem(SAVE_KEY))
-                        localStorage.setItem(
-                            SAVE_KEY,
-                            JSON.stringify({
-                                answers: old.a,
-                                // The oldest saves held one runner-up, without a list
-                                runnersUp: Object.fromEntries(
-                                    Object.entries(old.r || {}).map(
-                                        ([id, r]) => [id, [r].flat()],
-                                    ),
-                                ),
-                                skipped: old.skip,
-                                ranking: old.two,
-                                tie: old.tie,
-                                seed: old.seed,
-                            }),
-                        );
-                    if (look && !localStorage.getItem(THEME_KEY))
+                    const theme = localStorage.getItem("sorting-hat-look");
+                    if (theme && !localStorage.getItem(THEME_KEY))
                         localStorage.setItem(
                             THEME_KEY,
                             {
@@ -2606,10 +2587,32 @@
                                 ravenclaw: "blue",
                                 hufflepuff: "yellow",
                                 slytherin: "green",
-                            }[look] || look,
+                            }[theme] || theme,
                         );
-                    localStorage.removeItem("long-sorting-1");
                     localStorage.removeItem("sorting-hat-look");
+                } catch {}
+                try {
+                    const old = JSON.parse(
+                        localStorage.getItem("long-sorting-1"),
+                    );
+                    if (old && !localStorage.getItem(SAVE_KEY)) {
+                        moved = {
+                            answers: old.a,
+                            // The oldest saves held one runner-up, without a list
+                            runnersUp: Object.fromEntries(
+                                Object.entries(old.r || {}).map(([id, r]) => [
+                                    id,
+                                    [r].flat(),
+                                ]),
+                            ),
+                            skipped: old.skip,
+                            ranking: old.two,
+                            tie: old.tie,
+                            seed: old.seed,
+                        };
+                        localStorage.setItem(SAVE_KEY, JSON.stringify(moved));
+                    }
+                    localStorage.removeItem("long-sorting-1");
                 } catch {}
                 const fresh = () => ({
                     answers: {}, // question id -> option index, or a list for "pick several" questions
@@ -3470,7 +3473,7 @@
                 };
                 try {
                     S = cleanState(
-                        JSON.parse(localStorage.getItem(SAVE_KEY)),
+                        JSON.parse(localStorage.getItem(SAVE_KEY)) || moved,
                         fresh(),
                     );
                 } catch {}
