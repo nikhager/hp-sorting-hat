@@ -24,7 +24,8 @@
             href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+DW+Pica&display=swap"
         />
         <style>
-            /* Each scene sets the same eight colors. The script picks the scene. */
+            /* Each scene sets the same eight colors. The script picks the
+               scene, and :root is the hall. */
             :root {
                 --bg: #11172f;
                 --deep: #0a0e20;
@@ -2892,10 +2893,10 @@
                     }
                     let ticks = "";
                     for (let i = 0; i <= 15; i++)
-                        ticks += `<path d="M${x0 + i * 60} 150v${i % 5 ? 8 : 14}" stroke="#14203a"/>${i % 5 ? "" : `<text x="${x0 + i * 60}" y="192" text-anchor="middle" font-size="30" fill="#14203a">${i}″</text>`}`;
+                        ticks += `<path d="M${x0 + i * 60} 150v${i % 5 ? 8 : 14}" stroke="#2b1a0e"/>${i % 5 ? "" : `<text x="${x0 + i * 60}" y="192" text-anchor="middle" font-size="30" fill="#2b1a0e">${i}″</text>`}`;
                     return `<svg viewBox="0 0 980 196" role="img" aria-label="Your wand, ${inch(len)} inches of ${low(w[0])}, drawn to scale against a ruler"><path d="M${x0 + 6} 128Q${x0 + L / 2} 138 ${x0 + L} 126" stroke="#000" stroke-opacity=".13" stroke-width="9" fill="none" stroke-linecap="round"/>
 <path d="M${up.join("L")}L${dn.join("L")}z" fill="${c}"/><path d="M${dn.join("L")}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3"/><path d="M${up.join("L")}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
-<rect x="${x0}" y="${y - 13}" width="${hL + 4}" height="26" rx="9" fill="${c}"/><rect x="${x0}" y="${y + 2}" width="${hL + 4}" height="11" rx="5" opacity=".3"/>${rings}<circle cx="${x0}" cy="${y}" r="15" fill="${c}"/><path d="M${x0 - 15} ${y}a15 15 0 0 0 30 0z" opacity=".3"/><path d="M${x0} 150h900" stroke="#14203a"/>${ticks}</svg>`;
+<rect x="${x0}" y="${y - 13}" width="${hL + 4}" height="26" rx="9" fill="${c}"/><rect x="${x0}" y="${y + 2}" width="${hL + 4}" height="11" rx="5" opacity=".3"/>${rings}<circle cx="${x0}" cy="${y}" r="15" fill="${c}"/><path d="M${x0 - 15} ${y}a15 15 0 0 0 30 0z" opacity=".3"/><path d="M${x0} 150h900" stroke="#2b1a0e"/>${ticks}</svg>`;
                 }
                 const ansText = (q) => {
                     const a = S.a[q.id];
@@ -2944,6 +2945,7 @@
                     save();
                     const A = S.a;
                     let h = "",
+                        place = "hall",
                         T = [],
                         F = [];
                     const miss = CH.map((c, i) =>
@@ -2961,6 +2963,7 @@
                         const H = houses(A, S.tie),
                             [a, b] = H.r,
                             X = HOUSES[a.x];
+                        place = a.x.toLowerCase();
                         F.push(
                             `Houses: ${H.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
                         );
@@ -3116,9 +3119,7 @@
                         F.join("\n");
                     $("out").innerHTML = h;
                     $("said").textContent = "";
-                    scene(
-                        has(0) ? houses(A, S.tie).r[0].x.toLowerCase() : "hall",
-                    );
+                    scene(place);
                     show("res");
                     $("rh").focus({ preventScroll: true });
                     const m = $("miss");
