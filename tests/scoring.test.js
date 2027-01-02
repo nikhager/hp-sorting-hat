@@ -130,6 +130,57 @@ test("in a near-tie the chosen house always wins; otherwise the choice is ignore
     assert.ok(close > 0 && clear > 0);
 });
 
+test("the Hat says how close it was", () => {
+    const hat = (share, near, used) =>
+        M.hatSays(
+            {
+                r: [
+                    { x: "Ravenclaw", p: 60 },
+                    { x: "Slytherin", p: share },
+                ],
+                near,
+                used,
+            },
+            "C",
+        );
+    assert.match(hat(30, true, true)[1], /you've chosen/);
+    assert.match(hat(30, true, false)[1], /Slytherin will be cross/);
+    assert.match(hat(30, false, false)[1], /Slytherin, perhaps/);
+    assert.match(hat(9, false, false)[1], /the other three houses/);
+});
+
+test("the Hat has a line for every trait and house", () => {
+    for (const trait of Object.keys(M.TRAITS))
+        for (const house of Object.keys(M.HOUSES)) {
+            const r = [house, house].map((x) => ({ x, p: 40 }));
+            const lines = M.hatSays({ r, near: false, used: false }, trait);
+            assert.ok(lines.every((line) => line?.length > 10));
+        }
+});
+
+test("Ollivander has a line for every wood, core and flexibility", () => {
+    const flex = [];
+    for (const core of Object.keys(M.CORES))
+        for (let fl = 0; fl <= 8; fl++)
+            M.WOODS.forEach((wood, i) => {
+                const lines = M.ollivanderSays({
+                    w: [{ x: M.WOODS[0] }, { x: wood, i }],
+                    c: [{ x: core }],
+                    fl,
+                });
+                assert.ok(lines.every((l) => l && !/undefined|null/.test(l)));
+                assert.ok(lines[0].includes(M.midSentence(wood[0])));
+                flex[fl] = lines[2];
+            });
+    // Three lines, changing after levels 2 and 5
+    assert.equal(new Set(flex).size, 3);
+    flex.forEach((line, fl) =>
+        assert.equal(line, flex[Math.floor(fl / 3) * 3]),
+    );
+    assert.match(flex[0], /won't bend/);
+    assert.match(flex[8], /bendy/);
+});
+
 test("valid saved progress is kept", () => {
     const saved = {
         answers: { s1: 2, s11: [0, 3], s6: 4 },

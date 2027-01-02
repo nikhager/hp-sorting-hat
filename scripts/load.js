@@ -5,7 +5,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const core = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
 const M = new Function(
     core +
-        ";return {QUESTIONS,parseWeights,HOUSES,WOODS,CORES,PATRONUSES,ANIMAGI,BOGGARTS,HALLOWS,SCENTS,CAREERS,WOOD_OFFSETS,TRAITS,score,fit,midSentence,rank,scoreHouses,scoreWand,cleanState,setRunnersUp:r=>{runnersUp=r}}",
+        ";return {QUESTIONS,parseWeights,HOUSES,WOODS,CORES,PATRONUSES,ANIMAGI,BOGGARTS,HALLOWS,SCENTS,CAREERS,WOOD_OFFSETS,TRAITS,score,fit,midSentence,rank,scoreHouses,scoreWand,hatSays,ollivanderSays,cleanState,setRunnersUp:r=>{runnersUp=r}}",
 )();
 
 // A random set of answers. `chance` is how often a question gets a ranking of `size` answers.
