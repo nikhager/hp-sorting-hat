@@ -327,6 +327,16 @@
                     overflow: hidden;
                     background: var(--deep);
                 }
+                #shelf.candles {
+                    position: relative;
+                    height: 128px;
+                }
+                #shelf.candles:not(.open)::after {
+                    content: "";
+                    position: absolute;
+                    inset: 55% 0 0;
+                    background: linear-gradient(transparent, var(--bg));
+                }
                 #shelf.open {
                     height: var(--full);
                 }
@@ -2772,6 +2782,7 @@
                         open = id === c.q[0].id,
                         name = ["hall", "shop", "feast"][ci];
                     shelf.firstElementChild.innerHTML = art[name];
+                    shelf.classList.toggle("candles", ci !== 1);
                     $("wall").innerHTML = ""; // the two pictures share gradient ids
                     for (const i of ["shelf", "where"])
                         $(i).classList.toggle("open", open);
