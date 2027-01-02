@@ -322,7 +322,7 @@
                     padding-top: 18px;
                 }
                 #shelf {
-                    --full: clamp(170px, 30vh, 300px);
+                    --full: clamp(170px, max(30vh, 22vw), 40vh);
                     height: 72px;
                     overflow: hidden;
                     background: var(--deep);
@@ -345,6 +345,9 @@
                     width: 100%;
                     height: var(--full);
                 }
+                #exit {
+                    flex: none;
+                }
                 #where.open {
                     color: var(--ink);
                     font:
@@ -364,6 +367,7 @@
                     transition: width 0.3s;
                 }
                 #top {
+                    flex-wrap: nowrap;
                     justify-content: space-between;
                     margin-bottom: 26px;
                 }
@@ -2539,6 +2543,7 @@
                             y += k;
                         }
                     }
+                    art.shelves = h; // without the open box, for the strip
                     h += `<path d="M330 292 870 246 906 300 352 352z" fill="#000" opacity=".5"/><path d="M322 262 862 216 888 266 342 318z" fill="#f4e3d3"/><path d="M338 266 852 223 871 258 354 304z" fill="#2f5d6b"/><path d="M322 262 342 318 342 336 322 280z" fill="#b99683"/><path d="M342 318 888 266 888 284 342 336z" fill="#d9b9a0"/>
 <path d="M372 288 838 238 839 242 480 285 376 299z" fill="#8f3f2c"/><path d="M372 288 838 238 838.500 239.500 480 279 373 291z" fill="#d98a63"/><path d="M366 287 462 276 466 288 370 301z" fill="#5a2117"/><path d="M366 287 462 276 463 279 367 291z" fill="#a35a3f"/><path d="M462 275 472 274 475 288 466 289z" fill="#d98a63"/>`;
                     art.shop = h;
@@ -2780,7 +2785,7 @@
                     // Each section opens on a big picture, then keeps the top of it.
                     const shelf = $("shelf"),
                         open = id === c.q[0].id,
-                        name = ["hall", "shop", "feast"][ci];
+                        name = ["hall", open ? "shop" : "shelves", "feast"][ci];
                     shelf.firstElementChild.innerHTML = art[name];
                     shelf.classList.toggle("candles", ci !== 1);
                     $("wall").innerHTML = ""; // the two pictures share gradient ids
