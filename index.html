@@ -322,13 +322,39 @@
                     padding-top: 18px;
                 }
                 #shelf {
-                    display: block;
-                    width: 100%;
-                    height: 84px;
+                    --full: clamp(170px, max(30vh, 22vw), 40vh);
+                    height: 72px;
+                    overflow: hidden;
                     background: var(--deep);
                 }
+                #shelf.candles {
+                    position: relative;
+                    height: 128px;
+                }
+                #shelf.candles:not(.open)::after {
+                    content: "";
+                    position: absolute;
+                    inset: 55% 0 0;
+                    background: linear-gradient(transparent, var(--bg));
+                }
                 #shelf.open {
-                    height: clamp(170px, 30vh, 300px);
+                    height: var(--full);
+                }
+                #shelf svg {
+                    display: block;
+                    width: 100%;
+                    height: var(--full);
+                }
+                #exit {
+                    flex: none;
+                }
+                #where.open {
+                    color: var(--ink);
+                    font:
+                        400 clamp(18px, 5vw, 26px) / 1.1 "IM Fell DW Pica",
+                        "Iowan Old Style",
+                        Georgia,
+                        serif;
                 }
                 #bar {
                     height: 5px;
@@ -341,6 +367,7 @@
                     transition: width 0.3s;
                 }
                 #top {
+                    flex-wrap: nowrap;
                     justify-content: space-between;
                     margin-bottom: 26px;
                 }
@@ -413,12 +440,12 @@
                 }
             </style>
             <div id="bar"><i></i></div>
-            <svg
-                id="shelf"
-                aria-hidden="true"
-                preserveAspectRatio="xMidYMid slice"
-                hidden
-            ></svg>
+            <div id="shelf" aria-hidden="true">
+                <svg
+                    viewBox="0 70 1200 330"
+                    preserveAspectRatio="xMidYMax slice"
+                ></svg>
+            </div>
             <div class="in">
                 <div class="row" id="top">
                     <span class="small" id="where"></span
@@ -2516,14 +2543,14 @@
                             y += k;
                         }
                     }
+                    art.shelves = h; // without the open box, for the strip
                     h += `<path d="M330 292 870 246 906 300 352 352z" fill="#000" opacity=".5"/><path d="M322 262 862 216 888 266 342 318z" fill="#f4e3d3"/><path d="M338 266 852 223 871 258 354 304z" fill="#2f5d6b"/><path d="M322 262 342 318 342 336 322 280z" fill="#b99683"/><path d="M342 318 888 266 888 284 342 336z" fill="#d9b9a0"/>
 <path d="M372 288 838 238 839 242 480 285 376 299z" fill="#8f3f2c"/><path d="M372 288 838 238 838.500 239.500 480 279 373 291z" fill="#d98a63"/><path d="M366 287 462 276 466 288 370 301z" fill="#5a2117"/><path d="M366 287 462 276 463 279 367 291z" fill="#a35a3f"/><path d="M462 275 472 274 475 288 466 289z" fill="#d98a63"/>`;
-                    $("shelf").innerHTML = h;
                     art.shop = h;
                 }
 
-                // Candles on the start page, in three rows from far to near
-                {
+                // Candles, in three rows from far to near. `left` is how much of each is still unburnt.
+                const candles = (left) => {
                     const r = rnd(41),
                         n = (x) => x.toFixed(1);
                     const rows = [
@@ -2564,7 +2591,7 @@
                                 flames = "";
                             for (let x = -20; x < 1220;) {
                                 const w = wide * (0.75 + r() * 0.55),
-                                    tall = short + r() * extra,
+                                    tall = (short + r() * extra) * left,
                                     y =
                                         base -
                                         tall +
@@ -2603,10 +2630,13 @@
                                 h += `<rect width="1200" height="400" style="fill:var(--bg)" opacity="${i ? 0.25 : 0.35}"/>`;
                         },
                     );
-                    art.hall =
+                    return (
                         h +
-                        '<rect width="1200" height="400" fill="url(#fade)"/>';
-                }
+                        '<rect width="1200" height="400" fill="url(#fade)"/>'
+                    );
+                };
+                art.hall = candles(1);
+                art.feast = candles(0.75);
 
                 // Colors follow the story (the hall, the wand shop, then your house) unless the
                 // visitor picks a set. Results use the house once there is one.
@@ -2628,6 +2658,7 @@
                     const name = pick("hall"),
                         shop = name === "shop";
                     scene(name);
+                    $("shelf").firstElementChild.innerHTML = "";
                     $("wall").innerHTML = shop ? art.shop : art.hall;
                     $("wall").setAttribute(
                         "aria-label",
@@ -2751,14 +2782,15 @@
                     }
                     paint(q);
                     scene(pick(ci === 1 ? "shop" : "hall"));
+                    // Each section opens on a big picture, then keeps the top of it.
                     const shelf = $("shelf"),
-                        open = id === CH[1].q[0].id;
-                    shelf.toggleAttribute("hidden", ci !== 1);
-                    shelf.classList.toggle("open", open);
-                    shelf.setAttribute(
-                        "viewBox",
-                        open ? "0 0 1200 400" : "0 120 1200 90",
-                    );
+                        open = id === c.q[0].id,
+                        name = ["hall", open ? "shop" : "shelves", "feast"][ci];
+                    shelf.firstElementChild.innerHTML = art[name];
+                    shelf.classList.toggle("candles", ci !== 1);
+                    $("wall").innerHTML = ""; // the two pictures share gradient ids
+                    for (const i of ["shelf", "where"])
+                        $(i).classList.toggle("open", open);
                     show("quiz");
                     $("q").focus({ preventScroll: true });
                 }
