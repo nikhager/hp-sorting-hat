@@ -130,32 +130,50 @@ test("in a near-tie the chosen house always wins; otherwise the choice is ignore
     assert.ok(close > 0 && clear > 0);
 });
 
-test("the Hat and Ollivander always have full lines to say", () => {
-    const said = new Set();
-    for (let i = 0; i < 1500; i++) {
-        const answers = M.randomAnswers();
-        const houses = M.scoreHouses(answers);
-        const [trait] = Object.keys(M.TRAITS).sort(
-            (a, b) =>
-                M.score({ [b]: 1 }, answers).z - M.score({ [a]: 1 }, answers).z,
+test("the Hat says how close it was", () => {
+    const hat = (share, near, used) =>
+        M.hatSays(
+            {
+                r: [
+                    { x: "Ravenclaw", p: 60 },
+                    { x: "Slytherin", p: share },
+                ],
+                near,
+                used,
+            },
+            "C",
         );
-        const settled = M.scoreHouses(answers, {
-            key: houses.key,
-            pick: houses.r[1].x,
-        });
-        for (const lines of [
-            M.hatSays(houses, trait),
-            M.hatSays(settled, trait),
-            M.ollivanderSays(M.scoreWand(answers)),
-        ]) {
-            for (const line of lines) {
-                assert.ok(!/undefined|null|NaN/.test(line), line);
-                said.add(line);
-            }
+    assert.match(hat(30, true, true)[1], /You settled it/);
+    assert.match(hat(30, true, false)[1], /Slytherin will be cross/);
+    assert.match(hat(30, false, false)[1], /a streak of Slytherin/);
+    assert.match(hat(9, false, false)[1], /the other three houses/);
+});
+
+test("the Hat has a line for every trait and house", () => {
+    for (const trait of Object.keys(M.TRAITS))
+        for (const house of Object.keys(M.HOUSES)) {
+            const r = [house, house].map((x) => ({ x, p: 40 }));
+            const lines = M.hatSays({ r, near: false, used: false }, trait);
+            assert.ok(lines.every((line) => line?.length > 10));
         }
-    }
-    // 14 openings, at least 7 middles and 4 verdicts from the Hat alone
-    assert.ok(said.size >= 25);
+});
+
+test("Ollivander has a line for every wood, core and flexibility", () => {
+    const flex = [];
+    for (const core of Object.keys(M.CORES))
+        for (let fl = 0; fl <= 8; fl++)
+            M.WOODS.forEach((wood, i) => {
+                const lines = M.ollivanderSays({
+                    w: [{ x: M.WOODS[0] }, { x: wood, i }],
+                    c: [{ x: core }],
+                    fl,
+                });
+                assert.ok(lines.every((l) => l && !/undefined|null/.test(l)));
+                assert.ok(lines[0].includes(M.midSentence(wood[0])));
+                flex[fl] = lines[2];
+            });
+    assert.equal(new Set(flex).size, 3);
+    assert.notEqual(flex[0], flex[8]);
 });
 
 test("valid saved progress is kept", () => {

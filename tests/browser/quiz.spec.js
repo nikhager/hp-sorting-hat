@@ -87,7 +87,9 @@ test("the whole quiz can be played from Begin to the results", async ({
     await expect(page.locator("#report h1")).toHaveText(
         new RegExp(Object.keys(HOUSES).join("|")),
     );
-    await expect(page.locator(".hero .says")).toContainText(/It had better be/);
+    await expect(page.locator(".hero .says")).toContainText(
+        /My mind's made up/,
+    );
     await expect(page.locator(".wand .says")).toContainText(/Try this one/);
     for (const heading of [
         / inches, /,

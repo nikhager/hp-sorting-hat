@@ -2898,17 +2898,17 @@
                     Hufflepuff:
                         "Hufflepuff would have you tomorrow, and be glad of it.",
                     Slytherin:
-                        "Plenty of Slytherin in here. You'd do well there, and you know it.",
+                        "There's a streak of Slytherin too. It's rather well hidden, which is very Slytherin of it.",
                 },
                 verdict: {
                     Gryffindor:
-                        "Still, when a door bangs open, you're already on your feet.",
+                        "When a door bangs open, you're already on your feet.",
                     Ravenclaw:
-                        "Still, you can't pass a closed door without wondering what's behind it.",
+                        "You can't pass a closed door without wondering what's behind it.",
                     Hufflepuff:
-                        "Still, when everybody else has gone home, you're there stacking the chairs.",
+                        "When everybody else has gone home, you're there stacking the chairs.",
                     Slytherin:
-                        "Still, you've seen three moves past this one, and you like the view.",
+                        "You've seen three moves past this one, and you like the view.",
                 },
             };
             const CLEAR_WIN = 10; // below this share, the runner-up was never really in it
@@ -2920,10 +2920,10 @@
                         : near
                           ? `Very close, this. ${second.x} will be cross with me.`
                           : second.p < CLEAR_WIN
-                            ? "I did look at the other three houses. It seemed only polite."
+                            ? "I did look at the other three houses. There wasn't much to look at."
                             : HAT.second[second.x],
                     HAT.verdict[first.x],
-                    "It had better be…",
+                    "There. My mind's made up…",
                 ];
             }
             // What Ollivander says: about the wood that nearly won, then the core, then the flexibility.
@@ -2940,7 +2940,7 @@
                     "Unicorn hair":
                         "There. No fuss at all. It's made up its mind.",
                     "Dragon heartstring":
-                        "There! Never mind the window. It was only glass.",
+                        "There! Warm already. It's been in a temper for years.",
                     "Phoenix feather":
                         "Ah. It's been waiting for somebody to ask it properly.",
                 },
@@ -3684,8 +3684,9 @@
                 const fitList = (l) =>
                     l.map((x) => `${displayName(x[0])} ${x[1]}%`).join(", ");
                 // Each section returns its HTML, plus the lines it adds to the copied text.
-                const dialogue = (speaker, lines, attributes = "") =>
-                    `<figure class="says"${attributes}><figcaption>${speaker}</figcaption><blockquote>${lines.map((line) => `<p>“${line}”</p>`).join("")}</blockquote></figure>`;
+                // Focus moves to the Hat when the results open, so its label includes the lines.
+                const dialogue = (speaker, lines, first) =>
+                    `<figure class="says"${first ? ' tabindex="-1" id="report-title" aria-labelledby="speaker lines"' : ""}><figcaption${first ? ' id="speaker"' : ""}>${speaker}</figcaption><blockquote${first ? ' id="lines"' : ""}>${lines.map((line) => `<p>“${line}”</p>`).join("")}</blockquote></figure>`;
                 function houseSection(answers) {
                     const summary = [],
                         fits = [];
@@ -3703,7 +3704,7 @@
                     summary.push(
                         `House: ${first.x} (${result.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${result.used ? ", close call settled by choice" : ""}`,
                     );
-                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), ' tabindex="-1" id="report-title"')}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
+                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), true)}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
                         "House and trait fits",
                         fitBars(
                             "Houses",
