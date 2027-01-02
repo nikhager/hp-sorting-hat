@@ -3161,7 +3161,7 @@
                         const was = currentPicks(q),
                             others = was.filter((x) => x !== i),
                             list = equalPicks(q)
-                                ? [i, ...others].slice(0, q.k)
+                                ? [i, ...others]
                                 : was.includes(i)
                                   ? others
                                   : [...was, i];
