@@ -2765,7 +2765,7 @@
                         (isT ? 100 : (c.q.indexOf(q) / c.q.length) * 100) + "%";
                     $("where").textContent = isT
                         ? "The Hat is hesitating"
-                        : `${c.n}: ${c.q.indexOf(q) + 1} of ${c.q.length}`;
+                        : `${c.n}: ${c.q.indexOf(q) + 1}\u00a0of\u00a0${c.q.length}`;
                     const box = $("opts");
                     box.className = "";
                     $("hint").textContent = "";
