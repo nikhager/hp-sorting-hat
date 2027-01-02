@@ -586,19 +586,17 @@
                         transform: translateY(12px);
                     }
                 }
-                .more-links {
-                    max-width: none;
-                    margin: 26px 0 0;
+                .more-link {
+                    margin: 8px 0 0;
                     font-size: 15px;
                 }
-                .more-links a {
+                .more-link a {
                     display: inline-block;
-                    margin-inline: 4px 10px;
                     padding: 11px 0;
                     color: inherit;
                     text-underline-offset: 3px;
                 }
-                .more-links a:focus-visible {
+                .more-link a:focus-visible {
                     outline: 3px solid currentColor;
                     outline-offset: 2px;
                 }
@@ -3727,10 +3725,13 @@
                     s
                         .replace(/^(An?|The) /, "")
                         .replace(/^./, (x) => x.toUpperCase());
-                const fitBars = (t, l, tag = "h3") =>
-                    `<div><${tag} class="h3">${t}</${tag}><div class="bars fits">${l.map((x) => `<div><span>${displayName(x[0])}</span><i><b style="width:${x[1]}%"></b></i><span>${x[1]}%</span></div>`).join("")}</div></div>`;
+                // A link to the official site goes under the fits it explains: [name, path]
+                const readMore = ([name, path]) =>
+                    `<p class="more-link"><a href="https://www.harrypotter.com/${path}" target="_blank" rel="noopener noreferrer">More about ${name}</a></p>`;
+                const fitBars = (t, l, link, tag = "h3") =>
+                    `<div><${tag} class="h3">${t}</${tag}><div class="bars fits">${l.map((x) => `<div><span>${displayName(x[0])}</span><i><b style="width:${x[1]}%"></b></i><span>${x[1]}%</span></div>`).join("")}</div>${link ? readMore(link) : ""}</div>`;
                 const fitDetails = (t, b) =>
-                    `<details><summary>${t}</summary><p class="small" style="color:inherit">50% means no particular match. Each figure is judged on its own, so they don't add up to 100%. Woods are listed in match order, which also allows for how rare each wood is.</p><div class="two">${b}</div></details>`;
+                    `<details><summary>${t}</summary><p class="small" style="color:inherit">50% means no particular match. Each figure is judged on its own, so they don't add up to 100%. Woods are listed in match order, which also allows for how rare each wood is. Links open HarryPotter.com in a new tab.</p><div class="two">${b}</div></details>`;
                 const topFits = (l, n) =>
                     l
                         .slice(0, n)
@@ -3788,9 +3789,6 @@
                     };
                     timer = setTimeout(next, TYPING.line);
                 }
-                // Links to the official site, for anybody who wants the lore behind a result.
-                const readMore = (...links) =>
-                    `<p class="more-links">Read more on HarryPotter.com (opens a new tab): ${links.map(([name, path]) => `<a href="https://www.harrypotter.com/${path}" target="_blank" rel="noopener noreferrer">${name}</a>`).join(" ")}</p>`;
                 function houseSection(answers) {
                     const summary = [],
                         fits = [];
@@ -3808,11 +3806,12 @@
                     summary.push(
                         `House: ${first.x} (then ${second.x})${result.used ? ", close call settled by choice" : ""}`,
                     );
-                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), true)}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}${readMore([first.x, `house/${first.x.toLowerCase()}`])}${fitDetails(
+                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), true)}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}${fitDetails(
                         "House and trait fits",
                         fitBars(
                             "Houses",
                             result.r.map((r) => [r.x, fit(r.raw)]),
+                            [first.x, `house/${first.x.toLowerCase()}`],
                             "h2",
                         ) +
                             fitBars(
@@ -3823,6 +3822,7 @@
                                         fit(score({ [k]: 1 }, answers).z),
                                     ])
                                     .sort((x, y) => y[1] - x[1]),
+                                null,
                                 "h2",
                             ),
                     )}</div></section>`;
@@ -3866,7 +3866,7 @@
                                   ? "On the long side. Longer wands tend to go to bigger personalities and a more spacious way of casting."
                                   : "Very long. It wants room, drama and a clear space around your elbow.";
                     const html = `<section class="wand"><div class="inner">${dialogue("Ollivander", ollivanderSays(wand))}<h2>${wood[0]} and ${midSentence(core)}, ${inches(wand.len)} inches, ${FLEX[wand.fl][0]}</h2>${wandSVG(wood, wand.len, wand.fl)}<dl><div><dt>${wood[0]}</dt><dd>${wood[3]} At its best for ${wood[4]}.</dd></div><div><dt>${core}</dt><dd>${CORES[core].t}</dd></div><div><dt>The pairing</dt><dd>${pairing}</dd></div><div><dt>${inches(wand.len)} inches</dt><dd>${lengthNote}</dd></div><div><dt>${FLEX[wand.fl][0][0].toUpperCase() + FLEX[wand.fl][0].slice(1)}</dt><dd>${FLEX[wand.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${wand.w[1].x[0]}, for ${wand.w[1].x[4]}. ${wand.w[2].x[0]}, for ${wand.w[2].x[4]}. Your second core was ${midSentence(wand.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${wand.us[0]}: ${wand.us[2]}.</dd></div></dl>
-<h3 style="margin-top:36px">Why ${woodName} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6a4a30">${topAnswers(wood.v, 4)}</ul>${readMore(["wand woods", "writing-by-jk-rowling/wand-woods"], ["cores", "writing-by-jk-rowling/wand-cores"], ["length and flexibility", "writing-by-jk-rowling/wand-lengths-and-flexibility"])}${fitDetails("Wood and core fits", fitBars("Ten closest woods", topFits(wand.w, 10)) + fitBars("Cores", topFits(wand.c, 3)))}</div></section>`;
+<h3 style="margin-top:36px">Why ${woodName} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6a4a30">${topAnswers(wood.v, 4)}</ul>${fitDetails("Wood and core fits", fitBars("Ten closest woods", topFits(wand.w, 10), ["wand woods", "writing-by-jk-rowling/wand-woods"]) + `<div>${fitBars("Cores", topFits(wand.c, 3), ["wand cores", "writing-by-jk-rowling/wand-cores"])}${readMore(["wand length and flexibility", "writing-by-jk-rowling/wand-lengths-and-flexibility"])}</div>`)}</div></section>`;
                     return { html, summary, fits };
                 }
                 // The Patronus and everything else from After the Feast
@@ -3975,15 +3975,23 @@
                         "Your Animagus form",
                         animagi[0].x,
                         `It could nearly have been ${withArticle(animagi[1].x[0])} or ${withArticle(animagi[2].x[0])}.`,
-                    )}</div>${pairs.map((pair) => `<dl>${pair.map(([label, result, note]) => `<div><dt>${label}</dt><dd><b>${result}</b>${note}</dd></div>`).join("")}</dl>`).join("")}<h3 class="grades-title">Predicted grades</h3><div class="grades">${grades.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${readMore(["Patronuses", "writing-by-jk-rowling/patronus-charm"], ["Animagi", "features/everything-you-didnt-know-about-animagi"], ["Amortentia", "fact-file/plants-and-potions/amortentia"], ["Boggarts", "writing-by-jk-rowling/boggart"], ["the Hallows", "fact-file/objects/the-deathly-hallows"], ["Quidditch", "fact-file/magical-miscellany/quidditch"])}${fitDetails(
+                    )}</div>${pairs.map((pair) => `<dl>${pair.map(([label, result, note]) => `<div><dt>${label}</dt><dd><b>${result}</b>${note}</dd></div>`).join("")}</dl>`).join("")}<h3 class="grades-title">Predicted grades</h3><div class="grades">${grades.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
                         "Patronus, Animagus, career and other fits",
                         fitBars(
                             "Ten closest Patronuses",
                             topFits(patronuses, 10),
+                            [
+                                "Patronuses",
+                                "writing-by-jk-rowling/patronus-charm",
+                            ],
                         ) +
                             fitBars(
                                 "Ten closest Animagus forms",
                                 topFits(animagi, 10),
+                                [
+                                    "Animagi",
+                                    "features/everything-you-didnt-know-about-animagi",
+                                ],
                             ) +
                             fitBars(
                                 "Ten closest careers",
@@ -3999,15 +4007,29 @@
                             fitBars(
                                 "Quidditch positions",
                                 topFits(positions, 6),
+                                [
+                                    "Quidditch",
+                                    "fact-file/magical-miscellany/quidditch",
+                                ],
                             ) +
                             fitBars("Pets", topFits(pets, 6)) +
-                            fitBars("Boggarts", topFits(boggarts, 7)) +
-                            fitBars("Hallows", topFits(hallows, 3)) +
+                            fitBars("Boggarts", topFits(boggarts, 7), [
+                                "Boggarts",
+                                "writing-by-jk-rowling/boggart",
+                            ]) +
+                            fitBars("Hallows", topFits(hallows, 3), [
+                                "the Deathly Hallows",
+                                "fact-file/objects/the-deathly-hallows",
+                            ]) +
                             ["A thing", "A place", "A person"]
                                 .map((name, i) =>
                                     fitBars(
                                         `Amortentia: ${name.toLowerCase()}`,
                                         topFits(scentLists[i], 4),
+                                        i === 2 && [
+                                            "Amortentia",
+                                            "fact-file/plants-and-potions/amortentia",
+                                        ],
                                     ),
                                 )
                                 .join(""),
