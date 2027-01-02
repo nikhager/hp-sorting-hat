@@ -786,6 +786,7 @@
         <script id="core">
             // Traits: N nerve, A ambition, C curiosity, L loyalty, P patience, K cunning, W warmth, I independence,
             // R principle, S self-control, F flair, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
+            // Longer lowercase keys link one answer to one result: gc for Chaser, xb for a subject, ba for a Boggart, ha for a Hallow.
             const parseWeights = (s) => {
                 const o = {};
                 for (const m of s.matchAll(/([A-Za-z]+)(-?[\d.]+)?/g))
@@ -2623,13 +2624,13 @@
             const SCENTS = {
                 things: [
                     ["old library books", "C.9 P.5"],
-                    ["broom polish", "N.8 H.5"],
+                    ["wet leaves on a pair of boots", "N.8 H.5"],
                     ["warm pumpkin bread", "W.9 L.4"],
                     ["candle smoke", "D.8 O.5"],
                     ["spent fireworks", "F1 N.3"],
-                    ["fresh ink", "R.8 A.5"],
+                    ["sealing wax", "R.8 A.5"],
                     ["black coffee gone cold", "A.9 K.4"],
-                    ["peppermint", "S.8 I.4"],
+                    ["rosemary, cut this morning", "S.8 I.4"],
                 ],
                 places: [
                     ["the Forbidden Forest after rain", "N.6 D.6 I.4"],
@@ -2643,7 +2644,7 @@
                 ],
                 people: [
                     ["a scarf that isn't yours", "L.9 W.4"],
-                    ["somebody's shampoo", "W.8 O.5"],
+                    ["the wool of somebody's jumper", "W.8 O.5"],
                     ["hair that's been out in the cold", "H.8 N.5"],
                     ["ink on somebody's hands", "C.9 P.3"],
                     ["a perfume you can't place", "K.7 D.6 O.3"],
@@ -3717,14 +3718,14 @@
                             [
                                 "Your Amortentia",
                                 scents,
-                                "If a person just came to mind, that's the potion working.",
+                                "The love potion smells of whatever draws you most. If a person just came to mind, that's it working.",
                             ],
                         ],
                         [
                             [
                                 "Your Boggart",
                                 boggart[0],
-                                `Then you cast Riddikulus. ${boggart[2]}`,
+                                `A Boggart turns into whatever you fear most. Then you cast Riddikulus. ${boggart[2]}`,
                             ],
                             ["Your Hallow", hallow[0], hallow[2]],
                         ],
