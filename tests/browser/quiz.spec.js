@@ -161,6 +161,11 @@ test("the last chapter shows every result, even with questions skipped", async (
         "Career",
         "On the Quidditch pitch",
     ]);
+    await page.locator(".rest summary").click();
+    for (const name of ["Boggarts", "Hallows", "Amortentia: a person"])
+        await expect(
+            page.locator(".rest").getByRole("heading", { name }),
+        ).toBeVisible();
     await expect(page.locator(".rest")).not.toContainText(/undefined|null/);
     await expectToFit(page);
 });
