@@ -3319,193 +3319,228 @@
                         ]);
                 const fitList = (l) =>
                     l.map((x) => `${displayName(x[0])} ${x[1]}%`).join(", ");
+                // Each section returns its HTML, plus the lines it adds to the copied text.
+                function houseSection(answers) {
+                    const summary = [],
+                        fits = [];
+                    let html = "";
+                    const result = scoreHouses(answers, state.tie),
+                        [first, second] = result.r,
+                        house = HOUSES[first.x];
+                    const plain = themeMenu.value === "neutral";
+                    fits.push(
+                        `Houses: ${result.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
+                    );
+                    summary.push(
+                        `House: ${first.x} (${result.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${result.used ? ", close call settled by choice" : ""}`,
+                    );
+                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner"><h1 tabindex="-1" id="report-title">${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
+                        "House and trait fits",
+                        fitBars(
+                            "Houses",
+                            result.r.map((r) => [r.x, fit(r.raw)]),
+                            "h2",
+                        ) +
+                            fitBars(
+                                "Traits",
+                                Object.keys(TRAITS)
+                                    .map((k) => [
+                                        TRAITS[k][0],
+                                        fit(score({ [k]: 1 }, answers).z),
+                                    ])
+                                    .sort((x, y) => y[1] - x[1]),
+                                "h2",
+                            ),
+                    )}</div></section>`;
+                    const traits = Object.keys(TRAITS)
+                        .map((k) => ({ k, z: score({ [k]: 1 }, answers).z }))
+                        .sort((x, y) => y.z - x.z);
+                    summary.push(
+                        `Strongest traits: ${traits
+                            .slice(0, 3)
+                            .map((x) => TRAITS[x.k][0])
+                            .join(", ")}; quietest: ${TRAITS[traits[13].k][0]}`,
+                    );
+                    html += `<section><div class="inner two" style="margin-top:0"><div><h2 class="h3">The answers that weighed most</h2><ul class="why">${topAnswers(house.v, 5)}</ul></div><div><h2 class="h3">What the Hat would mention quietly</h2><p>Your loudest traits are ${TRAITS[traits[0].k][0].toLowerCase()}, ${TRAITS[traits[1].k][0].toLowerCase()} and ${TRAITS[traits[2].k][0].toLowerCase()}. Your quietest is ${TRAITS[traits[13].k][0].toLowerCase()}.</p><p>${house.w}</p><p>In your case, ${TRAITS[traits[0].k][1]}. On other days, ${TRAITS[traits[1].k][1]}.</p></div></div></section>`;
+                    return { html, summary, fits };
+                }
+                function wandSection(answers) {
+                    const summary = [],
+                        fits = [];
+                    const wand = scoreWand(answers),
+                        wood = wand.w[0].x,
+                        core = wand.c[0].x,
+                        woodName = midSentence(wood[0]);
+                    summary.push(
+                        `Wand: ${wood[0]}, ${midSentence(core)}, ${inches(wand.len)} inches, ${FLEX[wand.fl][0]} (almost: ${wand.w[1].x[0]}, ${wand.w[2].x[0]}; second core ${midSentence(wand.c[1].x)})`,
+                    );
+                    fits.push(
+                        `Woods: ${fitList(topFits(wand.w, 5))}`,
+                        `Cores: ${fitList(topFits(wand.c, 3))}`,
+                    );
+                    const pairing =
+                        wand.fit > 0.45
+                            ? `${wood[0]} and ${midSentence(core)} want the same things from you, so this wand will feel settled early. Watch for the blind spots they share.`
+                            : wand.fit > 0.05
+                              ? `${wood[0]} and ${midSentence(core)} get along without being alike. Each covers something the other lacks, and the wand will grow wider in range as you use it.`
+                              : `${wood[0]} and ${midSentence(core)} pull in different directions. Expect an argumentative first year, and then something few other wands can do.`;
+                    const lengthNote =
+                        wand.len < 10
+                            ? "Short for an adult's wand. Despite the jokes, that points to a neat, contained style of casting more than to anything missing."
+                            : wand.len < 11
+                              ? "On the compact side. It favours refined, economical spellwork over sweep."
+                              : wand.len <= 12.25
+                                ? "Right in the middle of the usual nine to fourteen inches. It won't limit you in either direction."
+                                : wand.len <= 13.5
+                                  ? "On the long side. Longer wands tend to go to bigger personalities and a more spacious way of casting."
+                                  : "Very long. It wants room, drama and a clear space around your elbow.";
+                    const html = `<section class="wand"><div class="inner"><h2>${wood[0]} and ${midSentence(core)}, ${inches(wand.len)} inches, ${FLEX[wand.fl][0]}</h2>${wandSVG(wood, wand.len, wand.fl)}<dl><div><dt>${wood[0]}</dt><dd>${wood[3]} At its best for ${wood[4]}.</dd></div><div><dt>${core}</dt><dd>${CORES[core].t}</dd></div><div><dt>The pairing</dt><dd>${pairing}</dd></div><div><dt>${inches(wand.len)} inches</dt><dd>${lengthNote}</dd></div><div><dt>${FLEX[wand.fl][0][0].toUpperCase() + FLEX[wand.fl][0].slice(1)}</dt><dd>${FLEX[wand.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${wand.w[1].x[0]}, for ${wand.w[1].x[4]}. ${wand.w[2].x[0]}, for ${wand.w[2].x[4]}. Your second core was ${midSentence(wand.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${wand.us[0]}: ${wand.us[2]}.</dd></div></dl>
+<h3 style="margin-top:36px">Why ${woodName} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6a4a30">${topAnswers(wood.v, 4)}</ul>${fitDetails("Wood and core fits", fitBars("Ten closest woods", topFits(wand.w, 10)) + fitBars("Cores", topFits(wand.c, 3)))}</div></section>`;
+                    return { html, summary, fits };
+                }
+                // The Patronus and everything else from After the Feast
+                function patronusSection(answers) {
+                    const summary = [],
+                        fits = [];
+                    const patronuses = rank(PATRONUSES, answers),
+                        careers = rank(CAREERS, answers),
+                        positions = rank(POSITIONS, answers),
+                        pets = rank(PETS, answers),
+                        position = positions[0].x,
+                        pet = pets[0].x;
+                    const grades = SUBJECTS.map((s) => {
+                        const v = score(parseWeights(s[1]), answers).z;
+                        return [
+                            s[0],
+                            v > 1
+                                ? "Outstanding"
+                                : v > 0.1
+                                  ? "Exceeds Expectations"
+                                  : v > -0.9
+                                    ? "Acceptable"
+                                    : v > -1.9
+                                      ? "Poor"
+                                      : "Dreadful",
+                            v,
+                        ];
+                    });
+                    const best = grades.slice().sort((x, y) => y[2] - x[2])[0];
+                    summary.push(
+                        `Patronus: ${patronuses[0].x[0]} (almost ${patronuses[1].x[0]})`,
+                        `Career: ${careers[0].x[0]}; Quidditch: ${position[0]}; pet: ${pet[0]}`,
+                        `Best subject: ${best[0]}`,
+                    );
+                    fits.push(
+                        `Patronuses: ${fitList(topFits(patronuses, 5))}`,
+                        `Careers: ${fitList(topFits(careers, 5))}`,
+                        `Quidditch: ${fitList(topFits(positions, 3))}`,
+                        `Pets: ${fitList(topFits(pets, 3))}`,
+                    );
+                    const facts = [
+                        [
+                            "Career",
+                            `<b>${careers[0].x[0]}.</b> ${careers[0].x[2]} Second choice: ${midSentence(careers[1].x[0])}.`,
+                        ],
+                        [
+                            "On the Quidditch pitch",
+                            `<b>${position[0]}.</b> ${position[2]}`,
+                        ],
+                        [
+                            "In the carriage with you",
+                            `<b>${pet[0]}.</b> ${pet[2]}`,
+                        ],
+                    ];
+                    if (answers.o4 !== undefined)
+                        facts.push([
+                            "Your Boggart",
+                            `<b>${QUESTION_BY_ID.o4.o[answers.o4][0]}.</b> Then you cast Riddikulus. ${BOGGARTS[answers.o4]}`,
+                        ]);
+                    if (answers.o5)
+                        facts.push([
+                            "Your Amortentia",
+                            answers.o5
+                                .map((i) =>
+                                    midSentence(QUESTION_BY_ID.o5.o[i][0]),
+                                )
+                                .join(", ")
+                                .replace(/^./, (x) => x.toUpperCase())
+                                .replace(/, ([^,]*)$/, " and $1") +
+                                ". If a person just came to mind, that's the potion working.",
+                        ]);
+                    if (answers.o10 !== undefined)
+                        facts.push(["Your Hallow", HALLOWS[answers.o10]]);
+                    const html = `<section class="rest"><div class="inner"><h2>Your Patronus is ${/^[AEIOU]/.test(patronuses[0].x[0]) ? "an" : "a"} ${midSentence(patronuses[0].x[0])}</h2><p style="font-size:20px">${patronuses[0].x[2]}</p><p class="small">It flickered first as ${/^[AEIOU]/.test(patronuses[1].x[0]) ? "an" : "a"} ${midSentence(patronuses[1].x[0])}, then ${/^[AEIOU]/.test(patronuses[2].x[0]) ? "an" : "a"} ${midSentence(patronuses[2].x[0])}.</p><dl>${facts.map((x) => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl><h3 style="margin-top:38px">Predicted grades</h3><div class="grades">${grades.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
+                        "Patronus, career and other fits",
+                        fitBars(
+                            "Ten closest Patronuses",
+                            topFits(patronuses, 10),
+                        ) +
+                            fitBars(
+                                "Ten closest careers",
+                                topFits(careers, 10),
+                            ) +
+                            fitBars(
+                                "Subjects",
+                                grades
+                                    .slice()
+                                    .sort((x, y) => y[2] - x[2])
+                                    .map((x) => [x[0], fit(x[2])]),
+                            ) +
+                            fitBars(
+                                "Quidditch positions",
+                                topFits(positions, 6),
+                            ) +
+                            fitBars("Pets", topFits(pets, 6)),
+                    )}</div></section>`;
+                    return { html, summary, fits };
+                }
+                function unopenedSection() {
+                    const buttons = CHAPTERS.map((c, i) =>
+                        chapterDone(i)
+                            ? ""
+                            : `<button class="quiet" data-c="${i}">${c.n}</button>`,
+                    ).join("");
+                    return (
+                        buttons &&
+                        `<section><div class="inner" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds results, and sharpens the ones above.</p><div class="row" id="unopened">${buttons}</div></div></section>`
+                    );
+                }
                 function showResults() {
                     state.at = "results";
                     save();
-                    const A = state.answers;
-                    let h = "",
-                        place = themed("candles"),
-                        T = [],
-                        F = [];
-                    const miss = CHAPTERS.map((c, i) =>
-                        chapterDone(i)
-                            ? null
-                            : `<button class="quiet" data-c="${i}">${c.n}</button>`,
-                    )
-                        .filter(Boolean)
-                        .join("");
-                    if (!Object.keys(A).length) return showHome();
-                    if (!chapterStarted(0))
-                        h +=
-                            '<h1 class="visually-hidden" id="report-title" tabindex="-1">Your results</h1>';
-                    if (chapterStarted(0)) {
-                        const H = scoreHouses(A, state.tie),
-                            [a, b] = H.r,
-                            X = HOUSES[a.x];
-                        const plain = themeMenu.value === "neutral";
-                        if (!plain) place = X.scene;
-                        F.push(
-                            `Houses: ${H.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
-                        );
-                        T.push(
-                            `House: ${a.x} (${H.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${H.used ? ", close call settled by choice" : ""}`,
-                        );
-                        h += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${X.c};--hi:${X.i}`}"><div class="inner"><h1 tabindex="-1" id="report-title">${a.x}</h1><p class="lead">${X.t}</p><p>${SECOND_HOUSE[a.x + b.x]}</p>${H.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${H.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / H.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
-                            "House and trait fits",
-                            fitBars(
-                                "Houses",
-                                H.r.map((r) => [r.x, fit(r.raw)]),
-                                "h2",
-                            ) +
-                                fitBars(
-                                    "Traits",
-                                    Object.keys(TRAITS)
-                                        .map((k) => [
-                                            TRAITS[k][0],
-                                            fit(score({ [k]: 1 }, A).z),
-                                        ])
-                                        .sort((x, y) => y[1] - x[1]),
-                                    "h2",
-                                ),
-                        )}</div></section>`;
-                        const t = Object.keys(TRAITS)
-                            .map((k) => ({ k, z: score({ [k]: 1 }, A).z }))
-                            .sort((x, y) => y.z - x.z);
-                        T.push(
-                            `Strongest traits: ${t
-                                .slice(0, 3)
-                                .map((x) => TRAITS[x.k][0])
-                                .join(", ")}; quietest: ${TRAITS[t[13].k][0]}`,
-                        );
-                        h += `<section><div class="inner two" style="margin-top:0"><div><h2 class="h3">The answers that weighed most</h2><ul class="why">${topAnswers(X.v, 5)}</ul></div><div><h2 class="h3">What the Hat would mention quietly</h2><p>Your loudest traits are ${TRAITS[t[0].k][0].toLowerCase()}, ${TRAITS[t[1].k][0].toLowerCase()} and ${TRAITS[t[2].k][0].toLowerCase()}. Your quietest is ${TRAITS[t[13].k][0].toLowerCase()}.</p><p>${X.w}</p><p>In your case, ${TRAITS[t[0].k][1]}. On other days, ${TRAITS[t[1].k][1]}.</p></div></div></section>`;
-                    }
-                    if (chapterStarted(1)) {
-                        const w = scoreWand(A),
-                            m = w.w[0].x,
-                            c = w.c[0].x,
-                            nm = midSentence(m[0]);
-                        T.push(
-                            `Wand: ${m[0]}, ${midSentence(c)}, ${inches(w.len)} inches, ${FLEX[w.fl][0]} (almost: ${w.w[1].x[0]}, ${w.w[2].x[0]}; second core ${midSentence(w.c[1].x)})`,
-                        );
-                        F.push(
-                            `Woods: ${fitList(topFits(w.w, 5))}`,
-                            `Cores: ${fitList(topFits(w.c, 3))}`,
-                        );
-                        const pair =
-                            w.fit > 0.45
-                                ? `${m[0]} and ${midSentence(c)} want the same things from you, so this wand will feel settled early. Watch for the blind spots they share.`
-                                : w.fit > 0.05
-                                  ? `${m[0]} and ${midSentence(c)} get along without being alike. Each covers something the other lacks, and the wand will grow wider in range as you use it.`
-                                  : `${m[0]} and ${midSentence(c)} pull in different directions. Expect an argumentative first year, and then something few other wands can do.`;
-                        const Ls =
-                            w.len < 10
-                                ? "Short for an adult's wand. Despite the jokes, that points to a neat, contained style of casting more than to anything missing."
-                                : w.len < 11
-                                  ? "On the compact side. It favours refined, economical spellwork over sweep."
-                                  : w.len <= 12.25
-                                    ? "Right in the middle of the usual nine to fourteen inches. It won't limit you in either direction."
-                                    : w.len <= 13.5
-                                      ? "On the long side. Longer wands tend to go to bigger personalities and a more spacious way of casting."
-                                      : "Very long. It wants room, drama and a clear space around your elbow.";
-                        h += `<section class="wand"><div class="inner"><h2>${m[0]} and ${midSentence(c)}, ${inches(w.len)} inches, ${FLEX[w.fl][0]}</h2>${wandSVG(m, w.len, w.fl)}<dl><div><dt>${m[0]}</dt><dd>${m[3]} At its best for ${m[4]}.</dd></div><div><dt>${c}</dt><dd>${CORES[c].t}</dd></div><div><dt>The pairing</dt><dd>${pair}</dd></div><div><dt>${inches(w.len)} inches</dt><dd>${Ls}</dd></div><div><dt>${FLEX[w.fl][0][0].toUpperCase() + FLEX[w.fl][0].slice(1)}</dt><dd>${FLEX[w.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${w.w[1].x[0]}, for ${w.w[1].x[4]}. ${w.w[2].x[0]}, for ${w.w[2].x[4]}. Your second core was ${midSentence(w.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${w.us[0]}: ${w.us[2]}.</dd></div></dl>
-<h3 style="margin-top:36px">Why ${nm} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6a4a30">${topAnswers(m.v, 4)}</ul>${fitDetails("Wood and core fits", fitBars("Ten closest woods", topFits(w.w, 10)) + fitBars("Cores", topFits(w.c, 3)))}</div></section>`;
-                    }
-                    if (chapterStarted(2)) {
-                        const p = rank(PATRONUSES, A),
-                            j = rank(CAREERS, A),
-                            PO = rank(POSITIONS, A),
-                            PE = rank(PETS, A),
-                            po = PO[0].x,
-                            pe = PE[0].x;
-                        const g = SUBJECTS.map((s) => {
-                            const v = score(parseWeights(s[1]), A).z;
-                            return [
-                                s[0],
-                                v > 1
-                                    ? "Outstanding"
-                                    : v > 0.1
-                                      ? "Exceeds Expectations"
-                                      : v > -0.9
-                                        ? "Acceptable"
-                                        : v > -1.9
-                                          ? "Poor"
-                                          : "Dreadful",
-                                v,
-                            ];
-                        });
-                        const top = g.slice().sort((x, y) => y[2] - x[2])[0];
-                        T.push(
-                            `Patronus: ${p[0].x[0]} (almost ${p[1].x[0]})`,
-                            `Career: ${j[0].x[0]}; Quidditch: ${po[0]}; pet: ${pe[0]}`,
-                            `Best subject: ${top[0]}`,
-                        );
-                        F.push(
-                            `Patronuses: ${fitList(topFits(p, 5))}`,
-                            `Careers: ${fitList(topFits(j, 5))}`,
-                            `Quidditch: ${fitList(topFits(PO, 3))}`,
-                            `Pets: ${fitList(topFits(PE, 3))}`,
-                        );
-                        const L = [
-                            [
-                                "Career",
-                                `<b>${j[0].x[0]}.</b> ${j[0].x[2]} Second choice: ${midSentence(j[1].x[0])}.`,
-                            ],
-                            [
-                                "On the Quidditch pitch",
-                                `<b>${po[0]}.</b> ${po[2]}`,
-                            ],
-                            [
-                                "In the carriage with you",
-                                `<b>${pe[0]}.</b> ${pe[2]}`,
-                            ],
-                        ];
-                        if (A.o4 !== undefined)
-                            L.push([
-                                "Your Boggart",
-                                `<b>${QUESTION_BY_ID.o4.o[A.o4][0]}.</b> Then you cast Riddikulus. ${BOGGARTS[A.o4]}`,
-                            ]);
-                        if (A.o5)
-                            L.push([
-                                "Your Amortentia",
-                                A.o5
-                                    .map((i) =>
-                                        midSentence(QUESTION_BY_ID.o5.o[i][0]),
-                                    )
-                                    .join(", ")
-                                    .replace(/^./, (x) => x.toUpperCase())
-                                    .replace(/, ([^,]*)$/, " and $1") +
-                                    ". If a person just came to mind, that's the potion working.",
-                            ]);
-                        if (A.o10 !== undefined)
-                            L.push(["Your Hallow", HALLOWS[A.o10]]);
-                        h += `<section class="rest"><div class="inner"><h2>Your Patronus is ${/^[AEIOU]/.test(p[0].x[0]) ? "an" : "a"} ${midSentence(p[0].x[0])}</h2><p style="font-size:20px">${p[0].x[2]}</p><p class="small">It flickered first as ${/^[AEIOU]/.test(p[1].x[0]) ? "an" : "a"} ${midSentence(p[1].x[0])}, then ${/^[AEIOU]/.test(p[2].x[0]) ? "an" : "a"} ${midSentence(p[2].x[0])}.</p><dl>${L.map((x) => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl><h3 style="margin-top:38px">Predicted grades</h3><div class="grades">${g.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
-                            "Patronus, career and other fits",
-                            fitBars("Ten closest Patronuses", topFits(p, 10)) +
-                                fitBars("Ten closest careers", topFits(j, 10)) +
-                                fitBars(
-                                    "Subjects",
-                                    g
-                                        .slice()
-                                        .sort((x, y) => y[2] - x[2])
-                                        .map((x) => [x[0], fit(x[2])]),
-                                ) +
-                                fitBars("Quidditch positions", topFits(PO, 6)) +
-                                fitBars("Pets", topFits(PE, 6)),
-                        )}</div></section>`;
-                    }
-                    if (miss)
-                        h += `<section><div class="inner" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds results, and sharpens the ones above.</p><div class="row" id="unopened">${miss}</div></div></section>`;
-                    copyText =
-                        T.join("\n") +
-                        "\n\nPercentage fits (50% means no particular match)\n" +
-                        F.join("\n");
-                    $("report").innerHTML = h;
+                    const answers = state.answers;
+                    if (!Object.keys(answers).length) return showHome();
+                    const sections = [
+                        houseSection,
+                        wandSection,
+                        patronusSection,
+                    ]
+                        .filter((_, i) => chapterStarted(i))
+                        .map((section) => section(answers));
+                    const title = chapterStarted(0)
+                        ? ""
+                        : '<h1 class="visually-hidden" id="report-title" tabindex="-1">Your results</h1>';
+                    $("report").innerHTML =
+                        title +
+                        sections.map((x) => x.html).join("") +
+                        unopenedSection();
+                    copyText = [
+                        ...sections.flatMap((x) => x.summary),
+                        "",
+                        "Percentage fits (50% means no particular match)",
+                        ...sections.flatMap((x) => x.fits),
+                    ].join("\n");
                     $("copy-status").textContent = "";
-                    setScene(place);
+                    setScene(
+                        chapterStarted(0) && themeMenu.value !== "neutral"
+                            ? HOUSES[scoreHouses(answers, state.tie).r[0].x]
+                                  .scene
+                            : themed("candles"),
+                    );
                     showScreen("results");
                     $("report-title").focus({ preventScroll: true });
-                    const m = $("unopened");
-                    if (m) m.onclick = $("chapters").onclick;
+                    const unopened = $("unopened");
+                    if (unopened) unopened.onclick = $("chapters").onclick;
                 }
                 $("copy").onclick = async () => {
                     try {
