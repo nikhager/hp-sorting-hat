@@ -46,6 +46,16 @@
                 --acc: #e9bb6c;
                 --field: #3a2617;
             }
+            [data-scene="forest"] {
+                --bg: #0c202b;
+                --deep: #07141c;
+                --ink: #eef6f7;
+                --soft: #bcd2d8;
+                --line: #2f5363;
+                --edge: #7ba3b2;
+                --acc: #cfe4ea;
+                --field: #143140;
+            }
             [data-scene="gryffindor"] {
                 --bg: #2c0a10;
                 --deep: #1c0509;
@@ -286,6 +296,7 @@
                     <option value="story">Default</option>
                     <option value="hall">Candlelight</option>
                     <option value="shop">Wand Shop</option>
+                    <option value="forest">Moonlit Forest</option>
                     <option value="gryffindor">Gryffindor</option>
                     <option value="ravenclaw">Ravenclaw</option>
                     <option value="hufflepuff">Hufflepuff</option>
@@ -296,7 +307,7 @@
                 id="wall"
                 role="img"
                 aria-label="Rows of lit candles at night"
-                preserveAspectRatio="xMidYMid slice"
+                preserveAspectRatio="xMidYMax slice"
                 viewBox="0 0 1200 400"
             ></svg>
             <div class="in">
@@ -352,11 +363,11 @@
                     overflow: hidden;
                     background: var(--deep);
                 }
-                #shelf.candles {
+                #shelf.soft {
                     position: relative;
                     height: 128px;
                 }
-                #shelf.candles:not(.open)::after {
+                #shelf.soft:not(.open)::after {
                     content: "";
                     position: absolute;
                     inset: 55% 0 0;
@@ -2591,8 +2602,8 @@
                     art.shop = h;
                 }
 
-                // Candles, in three rows from far to near. `left` is how much of each is still unburnt.
-                const candles = (left) => {
+                // Candles, in three rows from far to near
+                {
                     const r = rnd(41),
                         n = (x) => x.toFixed(1);
                     const rows = [
@@ -2626,14 +2637,14 @@
                         ],
                     ];
                     let h =
-                        '<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0a0e20"/><stop offset="1" stop-color="#1b2045"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffcf7a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".2"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient><linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ff9a2e"/><stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#fff3c4"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset=".8" style="stop-color:var(--bg);stop-opacity:0"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient></defs><rect width="1200" height="400" fill="url(#night)"/>';
+                        '<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0a0e20"/><stop offset="1" stop-color="#1b2045"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffcf7a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".2"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient><linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ff9a2e"/><stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#fff3c4"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset=".8" style="stop-color:var(--bg);stop-opacity:0"/><stop offset=".97" style="stop-color:var(--bg)"/></linearGradient></defs><rect width="1200" height="400" fill="url(#night)"/>';
                     rows.forEach(
                         ([base, wide, short, extra, size, bright, wax], i) => {
                             let bodies = "",
                                 flames = "";
                             for (let x = -20; x < 1220;) {
                                 const w = wide * (0.75 + r() * 0.55),
-                                    tall = (short + r() * extra) * left,
+                                    tall = short + r() * extra,
                                     y =
                                         base -
                                         tall +
@@ -2672,15 +2683,61 @@
                                 h += `<rect width="1200" height="400" style="fill:var(--bg)" opacity="${i ? 0.25 : 0.35}"/>`;
                         },
                     );
-                    return (
+                    art.hall =
                         h +
-                        '<rect width="1200" height="400" fill="url(#fade)"/>'
-                    );
-                };
-                art.hall = candles(1);
-                art.feast = candles(0.75);
+                        '<rect width="1200" height="402" fill="url(#fade)"/>';
+                }
 
-                // Colors follow the story (the hall, the wand shop, then your house) unless the
+                // A forest under the moon: five rows of pines, far to near, with mist between them
+                {
+                    const r = rnd(77),
+                        n = (x) => x.toFixed(1);
+                    let h =
+                        '<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#081721"/><stop offset="1" stop-color="#2c6172"/></linearGradient><radialGradient id="halo"><stop stop-color="#e9f6f8" stop-opacity=".5"/><stop offset=".3" stop-color="#b9dbe3" stop-opacity=".18"/><stop offset="1" stop-color="#b9dbe3" stop-opacity="0"/></radialGradient><linearGradient id="mist" x2="0" y2="1"><stop stop-color="#a9ccd5" stop-opacity="0"/><stop offset=".5" stop-color="#a9ccd5" stop-opacity=".24"/><stop offset="1" stop-color="#a9ccd5" stop-opacity="0"/></linearGradient><linearGradient id="ground" x2="0" y2="1"><stop offset=".7" style="stop-color:var(--bg);stop-opacity:0"/><stop offset=".97" style="stop-color:var(--bg)"/></linearGradient></defs><rect width="1200" height="400" fill="url(#dusk)"/>';
+                    for (let i = 0; i < 120; i++)
+                        h += `<circle cx="${n(r() * 1200)}" cy="${n(r() * 230)}" r="${n(0.5 + r())}" fill="#fff" opacity="${n(0.2 + r() * 0.7)}"/>`;
+                    h +=
+                        '<circle cx="690" cy="184" r="190" fill="url(#halo)"/><circle cx="690" cy="184" r="31" fill="#eef4ee"/><circle cx="681" cy="176" r="6" fill="#d5dfdc"/><circle cx="700" cy="191" r="8" fill="#d9e3df"/><circle cx="693" cy="169" r="3.5" fill="#d5dfdc"/>';
+                    // ground line, tallest, width, spacing, color, shade
+                    for (const [base, tall, wide, gap, color, shade] of [
+                        [262, 70, 24, 15, "#35697a", "#2d5d6d"],
+                        [292, 105, 36, 24, "#285566", "#214959"],
+                        [325, 150, 52, 38, "#1c4252", "#163745"],
+                        [365, 205, 74, 62, "#122f3d", "#0d2531"],
+                        [425, 265, 104, 105, "#0a1e29", "#071720"],
+                    ]) {
+                        for (
+                            let x = -30;
+                            x < 1240;
+                            x += gap * (0.6 + r() * 0.9)
+                        ) {
+                            const H = tall * (0.6 + r() * 0.45),
+                                w = (wide * H) / tall,
+                                top = base - H,
+                                tiers = 7;
+                            let left = "",
+                                right = "";
+                            for (let k = 1; k <= tiers; k++) {
+                                const y = top + (H * 0.94 * k) / tiers,
+                                    half = ((w / 2) * (k + 0.3)) / tiers,
+                                    a = half * (0.85 + r() * 0.3),
+                                    b = half * (0.85 + r() * 0.3),
+                                    dip = H * 0.022;
+                                left += `L${n(x - a)} ${n(y + dip)}L${n(x - a * 0.52)} ${n(y - dip * 0.6)}`;
+                                right += `L${n(x + b)} ${n(y + dip)}L${n(x + b * 0.52)} ${n(y - dip * 0.6)}`;
+                            }
+                            const end = `L${n(x)} ${n(base - H * 0.04)}z`;
+                            h += `<path d="M${n(x)} ${n(top)}${left}${end}" fill="${color}"/><path d="M${n(x)} ${n(top)}${right}${end}" fill="${shade}"/>`;
+                        }
+                        if (base < 400)
+                            h += `<rect y="${base - 90}" width="1200" height="190" fill="url(#mist)"/>`;
+                    }
+                    art.forest =
+                        h +
+                        '<rect width="1200" height="402" fill="url(#ground)"/>';
+                }
+
+                // Colors follow the story (the hall, the wand shop, the forest, then your house) unless the
                 // visitor picks a set. Results use the house once there is one.
                 const look = $("look"),
                     LOOK = "sorting-hat-look";
@@ -2698,16 +2755,20 @@
                 };
                 const homeScene = () => {
                     const name = pick("hall"),
-                        shop = name === "shop";
+                        [picture, label] = {
+                            shop: [
+                                art.shop,
+                                "A wall of narrow wand boxes, one pulled out and open",
+                            ],
+                            forest: [
+                                art.forest,
+                                "A pine forest under a full moon",
+                            ],
+                        }[name] || [art.hall, "Rows of lit candles at night"];
                     scene(name);
                     $("shelf").firstElementChild.innerHTML = "";
-                    $("wall").innerHTML = shop ? art.shop : art.hall;
-                    $("wall").setAttribute(
-                        "aria-label",
-                        shop
-                            ? "A wall of narrow wand boxes, one pulled out and open"
-                            : "Rows of lit candles at night",
-                    );
+                    $("wall").innerHTML = picture;
+                    $("wall").setAttribute("aria-label", label);
                 };
                 const scene = (name) => {
                     const root = document.documentElement;
@@ -2823,13 +2884,15 @@
                                 .join("");
                     }
                     paint(q);
-                    scene(pick(ci === 1 ? "shop" : "hall"));
+                    scene(pick(["hall", "shop", "forest"][ci]));
                     // Each section opens on a big picture, then keeps the top of it.
                     const shelf = $("shelf"),
                         open = id === c.q[0].id,
-                        name = ["hall", open ? "shop" : "shelves", "feast"][ci];
+                        name = ["hall", open ? "shop" : "shelves", "forest"][
+                            ci
+                        ];
                     shelf.firstElementChild.innerHTML = art[name];
-                    shelf.classList.toggle("candles", ci !== 1);
+                    shelf.classList.toggle("soft", ci !== 1);
                     $("wall").innerHTML = ""; // the two pictures share gradient ids
                     for (const i of ["shelf", "where"])
                         $(i).classList.toggle("open", open);
