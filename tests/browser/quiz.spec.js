@@ -87,6 +87,8 @@ test("the whole quiz can be played from Begin to the results", async ({
     await expect(page.locator("#report h1")).toHaveText(
         new RegExp(Object.keys(HOUSES).join("|")),
     );
+    await expect(page.locator(".hero .says")).toContainText(/Better be/);
+    await expect(page.locator(".wand .says")).toContainText(/Try this one/);
     for (const heading of [
         / inches, /,
         /^Your Patronus /,
@@ -96,6 +98,72 @@ test("the whole quiz can be played from Begin to the results", async ({
             page.getByRole("heading", { name: heading }),
         ).toBeVisible();
     await expectToFit(page);
+});
+
+test("the Hat thinks out loud before the first reveal, and only then", async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.clock.install();
+    await open(page, { finished: true });
+    // Time stands still from here, except where the test moves it on
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60000));
+    await seeResults(page);
+    const house = page.locator("#report h1");
+    const typed = () =>
+        page
+            .locator(".hero .says p")
+            .evaluateAll((all) =>
+                all
+                    .map((p) => (p.querySelector("span") ?? p).textContent)
+                    .join(""),
+            );
+    expect(await typed()).toBe("");
+    await expect(house).toBeHidden();
+    await expect(page.locator(".wand")).toBeHidden();
+    await expect(button(page, "Copy my results")).toBeHidden();
+    expect(
+        await page.evaluate(() => document.documentElement.dataset.scene),
+    ).toBe("candles"); // the house color would give it away
+    await page.clock.runFor(4000);
+    expect((await typed()).length).toBeGreaterThan(20);
+    await expect(house).toBeHidden();
+    await page.clock.runFor(20000);
+    await expect(house).toBeVisible();
+    await expect(page.locator(".hero .says")).toContainText("Better be…");
+    await expect(page.locator(".wand")).toBeVisible();
+
+    // Coming back shows everything at once, also after a reload.
+    for (const reload of [false, true]) {
+        await button(page, "Back to the start").click();
+        if (reload) await page.reload();
+        await button(page, "See my results").click();
+        await expect(page.locator("#results")).not.toHaveClass(/thinking/);
+        await expect(house).toBeVisible();
+    }
+});
+
+test("results still open when every Hat question was skipped after a reveal", async ({
+    page,
+}) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page);
+    await page.evaluate(
+        (ids) =>
+            localStorage.setItem(
+                "sorting-hat-progress",
+                JSON.stringify({
+                    answers: { w1: 0 },
+                    skipped: Object.fromEntries(ids.map((id) => [id, 1])),
+                    revealed: "Ravenclaw",
+                }),
+            ),
+        QUESTIONS.filter((q) => q.c === 0).map((q) => q.id),
+    );
+    await page.reload();
+    await button(page, "See results so far").click();
+    await expect(page.locator(".wand")).toBeVisible();
+    await expect(button(page, "Copy my results")).toBeVisible();
 });
 
 test("a single chapter ends on its own results", async ({ page }) => {
@@ -161,6 +229,11 @@ test("the last chapter shows every result, even with questions skipped", async (
         "Career",
         "On the Quidditch pitch",
     ]);
+    await page.locator(".rest summary").click();
+    for (const name of ["Boggarts", "Hallows", "Amortentia: a person"])
+        await expect(
+            page.locator(".rest").getByRole("heading", { name }),
+        ).toBeVisible();
     await expect(page.locator(".rest")).not.toContainText(/undefined|null/);
     await expectToFit(page);
 });

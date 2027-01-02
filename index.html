@@ -565,6 +565,42 @@
                 .hero h1 {
                     font-size: clamp(54px, 13vw, 104px);
                 }
+                .untyped {
+                    opacity: 0;
+                }
+                .thinking .hero {
+                    background: none;
+                    color: var(--ink);
+                }
+                .thinking > .inner,
+                .thinking section:not(.hero),
+                .thinking .hero .inner > :not(.says) {
+                    display: none;
+                }
+                .revealed .hero h1 {
+                    animation: appear 0.9s ease-out;
+                }
+                @keyframes appear {
+                    from {
+                        opacity: 0;
+                        transform: translateY(12px);
+                    }
+                }
+                .says {
+                    margin: 0 0 30px;
+                }
+                .says figcaption {
+                    font-size: 15px;
+                    opacity: 0.85;
+                }
+                .says blockquote {
+                    margin: 8px 0 0;
+                    font-size: 20px;
+                    font-style: italic;
+                }
+                .says p {
+                    margin: 0.25em 0;
+                }
                 .lead {
                     font-size: 20px;
                 }
@@ -2809,6 +2845,11 @@
                 )
                     o.tie = { key: t.key, pick: t.pick };
                 o.ranking = s.ranking === true;
+                if (
+                    typeof s.revealed === "string" &&
+                    Object.hasOwn(HOUSES, s.revealed)
+                )
+                    o.revealed = s.revealed;
                 if (Number.isInteger(s.seed)) o.seed = s.seed;
                 return o;
             }
@@ -2858,6 +2899,93 @@
                     fit: dot(w[0].x.v, CORES[c[0].x].v),
                 };
             }
+            // What the Sorting Hat says: about the strongest trait, then the runner-up, then the house.
+            const HAT = {
+                trait: {
+                    N: "Ah. Nerve, and no shortage of it. You'd have answered before I asked.",
+                    A: "Hmm. Hungry, aren't you? And not for supper.",
+                    C: "Well, now. A busy head, this. Questions stacked to the rafters, and half of them about me.",
+                    L: "Ah, yes. Such a crowded head, and nearly everyone in it is somebody else.",
+                    P: "Hmm. Quiet in here. Steady. You'd let me take all night, wouldn't you?",
+                    K: "Oh, clever. You've been guessing what I'd like to hear. I rather like it.",
+                    W: "A warm head, this. There's room by the fire for anyone who knocks.",
+                    I: "Hmm. You'd sooner have done this without me, wouldn't you? The interesting ones always would.",
+                    R: "Ah. A straight spine, and opinions to match. You'd argue with me if you thought I was wrong.",
+                    S: "Now, this is tidy. Everything put away. And what's behind that door, I wonder?",
+                    F: "Oh, I see. You were hoping the whole hall was watching. It is.",
+                    H: "Hmm. Tricky. You'd make yourself at home in any of the four houses, wouldn't you?",
+                    D: "Ah. Shadows in the corners here. Don't fret. I've sat on darker.",
+                    O: "Interesting. You knew how this would go before you sat down. Hush, now. Let me finish.",
+                },
+                second: {
+                    Gryffindor:
+                        "There's courage enough for Gryffindor, oh yes. You'd leap first, and look on the way down.",
+                    Ravenclaw:
+                        "Ravenclaw would suit that mind of yours. They'd never get you out of the library.",
+                    Hufflepuff:
+                        "Hufflepuff would have you tomorrow, and be the better for it.",
+                    Slytherin:
+                        "Slytherin, perhaps? There's a streak of it, well hidden. Which is very Slytherin of you.",
+                },
+                verdict: {
+                    Gryffindor:
+                        "Yes, I see it now. When a door bangs open, you're already on your feet.",
+                    Ravenclaw:
+                        "Yes, I see it now. You couldn't leave a mystery alone if you tried.",
+                    Hufflepuff:
+                        "Yes, I see it now. When everyone else has gone to bed, you're still stacking the chairs.",
+                    Slytherin:
+                        "Yes, I see it now. You're three moves ahead already, and enjoying the view.",
+                },
+            };
+            const CLEAR_WIN = 10; // below this share, the runner-up was never really in it
+            function hatSays({ r: [first, second], near, used }, trait) {
+                return [
+                    HAT.trait[trait],
+                    used
+                        ? "I'd have argued with myself until breakfast. But you've chosen, and I do listen."
+                        : near
+                          ? `A close thing, this. Back and forth, back and forth. ${second.x} will be cross with me.`
+                          : second.p < CLEAR_WIN
+                            ? "I did glance at the other three houses. Only a glance."
+                            : HAT.second[second.x],
+                    HAT.verdict[first.x],
+                    "Well, then. Better be…",
+                ];
+            }
+            // What Ollivander says: about the wood that nearly won, then the core, then the flexibility.
+            const OLLIVANDER = {
+                almost: [
+                    (wood) =>
+                        `Hmm. Not the ${wood}, no. Close, but it was only being polite.`,
+                    (wood) =>
+                        `No, no. Put the ${wood} down, gently. It's taken offence.`,
+                    (wood) =>
+                        `Ah, the ${wood} very nearly had you. It'll sulk for a week.`,
+                ],
+                core: {
+                    "Unicorn hair":
+                        "There. No fuss at all. It's made up its mind.",
+                    "Dragon heartstring":
+                        "There! Warm already. It's been in a temper for years.",
+                    "Phoenix feather":
+                        "Ah. It's been waiting for somebody to ask it properly.",
+                },
+                // from stiff to bendy
+                flex: [
+                    "It won't bend much for anyone. I suspect you'll get along.",
+                    "There's a little give in it, once you've earned it.",
+                    "Wonderfully bendy. It'll forgive you a great deal.",
+                ],
+            };
+            function ollivanderSays({ w: [wood, almost], c: [core], fl }) {
+                const name = (x) => midSentence(x);
+                return [
+                    OLLIVANDER.almost[almost.i % 3](name(almost.x[0])),
+                    `Try this one. ${wood.x[0]}, with a ${name(core.x)}. ${OLLIVANDER.core[core.x]}`,
+                    OLLIVANDER.flex[Math.floor(fl / 3)],
+                ];
+            }
             const inches = (n) => {
                 const w = Math.floor(n),
                     f = { 0: "", 0.25: "¼", 0.5: "½", 0.75: "¾" }[n - w];
@@ -2876,6 +3004,7 @@
                     skipped: {},
                     ranking: false, // tapping ranks answers instead of moving on
                     reviewing: false, // going back over answered questions to rank them
+                    revealed: null, // the last house the Hat announced
                     tie: null, // the near-tie that was settled, and the house picked
                     partial: null, // a "pick several" question that isn't finished
                     at: "home",
@@ -3476,7 +3605,8 @@
                             delete state.runnersUp[q.id];
                             delete state.skipped[q.id];
                         });
-                        if (b.dataset.c === "0") state.tie = null;
+                        if (b.dataset.c === "0")
+                            state.tie = state.revealed = null;
                         state.partial = null;
                         state.seed = (Math.random() * 1e9) | 0;
                     }
@@ -3580,9 +3710,56 @@
                             typeof x.x === "string" ? x.x : x.x[0],
                             fit(x.raw),
                         ]);
-                const fitList = (l) =>
-                    l.map((x) => `${displayName(x[0])} ${x[1]}%`).join(", ");
+                const fitList = (l, between = ", ") =>
+                    l.map((x) => `${displayName(x[0])} ${x[1]}%`).join(between);
                 // Each section returns its HTML, plus the lines it adds to the copied text.
+                // Focus moves to the Hat when the results open, so its label includes the lines.
+                const dialogue = (speaker, lines, first) =>
+                    `<figure class="says"${first ? ' tabindex="-1" id="report-title" aria-labelledby="speaker lines"' : ""}><figcaption${first ? ' id="speaker"' : ""}>${speaker}</figcaption><blockquote${first ? ' id="lines"' : ""}>${lines.map((line) => `<p>“${line}”</p>`).join("")}</blockquote></figure>`;
+
+                // The first time a house comes up, the Hat thinks out loud before the results appear: the lines are
+                // typed, with a pause after each sentence. Nothing else shows, colors included, until it's done.
+                const TYPING = {
+                    letter: 20,
+                    sentence: 280,
+                    line: 400,
+                    reveal: 950,
+                };
+                function typeLines(lines, done) {
+                    // Text that isn't typed yet keeps its space, so nothing moves.
+                    const parts = lines.map((p) => {
+                        const text = p.textContent,
+                            shown = document.createElement("span"),
+                            rest = document.createElement("span");
+                        rest.className = "untyped";
+                        rest.textContent = text;
+                        p.replaceChildren(shown, rest);
+                        return { p, text, shown, rest };
+                    });
+                    let line = 0,
+                        at = 0;
+                    const next = () => {
+                        const { p, text, shown, rest } = parts[line];
+                        at++;
+                        shown.textContent = text.slice(0, at);
+                        rest.textContent = text.slice(at);
+                        let wait = /[.?!…]/.test(text[at - 1])
+                            ? TYPING.sentence
+                            : TYPING.letter;
+                        if (at === text.length) {
+                            p.textContent = text;
+                            at = 0;
+                            if (++line === parts.length)
+                                return (timer = setTimeout(
+                                    done,
+                                    TYPING.reveal,
+                                ));
+                            wait = TYPING.line;
+                        } else if (text[at] === "”") wait = TYPING.letter;
+                        timer = setTimeout(next, wait);
+                    };
+                    timer = setTimeout(next, TYPING.line);
+                }
                 function houseSection(answers) {
                     const summary = [],
                         fits = [];
@@ -3590,6 +3767,9 @@
                     const result = scoreHouses(answers, state.tie),
                         [first, second] = result.r,
                         house = HOUSES[first.x];
+                    const traits = Object.keys(TRAITS)
+                        .map((k) => ({ k, z: score({ [k]: 1 }, answers).z }))
+                        .sort((x, y) => y.z - x.z);
                     const plain = themeMenu.value === "neutral";
                     fits.push(
                         `Houses: ${result.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
@@ -3597,7 +3777,7 @@
                     summary.push(
                         `House: ${first.x} (${result.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${result.used ? ", close call settled by choice" : ""}`,
                     );
-                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner"><h1 tabindex="-1" id="report-title">${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
+                    html += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${house.c};--hi:${house.i}`}"><div class="inner">${dialogue("The Sorting Hat", hatSays(result, traits[0].k), true)}<h1>${first.x}</h1><p class="lead">${house.t}</p><p>${SECOND_HOUSE[first.x + second.x]}</p>${result.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${result.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / result.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
                         "House and trait fits",
                         fitBars(
                             "Houses",
@@ -3615,9 +3795,6 @@
                                 "h2",
                             ),
                     )}</div></section>`;
-                    const traits = Object.keys(TRAITS)
-                        .map((k) => ({ k, z: score({ [k]: 1 }, answers).z }))
-                        .sort((x, y) => y.z - x.z);
                     summary.push(
                         `Strongest traits: ${traits
                             .slice(0, 3)
@@ -3657,7 +3834,7 @@
                                 : wand.len <= 13.5
                                   ? "On the long side. Longer wands tend to go to bigger personalities and a more spacious way of casting."
                                   : "Very long. It wants room, drama and a clear space around your elbow.";
-                    const html = `<section class="wand"><div class="inner"><h2>${wood[0]} and ${midSentence(core)}, ${inches(wand.len)} inches, ${FLEX[wand.fl][0]}</h2>${wandSVG(wood, wand.len, wand.fl)}<dl><div><dt>${wood[0]}</dt><dd>${wood[3]} At its best for ${wood[4]}.</dd></div><div><dt>${core}</dt><dd>${CORES[core].t}</dd></div><div><dt>The pairing</dt><dd>${pairing}</dd></div><div><dt>${inches(wand.len)} inches</dt><dd>${lengthNote}</dd></div><div><dt>${FLEX[wand.fl][0][0].toUpperCase() + FLEX[wand.fl][0].slice(1)}</dt><dd>${FLEX[wand.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${wand.w[1].x[0]}, for ${wand.w[1].x[4]}. ${wand.w[2].x[0]}, for ${wand.w[2].x[4]}. Your second core was ${midSentence(wand.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${wand.us[0]}: ${wand.us[2]}.</dd></div></dl>
+                    const html = `<section class="wand"><div class="inner">${dialogue("Ollivander", ollivanderSays(wand))}<h2>${wood[0]} and ${midSentence(core)}, ${inches(wand.len)} inches, ${FLEX[wand.fl][0]}</h2>${wandSVG(wood, wand.len, wand.fl)}<dl><div><dt>${wood[0]}</dt><dd>${wood[3]} At its best for ${wood[4]}.</dd></div><div><dt>${core}</dt><dd>${CORES[core].t}</dd></div><div><dt>The pairing</dt><dd>${pairing}</dd></div><div><dt>${inches(wand.len)} inches</dt><dd>${lengthNote}</dd></div><div><dt>${FLEX[wand.fl][0][0].toUpperCase() + FLEX[wand.fl][0].slice(1)}</dt><dd>${FLEX[wand.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${wand.w[1].x[0]}, for ${wand.w[1].x[4]}. ${wand.w[2].x[0]}, for ${wand.w[2].x[4]}. Your second core was ${midSentence(wand.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${wand.us[0]}: ${wand.us[2]}.</dd></div></dl>
 <h3 style="margin-top:36px">Why ${woodName} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6a4a30">${topAnswers(wood.v, 4)}</ul>${fitDetails("Wood and core fits", fitBars("Ten closest woods", topFits(wand.w, 10)) + fitBars("Cores", topFits(wand.c, 3)))}</div></section>`;
                     return { html, summary, fits };
                 }
@@ -3670,10 +3847,15 @@
                         careers = rank(CAREERS, answers),
                         positions = rank(POSITIONS, answers),
                         pets = rank(PETS, answers),
-                        boggart = rank(BOGGARTS, answers)[0].x,
-                        hallow = rank(HALLOWS, answers)[0].x,
-                        [thing, place, person] = Object.values(SCENTS).map(
-                            (list) => rank(list, answers)[0].x[0],
+                        boggarts = rank(BOGGARTS, answers),
+                        hallows = rank(HALLOWS, answers),
+                        boggart = boggarts[0].x,
+                        hallow = hallows[0].x,
+                        scentLists = Object.values(SCENTS).map((list) =>
+                            rank(list, answers),
+                        ),
+                        [thing, place, person] = scentLists.map(
+                            (list) => list[0].x[0],
                         ),
                         position = positions[0].x,
                         pet = pets[0].x;
@@ -3706,6 +3888,12 @@
                         `Careers: ${fitList(topFits(careers, 5))}`,
                         `Quidditch: ${fitList(topFits(positions, 3))}`,
                         `Pets: ${fitList(topFits(pets, 3))}`,
+                        `Boggarts: ${fitList(topFits(boggarts, 3), "; ")}`,
+                        `Hallows: ${fitList(topFits(hallows, 3))}`,
+                        `Amortentia: ${fitList(
+                            scentLists.flatMap((list) => topFits(list, 2)),
+                            "; ",
+                        )}`,
                     );
                     const scents = `${thing[0].toUpperCase()}${thing.slice(1)}, ${place}, and ${person}`;
                     summary.push(
@@ -3781,7 +3969,17 @@
                                 "Quidditch positions",
                                 topFits(positions, 6),
                             ) +
-                            fitBars("Pets", topFits(pets, 6)),
+                            fitBars("Pets", topFits(pets, 6)) +
+                            fitBars("Boggarts", topFits(boggarts, 7)) +
+                            fitBars("Hallows", topFits(hallows, 3)) +
+                            ["A thing", "A place", "A person"]
+                                .map((name, i) =>
+                                    fitBars(
+                                        `Amortentia: ${name.toLowerCase()}`,
+                                        topFits(scentLists[i], 4),
+                                    ),
+                                )
+                                .join(""),
                     )}</div></section>`;
                     return { html, summary, fits };
                 }
@@ -3822,13 +4020,39 @@
                         ...sections.flatMap((x) => x.fits),
                     ].join("\n");
                     $("copy-status").textContent = "";
-                    setScene(
-                        chapterStarted(0) && themeMenu.value !== "neutral"
-                            ? HOUSES[scoreHouses(answers, state.tie).r[0].x]
-                                  .scene
-                            : themed("candles"),
-                    );
+                    const house = chapterStarted(0)
+                            ? scoreHouses(answers, state.tie).r[0].x
+                            : null,
+                        firstReveal =
+                            house && chapterDone(0) && house !== state.revealed,
+                        still = matchMedia("(prefers-reduced-motion: reduce)");
+                    const colors = () =>
+                        setScene(
+                            house && themeMenu.value !== "neutral"
+                                ? HOUSES[house].scene
+                                : themed("candles"),
+                        );
+                    if (firstReveal) state.revealed = house;
                     showScreen("results");
+                    $("results").classList.remove("thinking", "revealed");
+                    if (firstReveal && !still.matches) {
+                        setScene(themed("candles"));
+                        $("results").classList.add("thinking");
+                        typeLines(
+                            [...$("report-title").querySelectorAll("p")],
+                            () => {
+                                save();
+                                $("results").classList.replace(
+                                    "thinking",
+                                    "revealed",
+                                );
+                                colors();
+                            },
+                        );
+                    } else {
+                        save();
+                        colors();
+                    }
                     $("report-title").focus({ preventScroll: true });
                     const unopened = $("unopened");
                     if (unopened) unopened.onclick = $("chapters").onclick;
