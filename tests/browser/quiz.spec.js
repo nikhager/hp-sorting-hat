@@ -47,7 +47,7 @@ async function expectToFit(page) {
             if (!el.checkVisibility()) continue;
             const box = el.getBoundingClientRect();
             const name = el.textContent.trim().slice(0, 30);
-            if (box.height < 43.5) found.push(`${name}: ${box.height}px tall`);
+            if (box.height < 43.9) found.push(`${name}: ${box.height}px tall`);
             if (box.left < 0 || box.right > width + 0.5)
                 found.push(`${name}: off the screen`);
             if (el.scrollWidth > el.clientWidth + 1)
