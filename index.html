@@ -246,7 +246,7 @@
             <svg
                 id="wall"
                 role="img"
-                aria-label="A great hall at night, with candles floating under a starry ceiling above four long tables"
+                aria-label="Rows of lit candles at night"
                 preserveAspectRatio="xMidYMid slice"
                 viewBox="0 0 1200 400"
             ></svg>
@@ -294,13 +294,13 @@
                     padding-top: 18px;
                 }
                 #shelf {
-                    display: none;
+                    display: block;
                     width: 100%;
                     height: 84px;
                     background: var(--deep);
                 }
-                [data-scene="shop"] #shelf {
-                    display: block;
+                #shelf.open {
+                    height: clamp(170px, 30vh, 300px);
                 }
                 #bar {
                     height: 5px;
@@ -389,7 +389,7 @@
                 id="shelf"
                 aria-hidden="true"
                 preserveAspectRatio="xMidYMid slice"
-                viewBox="0 120 1200 90"
+                hidden
             ></svg>
             <div class="in">
                 <div class="row" id="top">
@@ -2459,7 +2459,7 @@
                     return a;
                 };
 
-                // Shelves of wand boxes, above the wand questions
+                // Shelves of wand boxes: the whole picture on the first wand question, a strip on the rest
                 {
                     const r = rnd(11),
                         cs = [
@@ -2487,63 +2487,95 @@
                             y += k;
                         }
                     }
+                    h += `<path d="M330 292 870 246 906 300 352 352z" fill="#000" opacity=".5"/><path d="M322 262 862 216 888 266 342 318z" fill="#f4e3d3"/><path d="M338 266 852 223 871 258 354 304z" fill="#2f5d6b"/><path d="M322 262 342 318 342 336 322 280z" fill="#b99683"/><path d="M342 318 888 266 888 284 342 336z" fill="#d9b9a0"/>
+<path d="M372 288 838 238 839 242 480 285 376 299z" fill="#8f3f2c"/><path d="M372 288 838 238 838.500 239.500 480 279 373 291z" fill="#d98a63"/><path d="M366 287 462 276 466 288 370 301z" fill="#5a2117"/><path d="M366 287 462 276 463 279 367 291z" fill="#a35a3f"/><path d="M462 275 472 274 475 288 466 289z" fill="#d98a63"/>`;
                     $("shelf").innerHTML = h;
                 }
 
-                // The hall on the start page
+                // Candles on the start page, in three rows from far to near
                 {
-                    const r = rnd(23),
+                    const r = rnd(41),
                         n = (x) => x.toFixed(1);
+                    const rows = [
+                        // base line, width, shortest, extra height, flame size, brightness, wax colors
+                        [
+                            255,
+                            20,
+                            70,
+                            100,
+                            0.5,
+                            0.4,
+                            ["#4a4370", "#413b63", "#564c76"],
+                        ],
+                        [
+                            335,
+                            32,
+                            75,
+                            115,
+                            0.8,
+                            0.6,
+                            ["#85707a", "#75636f", "#927c7c"],
+                        ],
+                        [
+                            430,
+                            50,
+                            80,
+                            130,
+                            1.2,
+                            0.8,
+                            ["#dccaab", "#d0b995", "#e4d5bb", "#c6ab86"],
+                        ],
+                    ];
                     let h =
-                        '<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#070b1f"/><stop offset=".7" stop-color="#232a5c"/><stop offset="1" stop-color="#4a3a5e"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="400" fill="url(#sky)"/>';
-                    for (let i = 0; i < 130; i++)
-                        h += `<circle cx="${n(r() * 1200)}" cy="${n(r() * 215)}" r="${n(0.5 + r() * 1.1)}" fill="#fff" opacity="${n(0.3 + r() * 0.7)}"/>`;
-                    // end wall, with three lit windows
-                    h +=
-                        '<path d="M400 312V196L600 108 800 196V312z" fill="#2b2440"/><path d="M400 196 600 108 800 196" fill="none" stroke="#5c4a63" stroke-width="5"/>';
-                    for (const [x, w, y] of [
-                        [520, 34, 196],
-                        [600, 46, 168],
-                        [680, 34, 196],
-                    ])
-                        h += `<path d="M${x - w / 2} 286V${y + 22}Q${x - w / 2} ${y} ${x} ${y - 16}Q${x + w / 2} ${y} ${x + w / 2} ${y + 22}V286z" fill="#e9b45c"/><path d="M${x} ${y - 16}V286M${x - w / 2} ${y + 52}H${x + w / 2}" stroke="#2b2440" stroke-width="3"/>`;
-                    // side walls and floor
-                    h +=
-                        '<path d="M0 60 400 196V312L0 400zM1200 60 800 196V312L1200 400z" fill="#1d1930"/><path d="M0 400 400 306H800L1200 400z" fill="#3a2a2c"/>';
-                    for (const [x, t, b, w] of [
-                        [50, 77, 389, 26],
-                        [190, 125, 358, 18],
-                        [300, 162, 334, 12],
-                    ])
-                        for (const X of [x, 1200 - x - w])
-                            h += `<path d="M${X} ${t}H${X + w}V${b}H${X}z" fill="#3a3152"/>`;
-                    // four long tables
-                    for (const [a, b, c, d] of [
-                        [478, 500, 250, 120],
-                        [548, 570, 530, 400],
-                        [630, 652, 800, 670],
-                        [700, 722, 1080, 950],
-                    ]) {
-                        h += `<path d="M${a} 312H${b}L${c} 400H${d}z" fill="#8a5a34"/>`;
-                        for (let i = 1; i < 7; i++) {
-                            const k = (i / 7) ** 1.7,
-                                m =
-                                    (a + b) / 2 +
-                                    ((c + d) / 2 - (a + b) / 2) * k;
-                            h += `<ellipse cx="${n(m)}" cy="${n(312 + 88 * k)}" rx="${n(3 + 15 * k)}" ry="${n(1 + 4 * k)}" fill="#f2c668"/>`;
-                        }
-                    }
-                    // floating candles, far to near
-                    for (let i = 0; i < 64; i++) {
-                        const k = 0.35 + (i / 64) * 0.95,
-                            x = r() * 1200,
-                            y = 26 + r() * 200,
-                            w = 7 * k,
-                            l = (22 + r() * 16) * k;
-                        if (x > 490 && x < 710 && y > 75) continue; // keep the windows clear
-                        h += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(34 * k)}" fill="url(#glow)"/><rect x="${n(x - w / 2)}" y="${n(y + 5 * k)}" width="${n(w)}" height="${n(l)}" fill="#f7ead0"/><rect x="${n(x + w * 0.15)}" y="${n(y + 5 * k)}" width="${n(w * 0.35)}" height="${n(l)}" fill="#d8bd92"/><path d="M${n(x)} ${n(y - 9 * k)}Q${n(x + 5 * k)} ${n(y + 2 * k)} ${n(x)} ${n(y + 5 * k)}Q${n(x - 5 * k)} ${n(y + 2 * k)} ${n(x)} ${n(y - 9 * k)}z" fill="#ffcf5c"/>`;
-                    }
-                    $("wall").innerHTML = h;
+                        '<defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#0a0e20"/><stop offset="1" stop-color="#1b2045"/></linearGradient><radialGradient id="glow"><stop stop-color="#ffcf7a" stop-opacity=".6"/><stop offset=".35" stop-color="#ffb84d" stop-opacity=".2"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient><linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ff9a2e"/><stop offset=".55" stop-color="#ffd45e"/><stop offset="1" stop-color="#fff3c4"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset=".8" stop-color="#11172f" stop-opacity="0"/><stop offset="1" stop-color="#11172f"/></linearGradient></defs><rect width="1200" height="400" fill="url(#night)"/>';
+                    rows.forEach(
+                        ([base, wide, short, extra, size, bright, wax], i) => {
+                            let bodies = "",
+                                flames = "";
+                            for (let x = -20; x < 1220;) {
+                                const w = wide * (0.75 + r() * 0.55),
+                                    tall = short + r() * extra,
+                                    y =
+                                        base -
+                                        tall +
+                                        20 * Math.sin(x / 110 + i * 2),
+                                    c = wax[(r() * wax.length) | 0],
+                                    m = x + w / 2,
+                                    f = size * (0.85 + r() * 0.35),
+                                    lean = (r() - 0.5) * 5 * f;
+                                const side = (from, to, fill, o) =>
+                                    `<path d="M${n(x + w * from)} ${n(y)}V420H${n(x + w * to)}V${n(y)}z" fill="${fill}" opacity="${o}"/>`;
+                                bodies +=
+                                    side(0, 1, c, 1) +
+                                    side(0.68, 1, "#2a1638", 0.3) +
+                                    side(0.12, 0.24, "#fff", 0.18);
+                                for (let k = 0; k < 3; k++) {
+                                    const d = x + w * (0.08 + r() * 0.74),
+                                        dw = w * 0.13,
+                                        end = y + tall * (0.08 + r() * 0.3);
+                                    bodies += `<path d="M${n(d)} ${n(y)}V${n(end)}a${n(dw / 2)} ${n(dw / 2)} 0 0 0 ${n(dw)} 0V${n(y)}z" fill="${c}"/><path d="M${n(d + dw)} ${n(y + w * 0.13)}V${n(end)}" stroke="#2a1638" stroke-opacity=".28" stroke-width="${n(1.3 * f)}"/>`;
+                                }
+                                bodies += `<ellipse cx="${n(m)}" cy="${n(y)}" rx="${n(w / 2)}" ry="${n(w * 0.13)}" fill="${c}"/><ellipse cx="${n(m)}" cy="${n(y)}" rx="${n(w * 0.4)}" ry="${n(w * 0.09)}" fill="#ffd27a" opacity="${n(0.3 + bright / 2)}"/><path d="M${n(m)} ${n(y)}V${n(y - 7 * f)}" stroke="#2b1a14" stroke-width="${n(1.8 * f)}"/>`;
+                                const flame = (k, fill) => {
+                                    const z = f * k,
+                                        b = y - 4 * f,
+                                        tip = `${n(m + lean * k)} ${n(b - 28 * z)}`;
+                                    return `<path d="M${tip}C${n(m + 2 * z)} ${n(b - 18 * z)} ${n(m + 8 * z)} ${n(b - 10 * z)} ${n(m + 5.5 * z)} ${n(b - 3 * z)}Q${n(m)} ${n(b + 2 * f)} ${n(m - 5.5 * z)} ${n(b - 3 * z)}C${n(m - 8 * z)} ${n(b - 10 * z)} ${n(m - 2 * z)} ${n(b - 18 * z)} ${tip}z" fill="${fill}" opacity=".92"/>`;
+                                };
+                                flames +=
+                                    `<circle cx="${n(m)}" cy="${n(y - 14 * f)}" r="${n(56 * f)}" fill="url(#glow)" opacity="${bright}"/>` +
+                                    flame(1, "url(#flame)") +
+                                    flame(0.5, "#fffbe6");
+                                x += w + wide * (0.04 + r() * 0.45);
+                            }
+                            h += bodies + flames;
+                            if (i < 2)
+                                h += `<rect width="1200" height="400" fill="#11172f" opacity="${i ? 0.25 : 0.35}"/>`;
+                        },
+                    );
+                    $("wall").innerHTML =
+                        h +
+                        '<rect width="1200" height="400" fill="url(#fade)"/>';
                 }
 
                 // Colors follow the story: the hall, the wand shop, then your house.
@@ -2662,6 +2694,14 @@
                     }
                     paint(q);
                     scene(ci === 1 ? "shop" : "hall");
+                    const shelf = $("shelf"),
+                        open = id === CH[1].q[0].id;
+                    shelf.toggleAttribute("hidden", ci !== 1);
+                    shelf.classList.toggle("open", open);
+                    shelf.setAttribute(
+                        "viewBox",
+                        open ? "0 0 1200 400" : "0 120 1200 90",
+                    );
                     show("quiz");
                     $("q").focus({ preventScroll: true });
                 }
