@@ -743,13 +743,14 @@
                 }
                 .grades div {
                     display: flex;
+                    flex-wrap: wrap;
                     justify-content: space-between;
-                    gap: 12px;
+                    gap: 0 12px;
                     padding: 8px 0;
                     border-bottom: 1px solid var(--line);
                 }
                 .grades div :last-child {
-                    flex: none;
+                    margin-inline-start: auto;
                 }
                 .grades b {
                     color: var(--acc);
@@ -3486,13 +3487,6 @@
                     const pairs = [
                         [
                             ["In the carriage with you", pet[0], pet[2]],
-                            answers.o4 !== undefined && [
-                                "Your Boggart",
-                                QUESTION_BY_ID.o4.o[answers.o4][0],
-                                `Then you cast Riddikulus. ${BOGGARTS[answers.o4]}`,
-                            ],
-                        ],
-                        [
                             answers.o5 && [
                                 "Your Amortentia",
                                 answers.o5
@@ -3503,6 +3497,13 @@
                                     .replace(/^./, (x) => x.toUpperCase())
                                     .replace(/, ([^,]*)$/, " and $1"),
                                 "If a person just came to mind, that's the potion working.",
+                            ],
+                        ],
+                        [
+                            answers.o4 !== undefined && [
+                                "Your Boggart",
+                                QUESTION_BY_ID.o4.o[answers.o4][0],
+                                `Then you cast Riddikulus. ${BOGGARTS[answers.o4]}`,
                             ],
                             answers.o10 !== undefined && [
                                 "Your Hallow",
