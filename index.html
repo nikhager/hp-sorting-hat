@@ -133,10 +133,10 @@
             .h3 {
                 font-size: 25px;
             }
-            #q {
+            #question {
                 font-size: clamp(30px, 6vw, 42px);
             }
-            .vh {
+            .visually-hidden {
                 position: absolute;
                 width: 1px;
                 height: 1px;
@@ -162,7 +162,7 @@
             [tabindex="-1"]:focus {
                 outline: 0;
             }
-            .in {
+            .inner {
                 max-width: 1080px;
                 margin: auto;
                 padding: clamp(26px, 5vw, 56px) max(5vw, 18px);
@@ -208,17 +208,17 @@
     <body>
         <main id="home">
             <style>
-                #wall {
+                #picture {
                     display: block;
                     width: 100%;
                     height: clamp(250px, 42vh, 400px);
                     background: var(--deep);
                 }
-                .ch {
+                .chapter-list {
                     margin-top: 38px;
                     border-top: 1px solid var(--line);
                 }
-                .ch section,
+                .chapter-list section,
                 .start {
                     display: flex;
                     flex-wrap: wrap;
@@ -226,7 +226,7 @@
                     justify-content: space-between;
                     gap: 14px 40px;
                 }
-                .ch section {
+                .chapter-list section {
                     padding: 24px 0;
                     border-bottom: 1px solid var(--line);
                 }
@@ -236,41 +236,41 @@
                 .more:not(:has(button:not([hidden]))) {
                     display: none;
                 }
-                .ch section > button,
+                .chapter-list section > button,
                 .start > button {
                     width: 190px;
                 }
                 /* Where the text and button stop fitting side by side, with room for a scrollbar */
                 @media (max-width: 650px) {
-                    .ch section > button,
+                    .chapter-list section > button,
                     .start > button,
                     .more button {
                         width: 100%;
                     }
                 }
-                .ch section > div,
+                .chapter-list section > div,
                 .start > div {
                     flex: 1 1 340px;
                 }
-                .ch p {
+                .chapter-list p {
                     margin: 0.4em 0 0;
                 }
                 #home {
                     position: relative;
                 }
-                .look {
+                .theme-menu {
                     position: absolute;
                     top: 12px;
-                    /* The same right edge as .in, so it lines up with the buttons */
+                    /* The same right edge as .inner, so it lines up with the buttons */
                     right: calc(max(0px, (100% - 1080px) / 2) + max(5vw, 18px));
                     padding-left: 12px;
                     border-radius: 4px;
                     background: var(--bg);
                 }
-                .look label {
+                .theme-menu label {
                     color: var(--ink);
                 }
-                .look select {
+                .theme-menu select {
                     min-height: 44px;
                     padding: 8px 12px;
                     border: 1px solid var(--edge);
@@ -279,7 +279,7 @@
                     color: var(--ink);
                     font: inherit;
                 }
-                .look select:focus-visible {
+                .theme-menu select:focus-visible {
                     outline: 3px solid var(--acc);
                     outline-offset: 3px;
                 }
@@ -304,9 +304,9 @@
                     max-width: 62ch;
                 }
             </style>
-            <div class="row look">
-                <label class="small" for="look">Theme</label>
-                <select id="look">
+            <div class="row theme-menu">
+                <label class="small" for="theme">Theme</label>
+                <select id="theme">
                     <option value="default">Default</option>
                     <option value="candles">Candles</option>
                     <option value="wand-shop">Wand Shop</option>
@@ -319,13 +319,13 @@
                 </select>
             </div>
             <svg
-                id="wall"
+                id="picture"
                 role="img"
                 aria-label="Rows of lit candles at night"
                 preserveAspectRatio="xMidYMax slice"
                 viewBox="0 0 1200 400"
             ></svg>
-            <div class="in">
+            <div class="inner">
                 <div class="start">
                     <div>
                         <h1>The Sorting Hat</h1>
@@ -341,16 +341,18 @@
                             rank your answers when multiple answers are true.
                         </p>
                     </div>
-                    <button class="main" id="go">Begin</button>
+                    <button class="main" id="begin">Begin</button>
                 </div>
                 <div class="row more">
-                    <button class="quiet" id="see" hidden>
+                    <button class="quiet" id="see-results" hidden>
                         See results so far</button
-                    ><button class="quiet" id="rv" hidden>
+                    ><button class="quiet" id="review" hidden>
                         Rank my answers</button
-                    ><button class="quiet" id="wipe" hidden>Start over</button>
+                    ><button class="quiet" id="start-over" hidden>
+                        Start over
+                    </button>
                 </div>
-                <div class="ch" id="chs"></div>
+                <div class="chapter-list" id="chapters"></div>
                 <details class="fan">
                     <summary>An unofficial fan project</summary>
                     <p>
@@ -368,39 +370,39 @@
 
         <main id="quiz" hidden>
             <style>
-                #quiz .in {
+                #quiz .inner {
                     max-width: 760px;
                     padding-top: 18px;
                 }
-                #shelf {
+                #strip {
                     --full: clamp(170px, max(30vh, 22vw), 40vh);
                     height: 72px;
                     overflow: hidden;
                     background: var(--deep);
                 }
-                #shelf.soft {
+                #strip.soft {
                     position: relative;
                     height: 128px;
                 }
-                #shelf.soft:not(.open)::after {
+                #strip.soft:not(.open)::after {
                     content: "";
                     position: absolute;
                     inset: 55% 0 0;
                     background: linear-gradient(transparent, var(--bg));
                 }
-                #shelf.open {
+                #strip.open {
                     height: var(--full);
                 }
-                #shelf svg {
+                #strip svg {
                     display: block;
                     width: 100%;
                     height: var(--full);
                 }
                 @media (max-width: 600px) {
-                    #shelf.soft:not(.open) {
+                    #strip.soft:not(.open) {
                         height: 84px;
                     }
-                    #shelf:not(.open) {
+                    #strip:not(.open) {
                         height: 56px;
                     }
                 }
@@ -409,17 +411,17 @@
                     #steps button {
                         flex: 1 1 40%;
                     }
-                    #steps #nextq {
+                    #steps #next {
                         flex-basis: 100%;
                     }
                 }
                 /* A phone on its side has no room for the strip */
                 @media (max-height: 480px) {
-                    #shelf:not(.open) {
+                    #strip:not(.open) {
                         display: none;
                     }
                 }
-                #where.open {
+                #position.open {
                     color: var(--ink);
                     font:
                         400 clamp(18px, 5vw, 26px) / 1.1 "IM Fell DW Pica",
@@ -427,25 +429,25 @@
                         Georgia,
                         serif;
                 }
-                #bar {
+                #progress {
                     height: 5px;
                     background: var(--deep);
                 }
-                #bar i {
+                #progress i {
                     display: block;
                     height: 100%;
                     background: var(--acc);
                     transition: width 0.3s;
                 }
-                #where {
+                #position {
                     margin-bottom: 20px;
                 }
-                #opts {
+                #answers {
                     display: grid;
                     gap: 10px;
                     margin: 24px 0;
                 }
-                .o {
+                .option {
                     background: var(--field);
                     border: 1px solid var(--edge);
                     border-radius: 4px;
@@ -454,11 +456,11 @@
                     line-height: 1.35;
                 }
                 @media (hover: hover) {
-                    .o:hover {
+                    .option:hover {
                         border-color: var(--acc);
                     }
                 }
-                .o[aria-pressed="true"] {
+                .option[aria-pressed="true"] {
                     background: color-mix(
                         in srgb,
                         var(--edge) 32%,
@@ -470,17 +472,17 @@
                 /* High-contrast modes drop the tint and shadow. The outline stays
                    free for keyboard focus. */
                 @media (forced-colors: active) {
-                    .o[aria-pressed="true"] {
+                    .option[aria-pressed="true"] {
                         border: 3px solid Highlight;
                     }
                 }
-                .ranks .o {
+                .ranks .option {
                     display: grid;
                     grid-template-columns: 28px 1fr;
                     gap: 14px;
                     align-items: center;
                 }
-                .ranks .o::before {
+                .ranks .option::before {
                     content: attr(data-n);
                     width: 28px;
                     height: 28px;
@@ -490,7 +492,7 @@
                     line-height: 26px;
                     text-align: center;
                 }
-                .ranks .o[aria-pressed="true"]::before {
+                .ranks .option[aria-pressed="true"]::before {
                     border: 1px solid var(--acc);
                     background: var(--acc);
                     color: var(--deep);
@@ -499,62 +501,62 @@
                     border-color: var(--acc);
                     color: var(--acc);
                 }
-                .sc {
+                .scale {
                     display: grid;
                     gap: 14px;
                 }
-                .sc div {
+                .scale div {
                     display: grid;
                     grid-template-columns: repeat(5, 1fr);
                     gap: 8px;
                 }
-                .sc .o {
+                .scale .option {
                     text-align: center;
                     padding: 0;
                     height: 56px;
                     display: grid;
                     place-items: center;
                 }
-                .sc .o::before {
+                .scale .option::before {
                     content: "";
                     width: var(--s);
                     height: var(--s);
                     border-radius: 50%;
                     border: 2px solid currentColor;
                 }
-                .sc p {
+                .scale p {
                     margin: 0;
                     font-size: 19px;
                 }
-                .sc p:last-child {
+                .scale p:last-child {
                     text-align: end;
                     justify-self: end;
                 }
             </style>
-            <div id="bar"><i></i></div>
-            <div id="shelf" aria-hidden="true">
+            <div id="progress"><i></i></div>
+            <div id="strip" aria-hidden="true">
                 <svg
                     viewBox="0 70 1200 330"
                     preserveAspectRatio="xMidYMax slice"
                 ></svg>
             </div>
-            <div class="in">
-                <div class="small" id="where"></div>
-                <h1 id="q" tabindex="-1"></h1>
+            <div class="inner">
+                <div class="small" id="position"></div>
+                <h1 id="question" tabindex="-1"></h1>
                 <p id="hint" class="small" role="status"></p>
-                <div id="opts" role="group" aria-labelledby="q"></div>
+                <div id="answers" role="group" aria-labelledby="question"></div>
                 <div class="row" id="steps">
                     <button class="quiet" id="back">Back</button
                     ><button class="quiet" id="skip">Skip this one</button
                     ><button class="quiet" id="rank" aria-pressed="false">
                         Rank answers</button
                     ><button class="quiet" id="exit">Save and leave</button
-                    ><button class="main" id="nextq" hidden>Next</button>
+                    ><button class="main" id="next" hidden>Next</button>
                 </div>
             </div>
         </main>
 
-        <main id="res" hidden>
+        <main id="results" hidden>
             <style>
                 .hero {
                     background: var(--h);
@@ -697,7 +699,7 @@
                 dd {
                     margin: 5px 0 0;
                 }
-                .gr {
+                .grades {
                     display: grid;
                     grid-template-columns: repeat(
                         auto-fit,
@@ -706,27 +708,29 @@
                     gap: 0 44px;
                     margin-top: 12px;
                 }
-                .gr div {
+                .grades div {
                     display: flex;
                     justify-content: space-between;
                     gap: 12px;
                     padding: 8px 0;
                     border-bottom: 1px solid var(--line);
                 }
-                .gr b {
+                .grades b {
                     color: var(--acc);
                 }
-                #out section + section h2 {
+                #report section + section h2 {
                     margin-bottom: 6px;
                 }
             </style>
-            <div id="out"></div>
-            <div class="in">
+            <div id="report"></div>
+            <div class="inner">
                 <div class="row">
                     <button class="main" id="copy">Copy my results</button
-                    ><button class="quiet" id="home2">Back to the start</button>
+                    ><button class="quiet" id="back-to-start">
+                        Back to the start
+                    </button>
                 </div>
-                <p class="small" id="said" role="status"></p>
+                <p class="small" id="copy-status" role="status"></p>
             </div>
         </main>
 
@@ -747,6 +751,7 @@
                     ? s
                     : s[0].toLowerCase() + s.slice(1);
             // A question: { id, q: text, t: type, k: answers to pick, o: [[answer, weights], ...], c: chapter index }.
+            // A scale also has ends, its two statements, and the answers in o are blank.
             const one = (id, q, ...o) => ({
                 id,
                 q,
@@ -2452,7 +2457,7 @@
                 const sd = Math.sqrt(va) || 1;
                 return { z: s / sd, by: by.map(([q, x]) => [q, x / sd]) };
             }
-            // Ranks a list, best match first: { x: the item, i: its index, raw: its score, z: the score with its offset }.
+            // Ranks a list, best match first: { x: the item or its name, i: its index, raw: its score, z: the score with its offset }.
             const rank = (
                 list,
                 ans,
@@ -2849,7 +2854,7 @@
                 // Colors follow the quiz (candles, the wand shop, the forest, then your house) unless the
                 // visitor picks a set. Results use the house once there is one, except in Neutral, which
                 // follows the quiz but never takes on a house color.
-                const themeMenu = $("look");
+                const themeMenu = $("theme");
                 try {
                     themeMenu.value =
                         localStorage.getItem(THEME_KEY) || "default";
@@ -2881,9 +2886,9 @@
                             "Rows of lit candles at night",
                         ];
                     setScene(name);
-                    $("shelf").firstElementChild.innerHTML = "";
-                    $("wall").innerHTML = picture;
-                    $("wall").setAttribute("aria-label", label);
+                    $("strip").firstElementChild.innerHTML = "";
+                    $("picture").innerHTML = picture;
+                    $("picture").setAttribute("aria-label", label);
                 };
                 const setScene = (name) => {
                     const root = document.documentElement;
@@ -2902,7 +2907,7 @@
                 function showScreen(v) {
                     clearTimeout(timer);
                     busy = 0;
-                    for (const i of ["home", "quiz", "res"])
+                    for (const i of ["home", "quiz", "results"])
                         $(i).hidden = i !== v;
                     scrollTo(0, 0);
                 }
@@ -2912,16 +2917,16 @@
                     save();
                     const any = Object.keys(state.answers).length,
                         some = any || Object.keys(state.skipped).length;
-                    $("go").textContent =
+                    $("begin").textContent =
                         any && QUESTIONS.every(isDone)
                             ? "See my results"
                             : any
                               ? "Carry on"
                               : "Begin";
-                    $("see").hidden = !any || QUESTIONS.every(isDone);
-                    $("wipe").hidden = !some;
-                    $("rv").hidden = !rankable().length;
-                    $("chs").innerHTML = CHAPTERS.map((c, i) => {
+                    $("see-results").hidden = !any || QUESTIONS.every(isDone);
+                    $("start-over").hidden = !some;
+                    $("review").hidden = !rankable().length;
+                    $("chapters").innerHTML = CHAPTERS.map((c, i) => {
                         const n = c.q.filter(isDone).length;
                         return `<section><div><h2 class="h3">${c.n}</h2><p>${c.d}</p></div><button class="quiet" data-c="${i}">${n === c.q.length ? "Retake this chapter" : n ? `Carry on, ${n} of ${c.q.length}` : "Start here"}</button></section>`;
                     }).join("");
@@ -2957,17 +2962,17 @@
                         q = isT ? null : QUESTION_BY_ID[id],
                         ci = isT ? 0 : q.c,
                         c = CHAPTERS[ci];
-                    $("bar").firstElementChild.style.width =
+                    $("progress").firstElementChild.style.width =
                         (isT ? 100 : (c.q.indexOf(q) / c.q.length) * 100) + "%";
-                    $("where").textContent = isT
+                    $("position").textContent = isT
                         ? "The Hat is hesitating"
                         : `${c.n}: ${c.q.indexOf(q) + 1}\u00a0of\u00a0${c.q.length}`;
-                    const box = $("opts");
+                    const box = $("answers");
                     box.className = "";
                     $("hint").textContent = "";
                     if (isT) {
                         const t = TIES[state.tieKey];
-                        $("q").textContent = t[0];
+                        $("question").textContent = t[0];
                         $("hint").textContent =
                             "The Sorting Hat is nearly tied between two houses, and it won't say which. One more question should settle it.";
                         $("skip").textContent = "Let the Hat decide";
@@ -2975,11 +2980,11 @@
                         box.innerHTML = o
                             .map(
                                 (i) =>
-                                    `<button class="o" data-t="${t[i][1]}">${t[i][0]}</button>`,
+                                    `<button class="option" data-t="${t[i][1]}">${t[i][0]}</button>`,
                             )
                             .join("");
                     } else {
-                        $("q").textContent = q.q;
+                        $("question").textContent = q.q;
                         $("skip").textContent = "Skip this one";
                         const a = state.answers[id],
                             picked =
@@ -2993,31 +2998,31 @@
                                       : [a],
                             on = (i) => picked.includes(i);
                         if (q.t === "scale") {
-                            box.className = "sc";
-                            box.innerHTML = `<p>${q.ends[0]}</p><div>${q.o.map((_, i) => `<button class="o" style="--s:${[30, 21, 13, 21, 30][i]}px" data-i="${i}" aria-pressed="${on(i)}" aria-label="${["Strongly the first", "Somewhat the first", "In between", "Somewhat the second", "Strongly the second"][i]}"></button>`).join("")}</div><p>${q.ends[1]}</p>`;
+                            box.className = "scale";
+                            box.innerHTML = `<p>${q.ends[0]}</p><div>${q.o.map((_, i) => `<button class="option" style="--s:${[30, 21, 13, 21, 30][i]}px" data-i="${i}" aria-pressed="${on(i)}" aria-label="${["Strongly the first", "Somewhat the first", "In between", "Somewhat the second", "Strongly the second"][i]}"></button>`).join("")}</div><p>${q.ends[1]}</p>`;
                         } else
                             box.innerHTML = shuffledOptions(q)
                                 .map(
                                     (i) =>
-                                        `<button class="o" data-i="${i}" aria-pressed="${on(i)}">${q.o[i][0]}</button>`,
+                                        `<button class="option" data-i="${i}" aria-pressed="${on(i)}">${q.o[i][0]}</button>`,
                                 )
                                 .join("");
                     }
                     drawPicks(q);
                     setScene(themed(["candles", "wand-shop", "forest"][ci]));
                     // Each chapter opens on a big picture, then keeps the top of it.
-                    const shelf = $("shelf"),
+                    const strip = $("strip"),
                         open = id === c.q[0].id,
                         name = ["candles", open ? "shop" : "shelves", "forest"][
                             ci
                         ];
-                    shelf.firstElementChild.innerHTML = art[name];
-                    shelf.classList.toggle("soft", ci !== 1);
-                    $("wall").innerHTML = ""; // the two pictures share gradient ids
-                    for (const i of ["shelf", "where"])
+                    strip.firstElementChild.innerHTML = art[name];
+                    strip.classList.toggle("soft", ci !== 1);
+                    $("picture").innerHTML = ""; // the two pictures share gradient ids
+                    for (const i of ["strip", "position"])
                         $(i).classList.toggle("open", open);
                     showScreen("quiz");
-                    $("q").focus({ preventScroll: true });
+                    $("question").focus({ preventScroll: true });
                 }
                 // The picks for a single-answer question, best first.
                 const rankedPicks = (q) =>
@@ -3034,10 +3039,10 @@
                     $("rank").hidden = !one || state.reviewing;
                     $("rank").setAttribute("aria-pressed", !!state.ranking);
                     $("skip").hidden = !!state.reviewing;
-                    $("nextq").hidden = !q || state.answers[q.id] === undefined;
+                    $("next").hidden = !q || state.answers[q.id] === undefined;
                     if (!one) return;
                     const numbers = ranking || mine.length > 1;
-                    $("opts").classList.toggle("ranks", numbers);
+                    $("answers").classList.toggle("ranks", numbers);
                     $("hint").textContent = !numbers
                         ? ""
                         : !ranking
@@ -3047,7 +3052,7 @@
                             : mine.length
                               ? `${mine.length} of ${q.o.length} ranked. Each counts half as much as the last. Tap again to remove.`
                               : "Tap your answers in order, best first. Rank one, a few or all of them.";
-                    for (const b of $("opts").querySelectorAll("button")) {
+                    for (const b of $("answers").querySelectorAll("button")) {
                         const n = mine.indexOf(+b.dataset.i) + 1;
                         b.setAttribute("aria-pressed", n > 0);
                         b.dataset.n = n || "";
@@ -3083,7 +3088,7 @@
                         return showQuestion(n.id);
                     state.reviewing ? finish() : onward(from);
                 }
-                $("opts").onclick = (e) => {
+                $("answers").onclick = (e) => {
                     const b = e.target.closest("button");
                     if (!b || busy) return;
                     if (b.dataset.t) {
@@ -3116,7 +3121,7 @@
                         a = cur.includes(i)
                             ? cur.filter((x) => x !== i)
                             : [...cur, i].slice(-q.k);
-                        for (const x of $("opts").querySelectorAll("button"))
+                        for (const x of $("answers").querySelectorAll("button"))
                             x.setAttribute(
                                 "aria-pressed",
                                 a.includes(+x.dataset.i),
@@ -3141,7 +3146,7 @@
                     delete state.skipped[q.id];
                     save();
                     if (had) drawPicks(q);
-                    for (const x of $("opts").querySelectorAll("button"))
+                    for (const x of $("answers").querySelectorAll("button"))
                         x.setAttribute("aria-pressed", x === b);
                     afterPause(() => onward(q.id), 190);
                 };
@@ -3161,8 +3166,8 @@
                     save();
                     drawPicks(QUESTION_BY_ID[state.at]);
                 };
-                $("nextq").onclick = () => step(state.at);
-                $("rv").onclick = () => {
+                $("next").onclick = () => step(state.at);
+                $("review").onclick = () => {
                     state.reviewing = true;
                     showQuestion(rankable()[0].id);
                 };
@@ -3182,9 +3187,9 @@
                     i ? showQuestion(QUESTIONS[i - 1].id) : showHome();
                 };
                 $("exit").onclick = showHome;
-                $("home2").onclick = showHome;
-                $("see").onclick = finish;
-                $("go").onclick = () => {
+                $("back-to-start").onclick = showHome;
+                $("see-results").onclick = finish;
+                $("begin").onclick = () => {
                     if (
                         !nextUnanswered() &&
                         !Object.keys(state.answers).length
@@ -3195,12 +3200,12 @@
                     const n = nextUnanswered();
                     n ? showQuestion(n.id) : finish();
                 };
-                $("wipe").onclick = () => {
+                $("start-over").onclick = () => {
                     state = fresh();
                     syncRunnersUp();
                     showHome();
                 };
-                $("chs").onclick = (e) => {
+                $("chapters").onclick = (e) => {
                     const b = e.target.closest("button");
                     if (!b) return;
                     const c = CHAPTERS[b.dataset.c];
@@ -3221,7 +3226,8 @@
                         return;
                     const n = +e.key;
                     if (n) {
-                        const b = $("opts").querySelectorAll("button")[n - 1];
+                        const b =
+                            $("answers").querySelectorAll("button")[n - 1];
                         b && b.click();
                     }
                 });
@@ -3315,7 +3321,7 @@
                 const fitList = (l) =>
                     l.map((x) => `${displayName(x[0])} ${x[1]}%`).join(", ");
                 function showResults() {
-                    state.at = "res";
+                    state.at = "results";
                     save();
                     const A = state.answers;
                     let h = "",
@@ -3332,7 +3338,7 @@
                     if (!Object.keys(A).length) return showHome();
                     if (!chapterStarted(0))
                         h +=
-                            '<h1 class="vh" id="rh" tabindex="-1">Your results</h1>';
+                            '<h1 class="visually-hidden" id="report-title" tabindex="-1">Your results</h1>';
                     if (chapterStarted(0)) {
                         const H = scoreHouses(A, state.tie),
                             [a, b] = H.r,
@@ -3345,7 +3351,7 @@
                         T.push(
                             `House: ${a.x} (${H.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${H.used ? ", close call settled by choice" : ""}`,
                         );
-                        h += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${X.c};--hi:${X.i}`}"><div class="in"><h1 tabindex="-1" id="rh">${a.x}</h1><p class="lead">${X.t}</p><p>${SECOND_HOUSE[a.x + b.x]}</p>${H.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${H.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / H.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
+                        h += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${X.c};--hi:${X.i}`}"><div class="inner"><h1 tabindex="-1" id="report-title">${a.x}</h1><p class="lead">${X.t}</p><p>${SECOND_HOUSE[a.x + b.x]}</p>${H.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${H.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / H.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${fitDetails(
                             "House and trait fits",
                             fitBars(
                                 "Houses",
@@ -3372,7 +3378,7 @@
                                 .map((x) => TRAITS[x.k][0])
                                 .join(", ")}; quietest: ${TRAITS[t[13].k][0]}`,
                         );
-                        h += `<section><div class="in two" style="margin-top:0"><div><h2 class="h3">The answers that weighed most</h2><ul class="why">${topAnswers(X.v, 5)}</ul></div><div><h2 class="h3">What the Hat would mention quietly</h2><p>Your loudest traits are ${TRAITS[t[0].k][0].toLowerCase()}, ${TRAITS[t[1].k][0].toLowerCase()} and ${TRAITS[t[2].k][0].toLowerCase()}. Your quietest is ${TRAITS[t[13].k][0].toLowerCase()}.</p><p>${X.w}</p><p>In your case, ${TRAITS[t[0].k][1]}. On other days, ${TRAITS[t[1].k][1]}.</p></div></div></section>`;
+                        h += `<section><div class="inner two" style="margin-top:0"><div><h2 class="h3">The answers that weighed most</h2><ul class="why">${topAnswers(X.v, 5)}</ul></div><div><h2 class="h3">What the Hat would mention quietly</h2><p>Your loudest traits are ${TRAITS[t[0].k][0].toLowerCase()}, ${TRAITS[t[1].k][0].toLowerCase()} and ${TRAITS[t[2].k][0].toLowerCase()}. Your quietest is ${TRAITS[t[13].k][0].toLowerCase()}.</p><p>${X.w}</p><p>In your case, ${TRAITS[t[0].k][1]}. On other days, ${TRAITS[t[1].k][1]}.</p></div></div></section>`;
                     }
                     if (chapterStarted(1)) {
                         const w = scoreWand(A),
@@ -3402,7 +3408,7 @@
                                     : w.len <= 13.5
                                       ? "On the long side. Longer wands tend to go to bigger personalities and a more spacious way of casting."
                                       : "Very long. It wants room, drama and a clear space around your elbow.";
-                        h += `<section class="wand"><div class="in"><h2>${m[0]} and ${midSentence(c)}, ${inches(w.len)} inches, ${FLEX[w.fl][0]}</h2>${wandSVG(m, w.len, w.fl)}<dl><div><dt>${m[0]}</dt><dd>${m[3]} At its best for ${m[4]}.</dd></div><div><dt>${c}</dt><dd>${CORES[c].t}</dd></div><div><dt>The pairing</dt><dd>${pair}</dd></div><div><dt>${inches(w.len)} inches</dt><dd>${Ls}</dd></div><div><dt>${FLEX[w.fl][0][0].toUpperCase() + FLEX[w.fl][0].slice(1)}</dt><dd>${FLEX[w.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${w.w[1].x[0]}, for ${w.w[1].x[4]}. ${w.w[2].x[0]}, for ${w.w[2].x[4]}. Your second core was ${midSentence(w.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${w.us[0]}: ${w.us[2]}.</dd></div></dl>
+                        h += `<section class="wand"><div class="inner"><h2>${m[0]} and ${midSentence(c)}, ${inches(w.len)} inches, ${FLEX[w.fl][0]}</h2>${wandSVG(m, w.len, w.fl)}<dl><div><dt>${m[0]}</dt><dd>${m[3]} At its best for ${m[4]}.</dd></div><div><dt>${c}</dt><dd>${CORES[c].t}</dd></div><div><dt>The pairing</dt><dd>${pair}</dd></div><div><dt>${inches(w.len)} inches</dt><dd>${Ls}</dd></div><div><dt>${FLEX[w.fl][0][0].toUpperCase() + FLEX[w.fl][0].slice(1)}</dt><dd>${FLEX[w.fl][1]}</dd></div><div><dt>The ones you nearly took home</dt><dd>${w.w[1].x[0]}, for ${w.w[1].x[4]}. ${w.w[2].x[0]}, for ${w.w[2].x[4]}. Your second core was ${midSentence(w.c[1].x)}.</dd></div><div><dt>If you'd bought it in America</dt><dd>You'd have left with ${w.us[0]}: ${w.us[2]}.</dd></div></dl>
 <h3 style="margin-top:36px">Why ${nm} chose you</h3><ul class="why" style="--line:#d3b09c;--soft:#6a4a30">${topAnswers(m.v, 4)}</ul>${fitDetails("Wood and core fits", fitBars("Ten closest woods", topFits(w.w, 10)) + fitBars("Cores", topFits(w.c, 3)))}</div></section>`;
                     }
                     if (chapterStarted(2)) {
@@ -3473,7 +3479,7 @@
                             ]);
                         if (A.o10 !== undefined)
                             L.push(["Your Hallow", HALLOWS[A.o10]]);
-                        h += `<section class="rest"><div class="in"><h2>Your Patronus is ${/^[AEIOU]/.test(p[0].x[0]) ? "an" : "a"} ${midSentence(p[0].x[0])}</h2><p style="font-size:20px">${p[0].x[2]}</p><p class="small">It flickered first as ${/^[AEIOU]/.test(p[1].x[0]) ? "an" : "a"} ${midSentence(p[1].x[0])}, then ${/^[AEIOU]/.test(p[2].x[0]) ? "an" : "a"} ${midSentence(p[2].x[0])}.</p><dl>${L.map((x) => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl><h3 style="margin-top:38px">Predicted grades</h3><div class="gr">${g.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
+                        h += `<section class="rest"><div class="inner"><h2>Your Patronus is ${/^[AEIOU]/.test(p[0].x[0]) ? "an" : "a"} ${midSentence(p[0].x[0])}</h2><p style="font-size:20px">${p[0].x[2]}</p><p class="small">It flickered first as ${/^[AEIOU]/.test(p[1].x[0]) ? "an" : "a"} ${midSentence(p[1].x[0])}, then ${/^[AEIOU]/.test(p[2].x[0]) ? "an" : "a"} ${midSentence(p[2].x[0])}.</p><dl>${L.map((x) => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl><h3 style="margin-top:38px">Predicted grades</h3><div class="grades">${g.map((x) => `<div><span>${x[0]}</span>${x[1] === "Outstanding" ? `<b>${x[1]}</b>` : `<span>${x[1]}</span>`}</div>`).join("")}</div>${fitDetails(
                             "Patronus, career and other fits",
                             fitBars("Ten closest Patronuses", topFits(p, 10)) +
                                 fitBars("Ten closest careers", topFits(j, 10)) +
@@ -3489,26 +3495,26 @@
                         )}</div></section>`;
                     }
                     if (miss)
-                        h += `<section><div class="in" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds results, and sharpens the ones above.</p><div class="row" id="miss">${miss}</div></div></section>`;
+                        h += `<section><div class="inner" style="padding-bottom:0"><h3>Still unopened</h3><p>Finishing these adds results, and sharpens the ones above.</p><div class="row" id="unopened">${miss}</div></div></section>`;
                     copyText =
                         T.join("\n") +
                         "\n\nPercentage fits (50% means no particular match)\n" +
                         F.join("\n");
-                    $("out").innerHTML = h;
-                    $("said").textContent = "";
+                    $("report").innerHTML = h;
+                    $("copy-status").textContent = "";
                     setScene(place);
-                    showScreen("res");
-                    $("rh").focus({ preventScroll: true });
-                    const m = $("miss");
-                    if (m) m.onclick = $("chs").onclick;
+                    showScreen("results");
+                    $("report-title").focus({ preventScroll: true });
+                    const m = $("unopened");
+                    if (m) m.onclick = $("chapters").onclick;
                 }
                 $("copy").onclick = async () => {
                     try {
                         await navigator.clipboard.writeText(copyText);
-                        $("said").textContent = "Copied.";
+                        $("copy-status").textContent = "Copied.";
                     } catch {
-                        $("said").textContent = copyText;
-                        $("said").style.whiteSpace = "pre-line";
+                        $("copy-status").textContent = copyText;
+                        $("copy-status").style.whiteSpace = "pre-line";
                     }
                 };
                 try {
