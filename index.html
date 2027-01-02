@@ -322,18 +322,23 @@
                     padding-top: 18px;
                 }
                 #shelf {
-                    display: block;
-                    width: 100%;
-                    height: clamp(84px, 11vw, 150px);
+                    --full: clamp(170px, 30vh, 300px);
+                    height: 72px;
+                    overflow: hidden;
                     background: var(--deep);
                 }
                 #shelf.open {
-                    height: clamp(170px, 30vh, 300px);
+                    height: var(--full);
+                }
+                #shelf svg {
+                    display: block;
+                    width: 100%;
+                    height: var(--full);
                 }
                 #where.open {
                     color: var(--ink);
                     font:
-                        400 clamp(20px, 5vw, 26px) / 1.1 "IM Fell DW Pica",
+                        400 clamp(18px, 5vw, 26px) / 1.1 "IM Fell DW Pica",
                         "Iowan Old Style",
                         Georgia,
                         serif;
@@ -421,7 +426,12 @@
                 }
             </style>
             <div id="bar"><i></i></div>
-            <svg id="shelf" aria-hidden="true"></svg>
+            <div id="shelf" aria-hidden="true">
+                <svg
+                    viewBox="0 70 1200 330"
+                    preserveAspectRatio="xMidYMax slice"
+                ></svg>
+            </div>
             <div class="in">
                 <div class="row" id="top">
                     <span class="small" id="where"></span
@@ -2521,7 +2531,6 @@
                     }
                     h += `<path d="M330 292 870 246 906 300 352 352z" fill="#000" opacity=".5"/><path d="M322 262 862 216 888 266 342 318z" fill="#f4e3d3"/><path d="M338 266 852 223 871 258 354 304z" fill="#2f5d6b"/><path d="M322 262 342 318 342 336 322 280z" fill="#b99683"/><path d="M342 318 888 266 888 284 342 336z" fill="#d9b9a0"/>
 <path d="M372 288 838 238 839 242 480 285 376 299z" fill="#8f3f2c"/><path d="M372 288 838 238 838.500 239.500 480 279 373 291z" fill="#d98a63"/><path d="M366 287 462 276 466 288 370 301z" fill="#5a2117"/><path d="M366 287 462 276 463 279 367 291z" fill="#a35a3f"/><path d="M462 275 472 274 475 288 466 289z" fill="#d98a63"/>`;
-                    $("shelf").innerHTML = h;
                     art.shop = h;
                 }
 
@@ -2612,7 +2621,7 @@
                     );
                 };
                 art.hall = candles(1);
-                art.feast = candles(0.6);
+                art.feast = candles(0.75);
 
                 // Colors follow the story (the hall, the wand shop, then your house) unless the
                 // visitor picks a set. Results use the house once there is one.
@@ -2634,6 +2643,7 @@
                     const name = pick("hall"),
                         shop = name === "shop";
                     scene(name);
+                    $("shelf").firstElementChild.innerHTML = "";
                     $("wall").innerHTML = shop ? art.shop : art.hall;
                     $("wall").setAttribute(
                         "aria-label",
@@ -2757,23 +2767,12 @@
                     }
                     paint(q);
                     scene(pick(ci === 1 ? "shop" : "hall"));
-                    // Each section opens on a big picture, then keeps a strip of it.
+                    // Each section opens on a big picture, then keeps the top of it.
                     const shelf = $("shelf"),
                         open = id === c.q[0].id,
                         name = ["hall", "shop", "feast"][ci];
-                    if (shelf.dataset.art !== name) {
-                        shelf.dataset.art = name;
-                        shelf.innerHTML = art[name];
-                    }
+                    shelf.firstElementChild.innerHTML = art[name];
                     $("wall").innerHTML = ""; // the two pictures share gradient ids
-                    shelf.setAttribute(
-                        "viewBox",
-                        open ? "0 0 1200 400" : "0 204 1200 150",
-                    );
-                    shelf.setAttribute(
-                        "preserveAspectRatio",
-                        open ? "xMidYMax slice" : "xMidYMid slice",
-                    );
                     for (const i of ["shelf", "where"])
                         $(i).classList.toggle("open", open);
                     show("quiz");
