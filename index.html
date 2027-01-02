@@ -2919,9 +2919,11 @@
                         ? ""
                         : !ranking
                           ? "Your ranking still counts. Tap an answer to replace it."
-                          : mine.length
-                            ? `${mine.length} of ${q.o.length} ranked. Each counts half as much as the last. Tap again to remove.`
-                            : "Tap your answers in order, best first. Rank one, a few or all of them.";
+                          : mine.length === 1
+                            ? "Tap another to rank it second, or go to the next question. Tap again to remove."
+                            : mine.length
+                              ? `${mine.length} of ${q.o.length} ranked. Each counts half as much as the last. Tap again to remove.`
+                              : "Tap your answers in order, best first. Rank one, a few or all of them.";
                     for (const b of $("opts").querySelectorAll("button")) {
                         const n = mine.indexOf(+b.dataset.i) + 1;
                         b.setAttribute("aria-pressed", n > 0);
@@ -2945,13 +2947,12 @@
                             next();
                     n ? ask(n.id) : finish();
                 }
-                // The Next button: one question forward, answered or not.
+                // The Next button: one question forward within the section, answered or not.
                 function step(from) {
                     const l = S.rev ? rv() : Q,
                         n = l[l.findIndex((q) => q.id === from) + 1];
-                    if (n) return ask(n.id);
-                    const u = S.rev ? null : next();
-                    u ? ask(u.id) : finish();
+                    if (n && (S.rev || n.c === QI[from].c)) return ask(n.id);
+                    S.rev ? finish() : onward(from);
                 }
                 $("opts").onclick = (e) => {
                     const b = e.target.closest("button");
