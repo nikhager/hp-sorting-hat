@@ -16,12 +16,22 @@ const check = (ok, msg) => {
     if (!ok) failed = true;
 };
 
+// The shorter lists: Boggart, Hallow, and the three Amortentia scents
+const small = [M.BOGGARTS, M.HALLOWS, ...Object.values(M.SCENTS)];
+
 for (const [name, chance, size] of [
     ["one answer each", 0],
     ["a short ranking on 60% of questions", 0.6, 2],
     ["every answer ranked", 1, Infinity],
 ]) {
-    const T = { house: {}, core: {}, wood: {}, patronus: {}, animagus: {} },
+    const T = {
+            house: {},
+            core: {},
+            wood: {},
+            patronus: {},
+            animagus: {},
+            small: {},
+        },
         add = (g, k) => {
             T[g][k] = (T[g][k] || 0) + 1;
         };
@@ -33,6 +43,7 @@ for (const [name, chance, size] of [
         add("wood", w.w[0].x[0]);
         add("patronus", M.rank(M.PATRONUSES, a)[0].x[0]);
         add("animagus", M.rank(M.ANIMAGI, a)[0].x[0]);
+        for (const list of small) add("small", M.rank(list, a)[0].x[0]);
     }
     console.log(`\n=== ${runs} random runs, ${name} ===`);
     show("Houses", T.house);
@@ -58,6 +69,12 @@ for (const [name, chance, size] of [
     check(
         Object.keys(T.animagus).length === M.ANIMAGI.length,
         "every Animagus form can be reached",
+    );
+    check(
+        small.every((list) =>
+            list.every(([name]) => T.small[name] / runs > 0.5 / list.length),
+        ),
+        "every Boggart, Hallow and scent comes up at least half as often as it should",
     );
 }
 process.exit(failed ? 1 : 0);

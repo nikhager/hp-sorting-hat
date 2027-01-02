@@ -10,13 +10,13 @@ Most sorting quizzes offer four answers for four houses, so it's easy to see whi
 
 - **House**, with the answers that weighed most. A near-tie triggers one extra question, and your choice settles it.
 - **Wand**, from 38 woods and three cores, with length and flexibility, drawn to scale.
-- **Everything else:** Patronus, Animagus form, Boggart, Amortentia, predicted grades, Quidditch position, pet and career.
+- **Everything else:** Patronus, Animagus form, Boggart, Hallow, Amortentia, predicted grades, Quidditch position, pet and career.
 - **Percentage fits** for houses, traits, woods, cores, Patronuses, Animagus forms, careers, subjects, Quidditch positions and pets, behind toggles.
 
 ## How the scoring works
 
 1. Each answer adds to some of 14 traits, such as nerve, patience or curiosity. You can also rank your answers, and each rank counts half as much as the one before.
-2. Each house, wood, core, Patronus, Animagus form and career has its own trait profile. Your score for it is the dot product of your answers and that profile.
+2. Everything you can get, from your house to your Boggart, has its own trait profile. Your score for it is the dot product of your answers and that profile.
 3. Each score becomes a z-score against somebody answering at random. The mean and variance are worked out exactly from the questions you answered, so skipping questions doesn't skew the result.
 4. Woods get a small calibrated offset so that they're about equally likely. Elder and silver lime are rare on purpose.
 

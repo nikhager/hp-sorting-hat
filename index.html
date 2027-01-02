@@ -786,6 +786,7 @@
         <script id="core">
             // Traits: N nerve, A ambition, C curiosity, L loyalty, P patience, K cunning, W warmth, I independence,
             // R principle, S self-control, F flair, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
+            // Longer lowercase keys link one answer to one result: gc for Chaser, xb for a subject, ba for a Boggart, ha for a Hallow.
             const parseWeights = (s) => {
                 const o = {};
                 for (const m of s.matchAll(/([A-Za-z]+)(-?[\d.]+)?/g))
@@ -1489,32 +1490,52 @@
                             ],
                         ),
                         one(
-                            "o4",
-                            "There's a Boggart in the cupboard: a creature that turns into whatever you fear most. When the door opens, what does your Boggart turn into?",
-                            ["Everyone I know, turning away", "L D"],
-                            ["My own face, slightly wrong", "D O"],
-                            ["Someone I love who doesn't know me", "W L"],
-                            ["A locked door with no handle", "I H"],
-                            ["Something pale, just under dark water", "S D"],
-                            ["A letter listing every chance I had", "A R"],
-                            ["Something with far too many legs", "F"],
+                            "o14",
+                            "It's three in the morning and you can't get back to sleep. What is your mind going over?",
+                            [
+                                "Something I said, and the look on everyone's faces",
+                                "W L ba",
+                            ],
+                            [
+                                "Whether I'm turning into somebody I wouldn't like",
+                                "R D bb",
+                            ],
+                            [
+                                "Somebody I haven't spoken to in far too long",
+                                "L O bc",
+                            ],
+                            ["Everything I've agreed to do", "I H bd"],
+                            [
+                                "A noise from downstairs that I can't explain",
+                                "N C be",
+                            ],
+                            [
+                                "How old I am, and what I've done so far",
+                                "A P bf",
+                            ],
+                            [
+                                "Nothing much. Something just ran across my foot",
+                                "F S bg",
+                            ],
                         ),
-                        many(
-                            3,
-                            "o5",
-                            "Amortentia, the love potion, smells of whatever each person finds most attractive. Which three scents rise from your cauldron?",
-                            ["Old paper", "C"],
-                            ["Sea salt", "H"],
-                            ["Cut grass", "N"],
-                            ["Woodsmoke", "D"],
-                            ["Black coffee", "A"],
-                            ["Rain on hot stone", "O"],
-                            ["Orange peel", "F"],
-                            ["Clean laundry", "W"],
-                            ["Warm bread", "L"],
-                            ["Leather polish", "S"],
-                            ["Pine sap", "I"],
-                            ["A candle just blown out", "K"],
+                        one(
+                            "o15",
+                            "You walk into a house you've never visited, and feel at home at once. What did you notice first?",
+                            ["A book left open, face down", "C P"],
+                            [
+                                "Something in the oven, and someone humming",
+                                "W L",
+                            ],
+                            ["Muddy boots by the door", "N H"],
+                            ["A fire that's been burning all evening", "L O"],
+                            ["An open window, and the curtain moving", "I O"],
+                            [
+                                "A workbench with something half finished on it",
+                                "A C",
+                            ],
+                            ["A drawer that won't open", "K D"],
+                            ["Everything exactly where it should be", "S R"],
+                            ["Music, badly played", "F W"],
                         ),
                         one(
                             "o6",
@@ -2020,44 +2041,44 @@
                 ],
             ];
             const WOOD_OFFSETS = {
-                Acacia: -0.24,
-                Alder: -0.32,
-                Apple: -0.36,
-                Ash: -0.32,
+                Acacia: -0.22,
+                Alder: -0.31,
+                Apple: -0.39,
+                Ash: -0.3,
                 Aspen: -0.29,
-                Beech: -0.35,
-                Blackthorn: -0.34,
-                "Black walnut": -0.33,
-                Cedar: -0.52,
-                Cherry: -0.33,
-                Chestnut: -0.3,
-                Cypress: -0.18,
-                Dogwood: -0.61,
-                Ebony: -0.47,
-                Elder: -0.77,
-                Elm: -0.41,
-                "English oak": -0.37,
-                Fir: -0.29,
-                Hawthorn: -0.38,
-                Hazel: -0.25,
-                Holly: -0.33,
-                Hornbeam: -0.32,
-                Larch: -0.29,
-                Laurel: -0.44,
-                Maple: -0.43,
-                Pear: -0.32,
-                Pine: -0.32,
-                Poplar: -0.35,
-                "Red oak": -0.27,
-                Redwood: -0.52,
-                Rowan: -0.37,
+                Beech: -0.38,
+                Blackthorn: -0.27,
+                "Black walnut": -0.37,
+                Cedar: -0.49,
+                Cherry: -0.3,
+                Chestnut: -0.27,
+                Cypress: -0.15,
+                Dogwood: -0.57,
+                Ebony: -0.52,
+                Elder: -0.79,
+                Elm: -0.49,
+                "English oak": -0.38,
+                Fir: -0.28,
+                Hawthorn: -0.33,
+                Hazel: -0.24,
+                Holly: -0.29,
+                Hornbeam: -0.34,
+                Larch: -0.34,
+                Laurel: -0.48,
+                Maple: -0.49,
+                Pear: -0.35,
+                Pine: -0.36,
+                Poplar: -0.32,
+                "Red oak": -0.19,
+                Redwood: -0.47,
+                Rowan: -0.33,
                 "Silver lime": -0.54,
-                Spruce: -0.5,
-                Sycamore: -0.33,
-                Vine: -0.35,
-                Walnut: -0.54,
+                Spruce: -0.44,
+                Sycamore: -0.34,
+                Vine: -0.39,
+                Walnut: -0.6,
                 Willow: -0.3,
-                Yew: -0.29,
+                Yew: -0.25,
             };
             const CORES = {
                 "Unicorn hair": {
@@ -2543,29 +2564,95 @@
                     "You'd know everything, and repeat about a tenth of it.",
                 ],
             ];
+            // name, traits, what Riddikulus does to it
             const BOGGARTS = [
-                "It clears its throat and the whole crowd turns round in party hats, badly singing your name.",
-                "It sneezes, and its features slide into your least flattering school photograph.",
-                "They squint, put on enormous spectacles, and say your name with great relief.",
-                "The door sprouts forty handles, a cat flap and a very loud doorbell.",
-                "It bobs to the surface and turns out to be a rubber duck in a shower cap.",
-                "The letter folds itself into a paper hat, then bites the envelope.",
-                "Each leg gets its own roller skate.",
+                [
+                    "Everyone you know, turning away",
+                    "ba.9 L.5 W.4",
+                    "It clears its throat and the whole crowd turns round in party hats, badly singing your name.",
+                ],
+                [
+                    "Your own face, slightly wrong",
+                    "bb.9 R.5 O.4",
+                    "It sneezes, and its features slide into your least flattering school photograph.",
+                ],
+                [
+                    "Someone you love who doesn't know you",
+                    "bc.9 W.5 D.4",
+                    "They squint, put on enormous spectacles, and say your name with great relief.",
+                ],
+                [
+                    "A locked door with no handle",
+                    "bd.9 I.6 H.4",
+                    "The door sprouts forty handles, a cat flap and a very loud doorbell.",
+                ],
+                [
+                    "Something pale, just under dark water",
+                    "be.9 C.4 S.4 D.3",
+                    "It bobs to the surface and turns out to be a rubber duck in a shower cap.",
+                ],
+                [
+                    "A letter listing every chance you had",
+                    "bf.9 A.6 P.3",
+                    "The letter folds itself into a paper hat, then bites the envelope.",
+                ],
+                [
+                    "Something with far too many legs",
+                    "bg.9 F.5 N.4",
+                    "Each leg gets its own roller skate.",
+                ],
             ];
+            // name, traits, description
             const HALLOWS = [
                 [
                     "The Elder Wand",
+                    "ha1 A.6 N.5 K.2",
                     "You know how that story ends, and you'd still pick it up.",
                 ],
                 [
                     "The Resurrection Stone",
+                    "hs1 L.6 W.4 D.4",
                     "You'd use it once. You'd mean to, anyway.",
                 ],
                 [
                     "The Invisibility Cloak",
+                    "hc1 I.5 C.4 S.3",
                     "It's the sensible choice, and you have plans for it.",
                 ],
             ];
+            // Amortentia smells of one thing, one place and one person
+            const SCENTS = {
+                things: [
+                    ["old library books", "C.9 P.5"],
+                    ["wet leaves on a pair of boots", "N.8 H.5"],
+                    ["warm pumpkin bread", "W.9 L.4"],
+                    ["candle smoke", "D.8 O.5"],
+                    ["spent fireworks", "F1 N.3"],
+                    ["sealing wax", "R.8 A.5"],
+                    ["black coffee gone cold", "A.9 K.4"],
+                    ["rosemary, cut this morning", "S.8 I.4"],
+                ],
+                places: [
+                    ["the Forbidden Forest after rain", "N.6 D.6 I.4"],
+                    ["the greenhouses first thing", "P.9 W.4"],
+                    ["the lake in winter", "S.9 I.4"],
+                    ["cold stone at the top of the Astronomy Tower", "O.9 C.4"],
+                    ["the grass on the Quidditch pitch", "A.7 F.6 N.3"],
+                    ["a common room fire, burned low", "L1 W.3"],
+                    ["dust in a corridor nobody uses", "K.8 C.6"],
+                    ["steam from the Hogwarts Express", "H1 F.2"],
+                ],
+                people: [
+                    ["a scarf that isn't yours", "L.9 W.4"],
+                    ["the wool of somebody's jumper", "W.8 O.5"],
+                    ["hair that's been out in the cold", "H.8 N.5"],
+                    ["ink on somebody's hands", "C.9 P.3"],
+                    ["a perfume you can't place", "K.7 D.6 O.3"],
+                    ["sugar and smoke on somebody's coat", "F1 N.2"],
+                    ["leather gloves somebody left behind", "I.9 K.3"],
+                    ["clean cotton, standing very close", "S.7 R.6"],
+                ],
+            };
             const TRAITS = {
                 N: [
                     "Nerve",
@@ -3582,6 +3669,11 @@
                         careers = rank(CAREERS, answers),
                         positions = rank(POSITIONS, answers),
                         pets = rank(PETS, answers),
+                        boggart = rank(BOGGARTS, answers)[0].x,
+                        hallow = rank(HALLOWS, answers)[0].x,
+                        [thing, place, person] = Object.values(SCENTS).map(
+                            (list) => rank(list, answers)[0].x[0],
+                        ),
                         position = positions[0].x,
                         pet = pets[0].x;
                     const grades = SUBJECTS.map((s) => {
@@ -3614,32 +3706,28 @@
                         `Quidditch: ${fitList(topFits(positions, 3))}`,
                         `Pets: ${fitList(topFits(pets, 3))}`,
                     );
-                    // Related results sit side by side. Each is [label, result, note], or empty if its question was skipped.
+                    const scents = `${thing[0].toUpperCase()}${thing.slice(1)}, ${place}, and ${person}`;
+                    summary.push(
+                        `Amortentia: ${scents}`,
+                        `Boggart: ${boggart[0]}; Hallow: ${hallow[0]}`,
+                    );
+                    // Related results sit side by side. Each is [label, result, note].
                     const pairs = [
                         [
                             ["In the carriage with you", pet[0], pet[2]],
-                            answers.o5 && [
+                            [
                                 "Your Amortentia",
-                                answers.o5
-                                    .map((i) =>
-                                        midSentence(QUESTION_BY_ID.o5.o[i][0]),
-                                    )
-                                    .join(", ")
-                                    .replace(/^./, (x) => x.toUpperCase())
-                                    .replace(/, ([^,]*)$/, " and $1"),
-                                "If a person just came to mind, that's the potion working.",
+                                scents,
+                                "The love potion smells of whatever draws you most. If a person just came to mind, that's it working.",
                             ],
                         ],
                         [
-                            answers.o4 !== undefined && [
+                            [
                                 "Your Boggart",
-                                QUESTION_BY_ID.o4.o[answers.o4][0],
-                                `Then you cast Riddikulus. ${BOGGARTS[answers.o4]}`,
+                                boggart[0],
+                                `A Boggart turns into whatever you fear most. Then you cast Riddikulus. ${boggart[2]}`,
                             ],
-                            answers.o10 !== undefined && [
-                                "Your Hallow",
-                                ...HALLOWS[answers.o10],
-                            ],
+                            ["Your Hallow", hallow[0], hallow[2]],
                         ],
                         [
                             [
@@ -3653,9 +3741,7 @@
                                 position[2],
                             ],
                         ],
-                    ]
-                        .map((pair) => pair.filter(Boolean))
-                        .filter((pair) => pair.length);
+                    ];
                     // "an otter" or "a hare", with a capital when it starts a sentence
                     const withArticle = (name) =>
                         `${/^[AEIOU]/.test(name) ? "an" : "a"} ${midSentence(name)}`;

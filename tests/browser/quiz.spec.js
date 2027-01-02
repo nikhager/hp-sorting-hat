@@ -139,34 +139,29 @@ test("going back out of a single chapter doesn't end it early", async ({
     await expect(page.locator("#results")).toBeVisible();
 });
 
-test("results stay in their pairs when a question is skipped", async ({
+test("the last chapter shows every result, even with questions skipped", async ({
     page,
 }) => {
     await open(page);
-    await page.evaluate(
-        (answers) => {
-            for (const id of ["o4", "o5"]) delete answers[id];
-            localStorage.setItem(
-                "sorting-hat-progress",
-                JSON.stringify({ answers, skipped: { o4: 1, o5: 1 } }),
-            );
-        },
-        { ...everyAnswer },
-    );
-    await page.reload();
-    await seeResults(page);
-    const pairs = await page
-        .locator(".rest dl")
-        .evaluateAll((all) =>
-            all.map((dl) =>
-                [...dl.querySelectorAll("dt")].map((dt) => dt.textContent),
-            ),
-        );
-    expect(pairs).toEqual([
-        ["In the carriage with you"],
-        ["Your Hallow"],
-        ["Career", "On the Quidditch pitch"],
+    await button(page, "Start here").nth(2).click();
+    await answers(page).first().click();
+    await expect(page.locator("#position")).toContainText(/2\sof\s12/);
+    while (await page.locator("#quiz").isVisible())
+        await button(page, "Skip this one").click();
+    const labels = await page
+        .locator(".rest h2 span, .rest dt")
+        .evaluateAll((all) => all.map((el) => el.textContent.trim()));
+    expect(labels).toEqual([
+        "Your Patronus",
+        "Your Animagus form",
+        "In the carriage with you",
+        "Your Amortentia",
+        "Your Boggart",
+        "Your Hallow",
+        "Career",
+        "On the Quidditch pitch",
     ]);
+    await expect(page.locator(".rest")).not.toContainText(/undefined|null/);
     await expectToFit(page);
 });
 
