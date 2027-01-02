@@ -207,16 +207,23 @@
                     margin-top: 38px;
                     border-top: 1px solid var(--line);
                 }
-                .ch section {
+                .ch section,
+                .start {
                     display: flex;
                     flex-wrap: wrap;
                     align-items: center;
                     justify-content: space-between;
                     gap: 14px 40px;
+                }
+                .ch section {
                     padding: 24px 0;
                     border-bottom: 1px solid var(--line);
                 }
-                .ch section > div {
+                .more {
+                    margin-top: 16px;
+                }
+                .ch section > div,
+                .start > div {
                     flex: 1 1 340px;
                 }
                 .ch p {
@@ -290,21 +297,25 @@
                 viewBox="0 0 1200 400"
             ></svg>
             <div class="in">
-                <h1>The Sorting Hat</h1>
-                <p>
-                    46 questions for your house, your wand, and everything that
-                    comes after. No answer belongs to a house. Each one nudges a
-                    few of 14 hidden traits, and the result comes from the whole
-                    pattern.
-                </p>
-                <p class="small">
-                    About 12 minutes. Pick what you'd really do, not what sounds
-                    best. Skip anything that doesn't fit, or add a close second
-                    when multiple answers are true.
-                </p>
-                <div class="row">
-                    <button class="main" id="go">Begin</button
-                    ><button class="quiet" id="see" hidden>
+                <div class="start">
+                    <div>
+                        <h1>The Sorting Hat</h1>
+                        <p>
+                            46 questions for your house, your wand, and
+                            everything that comes after. No answer belongs to a
+                            house. Each one nudges a few of 14 hidden traits,
+                            and the result comes from the whole pattern.
+                        </p>
+                        <p class="small">
+                            About 12 minutes. Pick what you'd really do, not
+                            what sounds best. Skip anything that doesn't fit, or
+                            add a close second when multiple answers are true.
+                        </p>
+                    </div>
+                    <button class="main" id="go">Begin</button>
+                </div>
+                <div class="row more">
+                    <button class="quiet" id="see" hidden>
                         See results so far</button
                     ><button class="quiet" id="rv" hidden>
                         Add close seconds to my answers</button
