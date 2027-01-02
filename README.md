@@ -1,4 +1,4 @@
-# The long Sorting
+# The Sorting Hat
 
 A 46-question fan quiz that works out your Hogwarts house, wand, Patronus and more. It's one HTML file with no build step, no accounts and no tracking.
 
