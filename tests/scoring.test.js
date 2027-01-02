@@ -120,9 +120,20 @@ test("every result has a unique name and the expected number of entries", () => 
 });
 
 test("names keep their capitals mid-sentence", () => {
+    const names = [...M.WOODS, ...M.PAT, ...M.JOBS].map((x) => x[0]);
+    assert.deepEqual(
+        names.filter((n) => M.low(n) === n),
+        [
+            "English oak",
+            "Auror",
+            "Healer at St Mungo's",
+            "Unspeakable",
+            "Magizoologist",
+            "Hogwarts professor",
+            "Wizengamot advocate",
+        ],
+    );
     assert.equal(M.low("Red fox"), "red fox");
-    assert.equal(M.low("English oak"), "English oak");
-    assert.equal(M.low("Hogwarts professor"), "Hogwarts professor");
     assert.equal(
         M.low("Head of a Ministry department"),
         "head of a Ministry department",

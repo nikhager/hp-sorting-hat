@@ -505,7 +505,7 @@
                 .gr b {
                     color: var(--acc);
                 }
-                section + section h2 {
+                #out section + section h2 {
                     margin-bottom: 6px;
                 }
             </style>
@@ -522,6 +522,12 @@
         <script id="core">
             // Traits: N nerve, A ambition, C curiosity, L loyalty, P patience, K cunning, W warmth, I independence,
             // R principle, S self-control, F flair, H adaptability, D shadow, O intuition. Z = wand size; u/d/p = core leanings.
+            const V = (s) => {
+                const o = {};
+                for (const m of s.matchAll(/([A-Za-z]+)(-?[\d.]+)?/g))
+                    o[m[1]] = m[2] ? +m[2] : 1;
+                return o;
+            };
             // A name as it reads mid-sentence: "red fox", but "English oak" and "Hogwarts professor".
             const low = (s) =>
                 /^(Auror|English|Healer|Hogwarts|Magizoologist|Unspeakable|Wizengamot)\b/.test(
@@ -529,12 +535,6 @@
                 )
                     ? s
                     : s[0].toLowerCase() + s.slice(1);
-            const V = (s) => {
-                const o = {};
-                for (const m of s.matchAll(/([A-Za-z]+)(-?[\d.]+)?/g))
-                    o[m[1]] = m[2] ? +m[2] : 1;
-                return o;
-            };
             const one = (id, q, ...o) => ({
                 id,
                 q,
