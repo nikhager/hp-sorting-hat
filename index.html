@@ -2676,7 +2676,7 @@
                     const r = rnd(77),
                         n = (x) => x.toFixed(1);
                     let h =
-                        '<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#081721"/><stop offset="1" stop-color="#2c6172"/></linearGradient><radialGradient id="halo"><stop stop-color="#e9f6f8" stop-opacity=".5"/><stop offset=".3" stop-color="#b9dbe3" stop-opacity=".18"/><stop offset="1" stop-color="#b9dbe3" stop-opacity="0"/></radialGradient><linearGradient id="mist" x2="0" y2="1"><stop stop-color="#a9ccd5" stop-opacity="0"/><stop offset=".5" stop-color="#a9ccd5" stop-opacity=".24"/><stop offset="1" stop-color="#a9ccd5" stop-opacity="0"/></linearGradient><linearGradient id="ground" x2="0" y2="1"><stop offset=".7" style="stop-color:var(--bg);stop-opacity:0"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient></defs><rect width="1200" height="400" fill="url(#dusk)"/>';
+                        '<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#081721"/><stop offset="1" stop-color="#2c6172"/></linearGradient><radialGradient id="halo"><stop stop-color="#e9f6f8" stop-opacity=".5"/><stop offset=".3" stop-color="#b9dbe3" stop-opacity=".18"/><stop offset="1" stop-color="#b9dbe3" stop-opacity="0"/></radialGradient><linearGradient id="mist" x2="0" y2="1"><stop stop-color="#a9ccd5" stop-opacity="0"/><stop offset=".5" stop-color="#a9ccd5" stop-opacity=".24"/><stop offset="1" stop-color="#a9ccd5" stop-opacity="0"/></linearGradient><linearGradient id="ground" x2="0" y2="1"><stop offset=".7" style="stop-color:var(--bg);stop-opacity:0"/><stop offset=".97" style="stop-color:var(--bg)"/></linearGradient></defs><rect width="1200" height="400" fill="url(#dusk)"/>';
                     for (let i = 0; i < 120; i++)
                         h += `<circle cx="${n(r() * 1200)}" cy="${n(r() * 230)}" r="${n(0.5 + r())}" fill="#fff" opacity="${n(0.2 + r() * 0.7)}"/>`;
                     h +=
@@ -2717,7 +2717,7 @@
                     }
                     art.forest =
                         h +
-                        '<rect width="1200" height="400" fill="url(#ground)"/>';
+                        '<rect width="1200" height="402" fill="url(#ground)"/>';
                 }
 
                 // Colors follow the story (the hall, the wand shop, the forest, then your house) unless the
