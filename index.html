@@ -111,6 +111,7 @@
                     Candara,
                     sans-serif;
                 overflow-x: clip;
+                -webkit-tap-highlight-color: transparent;
             }
             h1,
             h2,
@@ -234,6 +235,15 @@
                 }
                 .more:not(:has(button:not([hidden]))) {
                     display: none;
+                }
+                @media (max-width: 600px) {
+                    .more {
+                        flex-direction: column;
+                        align-items: flex-start;
+                    }
+                    .more button {
+                        width: 190px;
+                    }
                 }
                 .ch section > button,
                 .start > button {
@@ -387,6 +397,20 @@
                 }
                 #exit {
                     flex: none;
+                }
+                @media (max-width: 600px) {
+                    #shelf.soft:not(.open) {
+                        height: 84px;
+                    }
+                    #shelf:not(.open) {
+                        height: 56px;
+                    }
+                }
+                /* A phone on its side has no room for the strip */
+                @media (max-height: 480px) {
+                    #shelf:not(.open) {
+                        display: none;
+                    }
                 }
                 #where.open {
                     color: var(--ink);
