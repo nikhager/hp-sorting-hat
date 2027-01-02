@@ -565,6 +565,27 @@
                 .hero h1 {
                     font-size: clamp(54px, 13vw, 104px);
                 }
+                .untyped {
+                    opacity: 0;
+                }
+                .thinking .hero {
+                    background: none;
+                    color: var(--ink);
+                }
+                .thinking > .inner,
+                .thinking section:not(.hero),
+                .thinking .hero .inner > :not(.says) {
+                    display: none;
+                }
+                .revealed .hero h1 {
+                    animation: appear 0.9s ease-out;
+                }
+                @keyframes appear {
+                    from {
+                        opacity: 0;
+                        transform: translateY(12px);
+                    }
+                }
                 .says {
                     margin: 0 0 30px;
                 }
@@ -2823,6 +2844,11 @@
                 )
                     o.tie = { key: t.key, pick: t.pick };
                 o.ranking = s.ranking === true;
+                if (
+                    typeof s.revealed === "string" &&
+                    Object.hasOwn(HOUSES, s.revealed)
+                )
+                    o.revealed = s.revealed;
                 if (Number.isInteger(s.seed)) o.seed = s.seed;
                 return o;
             }
@@ -2977,6 +3003,7 @@
                     skipped: {},
                     ranking: false, // tapping ranks answers instead of moving on
                     reviewing: false, // going back over answered questions to rank them
+                    revealed: null, // the last house the Hat announced
                     tie: null, // the near-tie that was settled, and the house picked
                     partial: null, // a "pick several" question that isn't finished
                     at: "home",
@@ -3577,7 +3604,8 @@
                             delete state.runnersUp[q.id];
                             delete state.skipped[q.id];
                         });
-                        if (b.dataset.c === "0") state.tie = null;
+                        if (b.dataset.c === "0")
+                            state.tie = state.revealed = null;
                         state.partial = null;
                         state.seed = (Math.random() * 1e9) | 0;
                     }
@@ -3687,6 +3715,50 @@
                 // Focus moves to the Hat when the results open, so its label includes the lines.
                 const dialogue = (speaker, lines, first) =>
                     `<figure class="says"${first ? ' tabindex="-1" id="report-title" aria-labelledby="speaker lines"' : ""}><figcaption${first ? ' id="speaker"' : ""}>${speaker}</figcaption><blockquote${first ? ' id="lines"' : ""}>${lines.map((line) => `<p>“${line}”</p>`).join("")}</blockquote></figure>`;
+
+                // The first time a house comes up, the Hat thinks out loud before the results appear: the lines are
+                // typed, with a pause after each sentence. Nothing else shows, colors included, until it's done.
+                const TYPING = {
+                    letter: 20,
+                    sentence: 280,
+                    line: 400,
+                    reveal: 950,
+                };
+                function typeLines(lines, done) {
+                    // Text that isn't typed yet keeps its space, so nothing moves.
+                    const parts = lines.map((p) => {
+                        const text = p.textContent,
+                            shown = document.createElement("span"),
+                            rest = document.createElement("span");
+                        rest.className = "untyped";
+                        rest.textContent = text;
+                        p.replaceChildren(shown, rest);
+                        return { p, text, shown, rest };
+                    });
+                    let line = 0,
+                        at = 0;
+                    const next = () => {
+                        const { p, text, shown, rest } = parts[line];
+                        at++;
+                        shown.textContent = text.slice(0, at);
+                        rest.textContent = text.slice(at);
+                        let wait = /[.?!…]/.test(text[at - 1])
+                            ? TYPING.sentence
+                            : TYPING.letter;
+                        if (at === text.length) {
+                            p.textContent = text;
+                            at = 0;
+                            if (++line === parts.length)
+                                return (timer = setTimeout(
+                                    done,
+                                    TYPING.reveal,
+                                ));
+                            wait = TYPING.line;
+                        } else if (text[at] === "”") wait = TYPING.letter;
+                        timer = setTimeout(next, wait);
+                    };
+                    timer = setTimeout(next, TYPING.line);
+                }
                 function houseSection(answers) {
                     const summary = [],
                         fits = [];
@@ -3947,13 +4019,39 @@
                         ...sections.flatMap((x) => x.fits),
                     ].join("\n");
                     $("copy-status").textContent = "";
-                    setScene(
-                        chapterStarted(0) && themeMenu.value !== "neutral"
-                            ? HOUSES[scoreHouses(answers, state.tie).r[0].x]
-                                  .scene
-                            : themed("candles"),
-                    );
+                    const house = chapterStarted(0)
+                            ? scoreHouses(answers, state.tie).r[0].x
+                            : null,
+                        firstReveal =
+                            house && chapterDone(0) && house !== state.revealed,
+                        still = matchMedia("(prefers-reduced-motion: reduce)");
+                    const colors = () =>
+                        setScene(
+                            house && themeMenu.value !== "neutral"
+                                ? HOUSES[house].scene
+                                : themed("candles"),
+                        );
+                    if (firstReveal) state.revealed = house;
                     showScreen("results");
+                    $("results").classList.remove("thinking", "revealed");
+                    if (firstReveal && !still.matches) {
+                        setScene(themed("candles"));
+                        $("results").classList.add("thinking");
+                        typeLines(
+                            [...$("report-title").querySelectorAll("p")],
+                            () => {
+                                save();
+                                $("results").classList.replace(
+                                    "thinking",
+                                    "revealed",
+                                );
+                                colors();
+                            },
+                        );
+                    } else {
+                        save();
+                        colors();
+                    }
                     $("report-title").focus({ preventScroll: true });
                     const unopened = $("unopened");
                     if (unopened) unopened.onclick = $("chapters").onclick;
