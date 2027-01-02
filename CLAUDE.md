@@ -42,3 +42,4 @@ CI runs the same three in `.github/workflows/checks.yml`. Bug fixes start with a
 - Before merging: checks are green and the diff has had a fresh-context review.
 - Small fixes, tests and docs can be merged once reviewed. These always wait for the owner: CI and repo config, permissions or secrets, new dependencies or outside hosts, licence changes, deletions, and changes to this section.
 - The owner is the commit author. Claude appears only as a `Co-Authored-By:` trailer.
+- CodeRabbit is advisory. For changes to scoring, saved progress or CI, comment `@coderabbitai review` once checks are green and wait up to 10 minutes. Fix its actionable comments or reply why not. Skip it for wording, styling and docs.
