@@ -1,6 +1,6 @@
 name: Checks
 
-# Formatting, scoring tests and the random-answer balance check.
+# Formatting, scoring tests, the random-answer balance check and the browser tests.
 # Keep this free of path filters: once `checks` is a required status check,
 # a PR that skipped it could never merge.
 
@@ -26,3 +26,18 @@ jobs:
               run: node --test tests/*.test.js
             - name: Balance
               run: node scripts/balance.js 2000
+
+    # Plays the quiz in Chrome and in WebKit, the engine behind Safari.
+    browser:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Install
+              run: npm ci
+            - name: Install browsers
+              run: npx playwright install --with-deps chromium webkit
+            - name: Browser tests
+              run: npm run test:browser

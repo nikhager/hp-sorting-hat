@@ -1,0 +1,156 @@
+// Plays the quiz in a real browser. Scoring has its own tests in tests/scoring.test.js.
+const { test, expect } = require("@playwright/test");
+const { QUESTIONS, HOUSES, scoreHouses } = require("../../scripts/load");
+
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const answers = (page) => page.locator("#answers button");
+
+/** Every question answered with its first options. */
+const everyAnswer = Object.fromEntries(
+    QUESTIONS.map((q) => [
+        q.id,
+        q.k > 1 ? Array.from({ length: q.k }, (_, i) => i) : 0,
+    ]),
+);
+
+/** Opens the start page with a finished quiz, a theme, or neither already saved. */
+async function open(page, { finished = false, theme } = {}) {
+    await page.goto("/");
+    await page.evaluate(
+        ([progress, theme]) => {
+            localStorage.clear();
+            if (progress)
+                localStorage.setItem("sorting-hat-progress", progress);
+            if (theme) localStorage.setItem("sorting-hat-theme", theme);
+        },
+        [finished && JSON.stringify({ answers: everyAnswer }), theme],
+    );
+    await page.reload();
+}
+
+/** Goes to the results, settling a near-tie if the Hat asks about one. */
+async function seeResults(page) {
+    await button(page, "See my results").click();
+    const settle = button(page, "Let the Hat decide");
+    if (await settle.isVisible()) await settle.click();
+    await expect(page.locator("#results")).toBeVisible();
+}
+
+/** Nothing is wider than the screen, and everything you can tap is at least 44px tall. */
+async function expectToFit(page) {
+    const problems = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth;
+        const found = [];
+        if (document.documentElement.scrollWidth > width)
+            found.push("the page scrolls sideways");
+        for (const el of document.querySelectorAll("button, select, summary")) {
+            if (!el.checkVisibility()) continue;
+            const box = el.getBoundingClientRect();
+            const name = el.textContent.trim().slice(0, 30);
+            if (box.height < 43.5) found.push(`${name}: ${box.height}px tall`);
+            if (box.left < 0 || box.right > width + 0.5)
+                found.push(`${name}: off the screen`);
+            if (el.scrollWidth > el.clientWidth + 1)
+                found.push(`${name}: text cut off`);
+        }
+        return found;
+    });
+    expect(problems).toEqual([]);
+}
+
+let errors;
+test.beforeEach(async ({ page }) => {
+    errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    // Tests shouldn't depend on Google Fonts being up.
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+test("the whole quiz can be played from Begin to the results", async ({
+    page,
+}) => {
+    test.slow();
+    await open(page);
+    await button(page, "Begin").click();
+    for (const q of QUESTIONS) {
+        await expect(page.locator("#question")).toHaveText(q.q);
+        await expectToFit(page);
+        for (let i = 0; i < q.k; i++) await answers(page).nth(i).click();
+        // The next question shows, or the quiz closes after the last one.
+        await expect(
+            page.locator("#question:visible", { hasText: q.q }),
+        ).toHaveCount(0);
+    }
+    const settle = button(page, "Let the Hat decide");
+    if (await settle.isVisible()) await settle.click();
+    await expect(page.locator("#report h1")).toHaveText(
+        new RegExp(Object.keys(HOUSES).join("|")),
+    );
+    await expect(page.locator("#report h2").first()).toBeVisible();
+    await expectToFit(page);
+});
+
+test("progress is kept after leaving and reloading", async ({ page }) => {
+    await open(page);
+    await button(page, "Begin").click();
+    await answers(page).first().click();
+    await expect(page.locator("#position")).toContainText(/2\sof\s18/);
+    await button(page, "Save and leave").click();
+    await page.reload();
+    await button(page, "Carry on").click();
+    await expect(page.locator("#position")).toContainText(/2\sof\s18/);
+});
+
+test("answers can be ranked, and tapping again removes one", async ({
+    page,
+}) => {
+    await open(page);
+    await button(page, "Begin").click();
+    await button(page, "Rank answers").click();
+    for (const i of [2, 0, 1]) await answers(page).nth(i).click();
+    const ranks = () =>
+        answers(page).evaluateAll((all) =>
+            all.slice(0, 3).map((b) => b.dataset.n),
+        );
+    expect(await ranks()).toEqual(["2", "3", "1"]);
+    await answers(page).nth(2).click();
+    expect(await ranks()).toEqual(["1", "2", ""]);
+    await button(page, "Next").click();
+    await expect(page.locator("#position")).toContainText(/2\sof\s18/);
+});
+
+test("the results take the house color, except in Neutral", async ({
+    page,
+}) => {
+    const house = HOUSES[scoreHouses(everyAnswer).r[0].x];
+    const scene = () =>
+        page.evaluate(() => document.documentElement.dataset.scene);
+    for (const [theme, expected] of [
+        ["default", house.scene],
+        ["forest", house.scene],
+        ["neutral", "candles"],
+    ]) {
+        await open(page, { finished: true });
+        await page.getByLabel("Theme").selectOption(theme);
+        await page.reload();
+        await expect(page.getByLabel("Theme")).toHaveValue(theme);
+        await seeResults(page);
+        expect(await scene()).toBe(expected);
+    }
+});
+
+test("the start page lines up, with and without saved answers", async ({
+    page,
+}) => {
+    for (const finished of [false, true]) {
+        await open(page, { finished });
+        await expectToFit(page);
+        const edges = await page
+            .locator("#theme, #begin, #chapters button")
+            .evaluateAll((all) =>
+                all.map((el) => Math.round(el.getBoundingClientRect().right)),
+            );
+        expect(new Set(edges).size).toBe(1);
+    }
+});
