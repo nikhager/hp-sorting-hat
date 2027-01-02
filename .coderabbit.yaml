@@ -1,0 +1,44 @@
+# CodeRabbit AI review (free for public repos).
+# If a PR isn't reviewed automatically, comment `@coderabbitai review` on it.
+# Tuned to stay quiet: no poems, diagrams, label or reviewer suggestions, and
+# no summary written into the PR description.
+# Reference: https://docs.coderabbit.ai/reference/configuration
+language: en-US
+
+reviews:
+    profile: chill
+    high_level_summary: false
+    poem: false
+    review_status: true
+    collapse_walkthrough: true
+    changed_files_summary: false
+    sequence_diagrams: false
+    related_issues: false
+    related_prs: false
+    suggested_labels: false
+    suggested_reviewers: false
+
+    auto_review:
+        enabled: true
+        drafts: false
+
+    path_instructions:
+        - path: "index.html"
+          instructions: >-
+              Single-file quiz: plain HTML, CSS and JS with no build step or
+              dependencies. Scoring lives in the script with id "core" and must
+              not touch the DOM, because the tests load it in Node. Saved
+              progress from localStorage is untrusted and must go through
+              cleanState. Flag any new outside host, tracking or network call,
+              and any accessibility regression.
+
+    # PR titles are already checked by .github/workflows/pr-title.yml, and
+    # descriptions follow the repo's own template.
+    pre_merge_checks:
+        title:
+            mode: "off"
+        description:
+            mode: "off"
+
+chat:
+    auto_reply: true

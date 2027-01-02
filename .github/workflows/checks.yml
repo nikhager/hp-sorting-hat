@@ -1,0 +1,28 @@
+name: Checks
+
+# Formatting, scoring tests and the random-answer balance check.
+# Keep this free of path filters: once `checks` is a required status check,
+# a PR that skipped it could never merge.
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    checks:
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Formatting
+              run: npx --yes prettier@3.10.3 --check .
+            - name: Scoring tests
+              run: node --test tests/*.test.js
+            - name: Balance
+              run: node scripts/balance.js 2000
