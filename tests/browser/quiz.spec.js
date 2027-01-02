@@ -107,7 +107,7 @@ test("the Hat thinks out loud before the first reveal, and only then", async ({
     await page.clock.install();
     await open(page, { finished: true });
     // Time stands still from here, except where the test moves it on
-    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60000));
     await seeResults(page);
     const house = page.locator("#report h1");
     const typed = () =>
@@ -229,6 +229,11 @@ test("the last chapter shows every result, even with questions skipped", async (
         "Career",
         "On the Quidditch pitch",
     ]);
+    await page.locator(".rest summary").click();
+    for (const name of ["Boggarts", "Hallows", "Amortentia: a person"])
+        await expect(
+            page.locator(".rest").getByRole("heading", { name }),
+        ).toBeVisible();
     await expect(page.locator(".rest")).not.toContainText(/undefined|null/);
     await expectToFit(page);
 });
