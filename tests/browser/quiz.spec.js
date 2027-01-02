@@ -89,6 +89,15 @@ test("the whole quiz can be played from Begin to the results", async ({
     );
     await expect(page.locator(".hero .says")).toContainText(/Better be/);
     await expect(page.locator(".wand .says")).toContainText(/Try this one/);
+    const links = page.locator(".more-links a");
+    await expect(links).toHaveCount(10);
+    for (const link of await links.all()) {
+        await expect(link).toHaveAttribute(
+            "href",
+            /^https:\/\/www\.harrypotter\.com\/[a-z/-]+$/,
+        );
+        await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
     for (const heading of [
         / inches, /,
         /^Your Patronus /,
