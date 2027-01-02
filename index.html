@@ -308,6 +308,7 @@
                 <label class="small" for="look">Theme</label>
                 <select id="look">
                     <option value="story">Default</option>
+                    <option value="neutral">Neutral</option>
                     <option value="hall">Candles</option>
                     <option value="shop">Wand Shop</option>
                     <option value="forest">Forest</option>
@@ -2781,7 +2782,8 @@
                 }
 
                 // Colors follow the story (the hall, the wand shop, the forest, then your house) unless the
-                // visitor picks a set. Results use the house once there is one.
+                // visitor picks a set. Results use the house once there is one, except in Neutral, which
+                // follows the story but never takes on a house color.
                 const look = $("look"),
                     LOOK = "sorting-hat-look";
                 try {
@@ -2789,7 +2791,9 @@
                 } catch {}
                 if (!look.value) look.value = "story";
                 const pick = (name) =>
-                    look.value === "story" ? name : look.value;
+                    ["story", "neutral"].includes(look.value)
+                        ? name
+                        : look.value;
                 look.onchange = () => {
                     try {
                         localStorage.setItem(LOOK, look.value);
@@ -3242,14 +3246,15 @@
                         const H = houses(A, S.tie),
                             [a, b] = H.r,
                             X = HOUSES[a.x];
-                        place = a.x.toLowerCase();
+                        const plain = look.value === "neutral";
+                        if (!plain) place = a.x.toLowerCase();
                         F.push(
                             `Houses: ${H.r.map((r) => `${r.x} ${fit(r.raw)}%`).join(", ")}`,
                         );
                         T.push(
                             `House: ${a.x} (${H.r.map((r) => `${r.x} ${r.p}%`).join(", ")})${H.used ? ", close call settled by choice" : ""}`,
                         );
-                        h += `<section class="hero" style="--h:${X.c};--hi:${X.i}"><div class="in"><h1 tabindex="-1" id="rh">${a.x}</h1><p class="lead">${X.t}</p><p>${LEAN[a.x + b.x]}</p>${H.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${H.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / H.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${dt(
+                        h += `<section class="hero" style="${plain ? "--h:var(--field);--hi:var(--ink)" : `--h:${X.c};--hi:${X.i}`}"><div class="in"><h1 tabindex="-1" id="rh">${a.x}</h1><p class="lead">${X.t}</p><p>${LEAN[a.x + b.x]}</p>${H.used ? "<p>This was close to a Hatstall. Your answer to the last question settled it, because the Hat does take your choice into account.</p>" : ""}<div class="bars">${H.r.map((r) => `<div><span>${r.x}</span><b style="width:${Math.max(2, (r.p / H.r[0].p) * 100)}%"></b><span>${r.p}%</span></div>`).join("")}</div>${dt(
                             "House and trait fits",
                             fb(
                                 "Houses",
