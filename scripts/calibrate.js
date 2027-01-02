@@ -1,6 +1,6 @@
-// Recomputes the small per-wood offsets (BIAS in index.html) that make the woods about equally likely.
+// Recomputes the small per-wood offsets (WOOD_OFFSETS in index.html) that make the woods about equally likely.
 // Elder and silver lime are kept rare on purpose. Run this after changing questions or wood traits,
-// then paste the output over the BIAS object in index.html.
+// then paste the output over the WOOD_OFFSETS object in index.html.
 const M = require("./load");
 const N = 6000,
     target = M.WOODS.map((w) =>
@@ -8,7 +8,7 @@ const N = 6000,
     );
 const samples = Array.from({ length: N }, () => {
     const a = M.randomAnswers();
-    return M.WOODS.map((w) => M.z(w.v, a).z);
+    return M.WOODS.map((w) => M.score(w.v, a).z);
 });
 const bias = M.WOODS.map(() => 0);
 for (let round = 0; round < 300; round++) {

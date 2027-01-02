@@ -27,11 +27,11 @@ for (const [name, chance, size] of [
         };
     for (let i = 0; i < runs; i++) {
         const a = M.randomAnswers(chance, size),
-            w = M.wand(a);
-        add("house", M.houses(a).r[0].x);
+            w = M.scoreWand(a);
+        add("house", M.scoreHouses(a).r[0].x);
         add("core", w.c[0].x);
         add("wood", w.w[0].x[0]);
-        add("patronus", M.rank(M.PAT, a)[0].x[0]);
+        add("patronus", M.rank(M.PATRONUSES, a)[0].x[0]);
     }
     console.log(`\n=== ${runs} random runs, ${name} ===`);
     show("Houses", T.house);
@@ -50,7 +50,7 @@ for (const [name, chance, size] of [
         "every wand wood can be reached",
     );
     check(
-        Object.keys(T.patronus).length === M.PAT.length,
+        Object.keys(T.patronus).length === M.PATRONUSES.length,
         "every Patronus can be reached",
     );
 }
